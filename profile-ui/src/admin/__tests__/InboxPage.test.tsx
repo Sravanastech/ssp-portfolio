@@ -289,4 +289,56 @@ describe("InboxPage", () => {
     expect(await screen.findByText("No open messages.")).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
   });
+
+  it("retries the failed page without duplicating rows", async () => {
+    const full = Array.from({ length: 25 }, (_, i) =>
+      row({ id: `r${i}`, name: `Person ${i}` }),
+    );
+    let failNext = true;
+    setup(full, {
+      "GET /inquiries": (c: Calls) => {
+        if (c.path.endsWith("page=0")) return full;
+        if (failNext) {
+          failNext = false;
+          throw new Error("boom");
+        }
+        return [row({ id: "z", name: "Zed" })];
+      },
+    });
+    renderInbox();
+    fireEvent.click(await screen.findByRole("button", { name: "Load more" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Zed")).toBeInTheDocument();
+    expect(screen.getAllByText("Person 0")).toHaveLength(1);
+    expect(calls.filter((c) => c.path === "/inquiries?page=1")).toHaveLength(2);
+    expect(calls.some((c) => c.path === "/inquiries?page=0")).toBe(true);
+    expect(calls.filter((c) => c.path === "/inquiries?page=0")).toHaveLength(1);
+  });
+
+  it("marks counts as partial while more pages exist", async () => {
+    const full = Array.from({ length: 25 }, (_, i) =>
+      row({ id: `r${i}`, name: `Person ${i}` }),
+    );
+    setup(full);
+    renderInbox();
+    expect(await screen.findByText("Person 0")).toBeInTheDocument();
+    expect(screen.getByText("25+")).toBeInTheDocument();
+  });
+
+  it("opens an inquiry from ?id= and has no composer when archived", async () => {
+    window.history.pushState({}, "", "/admin/inbox?id=c3");
+    setup([row(), row({ id: "c3", name: "Cy", archived: true })]);
+    renderInbox();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Archived/ })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      ),
+    );
+    expect(await screen.findByText(/Replies are disabled/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Send email" }),
+    ).not.toBeInTheDocument();
+    window.history.pushState({}, "", "/");
+  });
 });
