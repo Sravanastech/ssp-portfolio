@@ -103,11 +103,25 @@ public class AccountService {
   @Transactional
   public void deleteOwn(Jwt jwt) {
     AccountDto account = find(jwt);
+    // Deleting the owner would lock admin out for good (provision never revives a deleted row).
+    String role =
+        db.queryForObject(
+            "SELECT role FROM accounts WHERE id=?", String.class, account.id());
+    if ("owner".equals(role) || isOwnerSub(jwt.getSubject()))
+      throw AuthzException.ownerProtected();
     db.update(
         "UPDATE accounts SET"
             + " first_name='',last_name='',email=NULL,phone=NULL,address_line1=NULL,address_line2=NULL,city=NULL,region=NULL,postal_code=NULL,country=NULL,is_admin=false,role=NULL,can_publish=false,role_granted_at=NULL,deleted_at=now()"
             + " WHERE id=?",
         account.id());
+  }
+
+  private boolean isOwnerSub(String sub) {
+    return !ownerSub.isBlank()
+        && sub != null
+        && java.security.MessageDigest.isEqual(
+            ownerSub.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+            sub.getBytes(java.nio.charset.StandardCharsets.UTF_8));
   }
 
   private AccountDto find(Jwt jwt) {

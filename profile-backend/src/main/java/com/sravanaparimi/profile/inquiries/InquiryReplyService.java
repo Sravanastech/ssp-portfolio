@@ -8,6 +8,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -20,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Service
 public class InquiryReplyService {
+  private static final Logger log = LoggerFactory.getLogger(InquiryReplyService.class);
   static final int MAX_BODY = 5000;
   static final int HOURLY_LIMIT = 20;
 
@@ -57,7 +61,21 @@ public class InquiryReplyService {
   }
 
   public Created reply(Actor actor, UUID inquiryId, String rawBody) {
+    return reply(actor, inquiryId, rawBody, null);
+  }
+
+  /**
+   * With an idempotency key, a repeat of the same (author, inquiry, key) returns the original
+   * result and never sends again. The send outcome is recorded before anything else is written, so
+   * a DB error after a successful send cannot report a failure and invite a duplicate.
+   */
+  public Created reply(Actor actor, UUID inquiryId, String rawBody, String key) {
+    if (key != null && !key.matches("[a-zA-Z0-9_-]{16,128}")) throw new IllegalArgumentException();
     Target target = find(inquiryId);
+    if (key != null) {
+      Created existing = replay(actor, inquiryId, key);
+      if (existing != null) return existing;
+    }
     if (target.email() == null || target.email().isBlank()) throw AuthzException.noEmail();
     String body = rawBody == null ? "" : rawBody.strip();
     if (body.isEmpty() || body.length() > MAX_BODY) throw new IllegalArgumentException();
@@ -70,38 +88,84 @@ public class InquiryReplyService {
     if (recent != null && recent >= HOURLY_LIMIT) throw AuthzException.replyRateLimited();
 
     UUID replyId = UUID.randomUUID();
-    Instant createdAt =
-        db.queryForObject(
-            "INSERT INTO inquiry_replies(id,inquiry_id,author_id,body,status)"
-                + " VALUES (?,?,?,?,'sending') RETURNING created_at",
-            java.sql.Timestamp.class,
-            replyId,
-            inquiryId,
-            actor.accountId(),
-            body)
-            .toInstant();
+    Instant createdAt;
+    try {
+      createdAt =
+          db.queryForObject(
+                  "INSERT INTO inquiry_replies(id,inquiry_id,author_id,body,status,idempotency_key)"
+                      + " VALUES (?,?,?,?,'sending',?) RETURNING created_at",
+                  java.sql.Timestamp.class,
+                  replyId,
+                  inquiryId,
+                  actor.accountId(),
+                  body,
+                  key)
+              .toInstant();
+    } catch (DuplicateKeyException race) {
+      Created existing = key == null ? null : replay(actor, inquiryId, key);
+      if (existing != null) return existing;
+      throw race;
+    }
 
     String status;
+    String error = null;
     try {
       email.sendReply(replyId, target.email().strip(), target.name(), target.message(), body);
       status = "sent";
-      db.update("UPDATE inquiry_replies SET status='sent' WHERE id=?", replyId);
-      db.update("UPDATE inquiries SET replied_at=now() WHERE id=?", inquiryId);
     } catch (Exception e) {
       status = "failed";
-      String error = e.getClass().getSimpleName();
-      db.update(
-          "UPDATE inquiry_replies SET status='failed', error=? WHERE id=?",
-          error.length() > 128 ? error.substring(0, 128) : error,
-          replyId);
+      error = e.getClass().getSimpleName();
     }
-    audit.record(
-        actor.accountId(),
-        "inquiry.reply",
-        inquiryId.toString(),
-        Map.of("replyId", replyId.toString(), "status", status));
+    // The provider outcome is final: persist it first, and never let a bookkeeping failure turn a
+    // delivered message into a reported failure (the owner would retry and the visitor get two).
+    try {
+      if (status.equals("sent")) {
+        db.update("UPDATE inquiry_replies SET status='sent' WHERE id=?", replyId);
+        db.update("UPDATE inquiries SET replied_at=now() WHERE id=?", inquiryId);
+      } else {
+        db.update(
+            "UPDATE inquiry_replies SET status='failed', error=? WHERE id=?",
+            error.length() > 128 ? error.substring(0, 128) : error,
+            replyId);
+      }
+    } catch (Exception e) {
+      log.warn("reply {} outcome '{}' not recorded ({})", replyId, status, e.getClass().getSimpleName());
+    }
+    try {
+      audit.record(
+          actor.accountId(),
+          "inquiry.reply",
+          inquiryId.toString(),
+          Map.of("replyId", replyId.toString(), "status", status));
+    } catch (Exception e) {
+      log.warn("reply {} audit not recorded ({})", replyId, e.getClass().getSimpleName());
+    }
     if (status.equals("failed")) throw AuthzException.emailFailed();
     return new Created(replyId, status, createdAt);
+  }
+
+  /** The earlier result for this key, or null when the key is new. */
+  private Created replay(Actor actor, UUID inquiryId, String key) {
+    var rows =
+        db.query(
+            "SELECT id,status,created_at FROM inquiry_replies"
+                + " WHERE author_id=? AND inquiry_id=? AND idempotency_key=?",
+            (rs, n) ->
+                new Created(
+                    rs.getObject("id", UUID.class),
+                    rs.getString("status"),
+                    rs.getTimestamp("created_at").toInstant()),
+            actor.accountId(),
+            inquiryId,
+            key);
+    if (rows.isEmpty()) return null;
+    Created original = rows.getFirst();
+    return switch (original.status()) {
+      case "sent" -> original;
+      case "failed" -> throw AuthzException.emailFailed();
+      default -> throw new AuthzException(
+          HttpStatus.CONFLICT, "reply_in_progress", "This reply is still being sent");
+    };
   }
 
   private Target find(UUID inquiryId) {

@@ -39,6 +39,14 @@ public class ApiErrors {
             ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Check the submitted fields"));
   }
 
+  /** Unique/FK races (concurrent creates, double submits) are a client conflict, not a 500. */
+  @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+  ResponseEntity<ProblemDetail> conflict() {
+    var p = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "The request conflicts with current data");
+    p.setProperty("code", "conflict");
+    return ResponseEntity.status(HttpStatus.CONFLICT).cacheControl(CacheControl.noStore()).body(p);
+  }
+
   @ExceptionHandler(MaxUploadSizeExceededException.class)
   ResponseEntity<ProblemDetail> tooLarge() {
     return ResponseEntity.status(413)

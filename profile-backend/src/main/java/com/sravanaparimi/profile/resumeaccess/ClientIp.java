@@ -61,7 +61,7 @@ public class ClientIp {
   }
 
   /** Rate-limit and hash key: IPv6 addresses collapse to their /64, IPv4 is unchanged. */
-  static String bucketKey(String ip) {
+  public static String bucketKey(String ip) {
     if (ip == null) return "";
     String literal = ip.indexOf(':') >= 0 ? literal(ip) : null;
     if (literal == null) return ip;

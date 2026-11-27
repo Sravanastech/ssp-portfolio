@@ -45,6 +45,11 @@ public class AuthzException extends ResponseStatusException {
         HttpStatus.TOO_MANY_REQUESTS, "reply_rate_limited", "Too many replies, try again later");
   }
 
+  public static AuthzException ownerProtected() {
+    return new AuthzException(
+        HttpStatus.CONFLICT, "owner_protected", "The owner account cannot be deleted");
+  }
+
   public static AuthzException emailFailed() {
     return new AuthzException(
         HttpStatus.BAD_GATEWAY, "email_failed", "The reply could not be sent");
