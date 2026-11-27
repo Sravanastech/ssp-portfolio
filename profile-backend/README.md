@@ -19,7 +19,7 @@ Vite proxies `/api` to port 8080. API mode displays a retry screen if the servic
 - The contact page in API mode sends `POST /api/contact`. PostgreSQL stores one inquiry and an outbox record in one transaction; an idempotency key prevents duplicate retries. Admins can review messages in `/admin/inquiries`.
 - Flyway V8 adds optional profile contact/address columns without rewriting existing accounts. Apply schema updates through Flyway; don't edit applied migrations.
 
-The production React container uses API mode so contact submissions reach PostgreSQL when served with this backend. The existing Firebase Hosting deployment is still separate and is not yet routed to the Spring API; do not enable API mode on that Firebase release until an API route is deployed and verified.
+The production UI uses API mode (the default `VITE_CONTACT_MODE=api`). Firebase Hosting routes `/api/**` to the `profile-backend` Cloud Run service, so enable the contact API on that service (`CONTACT_ENABLED=true`) before shipping the UI.
 
 ## Tests
 
@@ -43,6 +43,6 @@ Use synthetic test inquiries. Never place a real résumé in public assets; loca
 
 ## Environments
 
-Activate exactly one profile: `dev`, `test`, or `prod`. Dev uses local Compose and email capture. Tests use a disposable database and fake local files. Production reads env vars or mounted secret files, requires verified database TLS and MFA, and runs Flyway with `baseline-on-migrate` at baseline version 8 (a DB bootstrapped from `scripts/supabase_init.sql` only gets V9+). Hybrid prod flags (all default off in prod): `PUBLISHING_ENABLED`, `NOTIFICATIONS_ENABLED`, `CACHE_ENABLED`, `CONTACT_ENABLED`; contact is handled by Web3Forms in the UI. Set `INQUIRY_IP_SALT` when enabling contact.
+Activate exactly one profile: `dev`, `test`, or `prod`. Dev uses local Compose and email capture. Tests use a disposable database and fake local files. Production reads env vars or mounted secret files, requires verified database TLS and MFA, and runs Flyway with `baseline-on-migrate` at baseline version 8 (a DB bootstrapped from `scripts/supabase_init.sql` only gets V9+). Prod flags default off and must be set on Cloud Run: `CONTACT_ENABLED`, `NOTIFICATIONS_ENABLED`, `EMAIL_MODE=provider`, `PUBLISHING_ENABLED`, `RESUME_OTP_ENABLED` (and `CACHE_ENABLED`, keep false). The UI defaults to contact mode `api`, so contact must be enabled before deploying that UI. Required secrets and env for contact, notifications, inbox replies and Studio publishing (`EMAIL_KEY`, `EMAIL_FROM`, `EMAIL_RECIPIENT`, `INQUIRY_IP_SALT`, `TURNSTILE_SECRET`, `OTP_SECRET`, `ADMIN_OWNER_SUB`, `GITHUB_DISPATCH_TOKEN`, `RELEASE_CALLBACK_SECRET`, `RELEASE_CALLBACK_BASE`) are tabulated in `infra/cloud-run/README.md`, together with the GitHub secrets for the hosting deploy and the branch protection to apply.
 
 `Dockerfile` is the Cloud Run image (JRE only, no renderer). See `infra/cloud-run/README.md` for deploy steps and `infra/auth0/post-login-action.js` for the MFA claim. No DNS or cloud service has been changed.
