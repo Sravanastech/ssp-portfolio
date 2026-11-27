@@ -147,7 +147,7 @@ export default function AdminShell() {
     // Auth0 token failures (expired refresh token, consent, MFA) never succeed on retry.
     const authCode =
       error && typeof (error as { error?: unknown }).error === "string"
-        ? (error as { error: string }).error
+        ? (error as unknown as { error: string }).error
         : "";
     const needsSignIn = [
       "login_required",
