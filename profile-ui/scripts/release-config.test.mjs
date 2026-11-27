@@ -8,7 +8,7 @@ const valid = {
   VITE_AUTH0_CLIENT_ID: "production-client",
   VITE_AUTH0_CALLBACK_URL: "https://sravanasparimi.com/auth-callback",
   VITE_AUTH0_AUDIENCE: "https://portfolio-api.example.com",
-  VITE_WEB3FORMS_ACCESS_KEY: "production-form-key",
+  VITE_TURNSTILE_SITE_KEY: "0x4AAAAAAAproduction",
 };
 
 describe("production configuration gate", () => {
@@ -17,6 +17,14 @@ describe("production configuration gate", () => {
   });
   it.each(Object.keys(valid))("rejects missing %s", (name) => {
     expect(() => validateReleaseConfig({ ...valid, [name]: "" })).toThrow(name);
+  });
+  it("rejects a Cloudflare dummy Turnstile key in api contact mode", () => {
+    expect(() => validateReleaseConfig({ ...valid, VITE_TURNSTILE_SITE_KEY: "1x00000000000000000000AA" })).toThrow("VITE_TURNSTILE_SITE_KEY");
+  });
+  it("requires the web3forms key only in web3forms contact mode", () => {
+    const legacy = { ...valid, VITE_CONTACT_MODE: "web3forms", VITE_TURNSTILE_SITE_KEY: "" };
+    expect(() => validateReleaseConfig(legacy)).toThrow("VITE_WEB3FORMS_ACCESS_KEY");
+    expect(() => validateReleaseConfig({ ...legacy, VITE_WEB3FORMS_ACCESS_KEY: "k" })).not.toThrow();
   });
   it.each([
     "http://localhost:5173/",
