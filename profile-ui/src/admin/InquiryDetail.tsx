@@ -182,7 +182,12 @@ export default function InquiryDetail({
         )}
       </section>
 
-      {canReply && (
+      {canReply && inquiry.archived && (
+        <p className="page-notice">
+          This message is archived. Replies are disabled.
+        </p>
+      )}
+      {canReply && !inquiry.archived && (
         <section aria-labelledby="reply-composer" className="admin-block">
           <h3 id="reply-composer" className="admin-minor">
             Reply by email
