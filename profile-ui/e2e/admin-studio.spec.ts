@@ -397,4 +397,49 @@ test.describe("admin studio", () => {
       page.getByRole("complementary", { name: "Preview of the About page" }),
     ).toBeVisible();
   });
+
+  test("admin renders its own shell: no public chrome, fixed full-width footer bar", async ({
+    page,
+  }) => {
+    await stubAuth0(page);
+    await stubStudioApi(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/admin/content/about/experience");
+    await expect(
+      page.getByRole("heading", { name: "Studio", level: 1 }),
+    ).toBeVisible();
+    await expect(page.locator(".studio-header")).toHaveCount(0);
+    await expect(page.locator("footer")).toHaveCount(0);
+    await expect(page.getByText(/SCROLL \/\/|VOID CLEANROOM/)).toHaveCount(0);
+    const bar = page.getByRole("region", { name: "Save and publish" });
+    await expect(bar).toBeVisible();
+    const box = await bar.boundingBox();
+    expect(box?.x).toBe(0);
+    // Full width (minus a classic scrollbar gutter, if the browser reserves one).
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(1420);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBe(900);
+    // Page tabs live in the page header, not the form.
+    await expect(
+      page.locator(".admin-page-header").getByRole("navigation", {
+        name: "Pages",
+      }),
+    ).toBeVisible();
+  });
+
+  test("preview pane resizes with the keyboard and collapses", async ({
+    page,
+  }) => {
+    await stubAuth0(page);
+    await stubStudioApi(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/admin/content/about/experience");
+    await page.getByRole("button", { name: "Preview" }).click();
+    const handle = page.getByRole("separator", { name: "Resize preview" });
+    const before = Number(await handle.getAttribute("aria-valuenow"));
+    await handle.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(handle).toHaveAttribute("aria-valuenow", String(before + 24));
+    await page.getByRole("button", { name: "Hide preview" }).click();
+    await expect(handle).toHaveCount(0);
+  });
 });

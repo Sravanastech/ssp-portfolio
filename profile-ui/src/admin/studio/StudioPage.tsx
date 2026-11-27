@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, CheckCircle2, Eye, Loader2, Rocket } from "lucide-react";
 import { studioApi } from "@/api/studioApi";
 import { useAdmin } from "@/admin/AdminContext";
 import CollectionEditor from "./CollectionEditor";
+import { usePageActions, usePageTabs } from "@/admin/layout/PageActions";
 import ErrorSummary from "./ErrorSummary";
 import HistoryDrawer from "./HistoryDrawer";
 import {
@@ -28,6 +29,20 @@ import { useStudio } from "./useStudio";
 import "@/styles/studio.css";
 
 const ROUTE = /^\/admin\/content(?:\/([^/]+)\/([^/]+))?\/?$/;
+const PREVIEW_KEY = "studio-preview-width";
+const PREVIEW_MIN = 280;
+const PREVIEW_MAX = 760;
+const PREVIEW_STEP = 24;
+
+function readPreviewWidth(): number {
+  try {
+    const n = Number(localStorage.getItem(PREVIEW_KEY));
+    if (n >= PREVIEW_MIN && n <= PREVIEW_MAX) return n;
+  } catch {
+    /* default width */
+  }
+  return 440;
+}
 
 /** Site Studio: outline of pages and sections, generic forms, save bar, publish flow, preview. */
 export default function StudioPage() {
@@ -103,6 +118,86 @@ export default function StudioPage() {
     };
   }, [dirty]);
 
+  // Preview pane width (px): resizable by drag or keyboard, remembered per browser.
+  const [previewW, setPreviewW] = useState(readPreviewWidth);
+  const workspace = useRef<HTMLDivElement>(null);
+  const setWidth = useCallback((w: number) => {
+    const max = Math.max(
+      PREVIEW_MIN,
+      Math.min(
+        PREVIEW_MAX,
+        (workspace.current?.clientWidth ?? 1200) - 240 - 360,
+      ),
+    );
+    const next = Math.round(Math.min(max, Math.max(PREVIEW_MIN, w)));
+    setPreviewW(next);
+    try {
+      localStorage.setItem(PREVIEW_KEY, String(next));
+    } catch {
+      /* width is simply not remembered */
+    }
+  }, []);
+
+  // Page header slots: Preview/Releases actions and the Home/Work/About/Contact/Global tabs.
+  const headerActions = useMemo(
+    () => (
+      <>
+        <button
+          type="button"
+          className="studio-button-secondary"
+          aria-pressed={preview}
+          onClick={() => setPreview((v) => !v)}
+        >
+          <Eye size={16} aria-hidden="true" /> Preview
+        </button>
+        <button
+          type="button"
+          className="studio-button-secondary"
+          onClick={() => setReleasesOpen(true)}
+        >
+          <Rocket size={16} aria-hidden="true" /> Releases
+        </button>
+      </>
+    ),
+    [preview],
+  );
+  usePageActions(headerActions);
+  const activePage = findSection(outline, m?.[1], m?.[2])?.page;
+  const pendingKey = PAGES.map((p) =>
+    outline
+      .filter((s) => s.page === p)
+      .some((s) => sectionDirty(studio, s) || sectionPending(studio, s))
+      ? "1"
+      : "0",
+  ).join("");
+  // React Compiler memoizes this on outline/activePage/pendingKey.
+  const headerTabs = activePage ? (
+    <nav aria-label="Pages" className="studio-pages">
+      {PAGES.map((p, i) => {
+        const first = outline.find((s) => s.page === p);
+        if (!first) return null;
+        return (
+          <Link
+            key={p}
+            to={sectionPath(first)}
+            className="studio-page-tab"
+            aria-current={p === activePage ? "page" : undefined}
+          >
+            {p}
+            {pendingKey[i] === "1" && (
+              <span
+                className="studio-dot"
+                role="img"
+                aria-label="has changes"
+              />
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  ) : null;
+  usePageTabs(headerTabs);
+
   const openHistory = useCallback(
     (id: string, title: string) => setHistory({ id, title }),
     [],
@@ -142,11 +237,6 @@ export default function StudioPage() {
   const pageSections = outline.filter((s) => s.page === section.page);
   const schema = section.type ? studio.schemaOf(section.type) : undefined;
   const dot = (s: Section) => sectionDirty(studio, s);
-  const pagePending = (page: string) =>
-    outline
-      .filter((s) => s.page === page)
-      .some((s) => sectionDirty(studio, s) || sectionPending(studio, s));
-
   function goFromSummary(key: string, path: string) {
     const type =
       studio.blocks.find((b) => b.id === key)?.type ??
@@ -161,115 +251,46 @@ export default function StudioPage() {
 
   return (
     <div className="studio-root" data-studio-root>
-      <header className="admin-head">
-        <h1 className="admin-title">Studio</h1>
-        <p className="page-small">
-          Edit the site page by page. Save keeps your edits as a draft; publish
-          puts saved drafts live.
-        </p>
-      </header>
-
-      {!canPublish && (
-        <p className="page-notice studio-banner" role="note">
-          <CheckCircle2 size={20} aria-hidden="true" />
-          <span>Owner publishes your changes. You can edit and save.</span>
-        </p>
-      )}
-      {studio.notice && (
-        <p
-          role={studio.notice.kind === "error" ? "alert" : "status"}
-          className={`page-notice${studio.notice.kind === "error" ? " page-notice--error" : ""}`}
-        >
-          <span>{studio.notice.text}</span>
-        </p>
-      )}
-      <ReleaseStrip
-        release={releases.releases[0]}
-        canPublish={canPublish}
-        onRetry={(id) => {
-          void (async () => {
-            try {
-              await studioApi.rollback(await getToken(), id);
-              void releases.refresh();
-            } catch (e) {
-              studio.setNotice({
-                kind: "error",
-                text: e instanceof Error ? e.message : "Retry failed.",
-              });
-            }
-          })();
-        }}
-      />
-
-      <div className="studio-topbar">
-        <nav aria-label="Pages" className="studio-pages">
-          {PAGES.map((p) => {
-            const first = outline.find((s) => s.page === p);
-            if (!first) return null;
-            return (
-              <Link
-                key={p}
-                to={sectionPath(first)}
-                className="studio-page-tab"
-                aria-current={p === section.page ? "page" : undefined}
-              >
-                {p}
-                {pagePending(p) && (
-                  <span
-                    className="studio-dot"
-                    role="img"
-                    aria-label="has changes"
-                  />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="studio-select-wrap">
-          <label className="sr-only" htmlFor="studio-section-select">
-            Go to section
-          </label>
-          <select
-            id="studio-section-select"
-            className="field-input studio-select"
-            value={sectionPath(section)}
-            onChange={(e) => navigate(e.target.value)}
-          >
-            {PAGES.map((p) => (
-              <optgroup key={p} label={p}>
-                {outline
-                  .filter((s) => s.page === p)
-                  .map((s) => (
-                    <option key={sectionPath(s)} value={sectionPath(s)}>
-                      {s.label}
-                      {dot(s) ? " ●" : ""}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
-          </select>
+      {(!canPublish || studio.notice || releases.releases[0]) && (
+        <div className="studio-notices">
+          {!canPublish && (
+            <p className="page-notice studio-banner" role="note">
+              <CheckCircle2 size={20} aria-hidden="true" />
+              <span>Owner publishes your changes. You can edit and save.</span>
+            </p>
+          )}
+          {studio.notice && (
+            <p
+              role={studio.notice.kind === "error" ? "alert" : "status"}
+              className={`page-notice${studio.notice.kind === "error" ? " page-notice--error" : ""}`}
+            >
+              <span>{studio.notice.text}</span>
+            </p>
+          )}
+          <ReleaseStrip
+            release={releases.releases[0]}
+            canPublish={canPublish}
+            onRetry={(id) => {
+              void (async () => {
+                try {
+                  await studioApi.rollback(await getToken(), id);
+                  void releases.refresh();
+                } catch (e) {
+                  studio.setNotice({
+                    kind: "error",
+                    text: e instanceof Error ? e.message : "Retry failed.",
+                  });
+                }
+              })();
+            }}
+          />
         </div>
-        <div className="studio-top-actions">
-          <button
-            type="button"
-            className="studio-button-secondary"
-            aria-pressed={preview}
-            onClick={() => setPreview((v) => !v)}
-          >
-            <Eye size={16} aria-hidden="true" /> Preview
-          </button>
-          <button
-            type="button"
-            className="studio-button-secondary"
-            onClick={() => setReleasesOpen(true)}
-          >
-            <Rocket size={16} aria-hidden="true" /> Releases
-          </button>
-        </div>
-      </div>
+      )}
 
       <div
-        className={`studio-layout${preview ? " studio-layout--preview" : ""}`}
+        ref={workspace}
+        className={`studio-workspace${preview ? " studio-workspace--preview" : ""}`}
+        style={{ "--studio-preview-w": `${previewW}px` } as React.CSSProperties}
       >
         <nav aria-label={`${section.page} sections`} className="studio-outline">
           <p className="admin-nav-heading">{section.page}</p>
@@ -303,40 +324,105 @@ export default function StudioPage() {
         </nav>
 
         <div className="studio-editor">
-          <ErrorSummary studio={studio} onPick={goFromSummary} />
-          <p id="studio-live" role="status" className="sr-only">
-            {live}
-          </p>
-          {section.keys ? (
-            <TextEditor
-              studio={studio}
-              section={section}
-              onHistory={openHistory}
-            />
-          ) : schema && schema["x-studio"].shape === "object" ? (
-            <SingletonEditor
-              studio={studio}
-              schema={schema}
-              onHistory={openHistory}
-            />
-          ) : schema ? (
-            <CollectionEditor
-              key={schema["x-studio"].type}
-              studio={studio}
-              schema={schema}
-              fixed={schema["x-studio"].shape !== "item"}
-              onHistory={openHistory}
-              announce={setLive}
-            />
-          ) : null}
+          <div className="studio-editor-inner">
+            <div className="studio-select-wrap">
+              <label className="sr-only" htmlFor="studio-section-select">
+                Go to section
+              </label>
+              <select
+                id="studio-section-select"
+                className="field-input studio-select"
+                value={sectionPath(section)}
+                onChange={(e) => navigate(e.target.value)}
+              >
+                {PAGES.map((p) => (
+                  <optgroup key={p} label={p}>
+                    {outline
+                      .filter((s) => s.page === p)
+                      .map((s) => (
+                        <option key={sectionPath(s)} value={sectionPath(s)}>
+                          {s.label}
+                          {dot(s) ? " ●" : ""}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+            <ErrorSummary studio={studio} onPick={goFromSummary} />
+            <p id="studio-live" role="status" className="sr-only">
+              {live}
+            </p>
+            {section.keys ? (
+              <TextEditor
+                studio={studio}
+                section={section}
+                onHistory={openHistory}
+              />
+            ) : schema && schema["x-studio"].shape === "object" ? (
+              <SingletonEditor
+                studio={studio}
+                schema={schema}
+                onHistory={openHistory}
+              />
+            ) : schema ? (
+              <CollectionEditor
+                key={schema["x-studio"].type}
+                studio={studio}
+                schema={schema}
+                fixed={schema["x-studio"].shape !== "item"}
+                onHistory={openHistory}
+                announce={setLive}
+              />
+            ) : null}
+          </div>
         </div>
 
         {preview && (
-          <PreviewPane
-            page={section.page}
-            content={previewData}
-            error={previewError}
-          />
+          <>
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize preview"
+              aria-valuemin={PREVIEW_MIN}
+              aria-valuemax={PREVIEW_MAX}
+              aria-valuenow={previewW}
+              tabIndex={0}
+              className="studio-resizer"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                const el = e.currentTarget;
+                el.setPointerCapture(e.pointerId);
+                const right =
+                  workspace.current?.getBoundingClientRect().right ?? 0;
+                const move = (ev: PointerEvent) => setWidth(right - ev.clientX);
+                const up = () => {
+                  el.removeEventListener("pointermove", move);
+                  el.removeEventListener("pointerup", up);
+                  el.removeEventListener("pointercancel", up);
+                };
+                el.addEventListener("pointermove", move);
+                el.addEventListener("pointerup", up);
+                el.addEventListener("pointercancel", up);
+              }}
+              onKeyDown={(e) => {
+                // The handle sits left of the pane: Left grows it, Right shrinks it.
+                const step = e.shiftKey ? PREVIEW_STEP * 3 : PREVIEW_STEP;
+                if (e.key === "ArrowLeft") setWidth(previewW + step);
+                else if (e.key === "ArrowRight") setWidth(previewW - step);
+                else if (e.key === "Home") setWidth(PREVIEW_MIN);
+                else if (e.key === "End") setWidth(PREVIEW_MAX);
+                else return;
+                e.preventDefault();
+              }}
+            />
+            <PreviewPane
+              page={section.page}
+              content={previewData}
+              error={previewError}
+              onClose={() => setPreview(false)}
+            />
+          </>
         )}
       </div>
 

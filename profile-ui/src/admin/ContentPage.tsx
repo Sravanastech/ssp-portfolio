@@ -14,15 +14,10 @@ export default function ContentPage() {
   const canEdit = me.permissions.includes("content.edit");
   const raw = /^\/admin\/content\/raw\/?$/.test(pathname);
   return (
-    <div className="admin-section-wrap">
-      <div className="studio-container">
+    <div className="admin-content-wrap">
+      <div className="admin-content-inner">
         {!canEdit ? (
-          <>
-            <header className="admin-head">
-              <h1 className="admin-title">Content</h1>
-            </header>
-            <Forbidden />
-          </>
+          <Forbidden />
         ) : (
           <Suspense
             fallback={

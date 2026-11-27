@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
+import { X } from "lucide-react";
 import { MemoryRouter } from "react-router-dom";
 import { SnapshotProvider } from "@/content/SiteContent";
 import type { SiteContent } from "@/content/siteContentContext";
@@ -16,10 +17,12 @@ export default function PreviewPane({
   page,
   content,
   error,
+  onClose,
 }: {
   page: PageName;
   content?: Record<string, unknown>;
   error: boolean;
+  onClose?: () => void;
 }) {
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -31,9 +34,19 @@ export default function PreviewPane({
       className="studio-preview"
       aria-label={`Preview of the ${page} page`}
     >
-      <p className="studio-preview-head">
-        Preview · saved draft{page === "Global" ? " (home page)" : ""}
-      </p>
+      <div className="studio-preview-head">
+        <p>Preview · saved draft{page === "Global" ? " (home page)" : ""}</p>
+        {onClose && (
+          <button
+            type="button"
+            className="studio-icon-btn studio-icon-btn--sm"
+            aria-label="Hide preview"
+            onClick={onClose}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        )}
+      </div>
       {error && (
         <p role="alert" className="field-error">
           Could not load the preview.
