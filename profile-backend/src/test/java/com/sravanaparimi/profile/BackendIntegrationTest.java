@@ -238,7 +238,7 @@ class BackendIntegrationTest {
     assertEquals(200, call("GET", "/api/admin/drafts", "ed", null).statusCode());
     var denied = call("GET", "/api/admin/resume-visitors", "ed", null);
     assertEquals(403, denied.statusCode());
-    assertEquals("forbidden", json.readTree(denied.body()).get("code").asText());
+    assertEquals("forbidden", json.readTree(denied.body()).get("code").asString());
     var d = json.readTree(call("POST", "/api/admin/drafts", "ed", "{}").body());
     assertEquals(
         403,
@@ -297,7 +297,7 @@ class BackendIntegrationTest {
     var r =
         request("GET", "/api/admin/drafts", token("owner", "test-api", issuer, 300, false), null, null);
     assertEquals(403, r.statusCode());
-    assertEquals("mfa_required", json.readTree(r.body()).get("code").asText());
+    assertEquals("mfa_required", json.readTree(r.body()).get("code").asString());
   }
 
   @Test

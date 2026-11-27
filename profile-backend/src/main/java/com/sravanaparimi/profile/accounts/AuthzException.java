@@ -37,7 +37,7 @@ public class AuthzException extends ResponseStatusException {
 
   public static AuthzException noEmail() {
     return new AuthzException(
-        HttpStatus.UNPROCESSABLE_ENTITY, "no_email", "This inquiry has no email address");
+        HttpStatus.UNPROCESSABLE_CONTENT, "no_email", "This inquiry has no email address");
   }
 
   public static AuthzException replyRateLimited() {

@@ -13,7 +13,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 class TeamMigrationTest {
   @Test
   void backfillsOwnerAndEnforcesRoleValuesAndOneOpenInvitePerEmail() {
-    try (var pg = new PostgreSQLContainer("postgres:17.11-alpine").withDatabaseName("team_mig")) {
+    try (var pg = new PostgreSQLContainer("postgres:17.11-alpine")) {
+      pg.withDatabaseName("team_mig");
       pg.start();
       var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
       Flyway.configure().dataSource(ds).target("12").load().migrate();

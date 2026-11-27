@@ -145,7 +145,7 @@ class TeamIntegrationTest {
     var created =
         post("owner", "/api/admin/team/invites", "{\"email\":\"Ed@Example.com\",\"canPublish\":false}");
     assertEquals(201, created.statusCode());
-    String tokenValue = json.readTree(created.body()).get("token").asText();
+    String tokenValue = json.readTree(created.body()).get("token").asString();
     assertTrue(json.readTree(created.body()).get("expiresAt").isString(), "expiresAt is ISO text");
     assertFalse(
         sql.queryForObject(
@@ -170,7 +170,7 @@ class TeamIntegrationTest {
             "/api/admin/invites/accept",
             "{\"token\":\"" + tokenValue + "\"}");
     assertEquals(200, ok.statusCode());
-    assertEquals("editor", json.readTree(ok.body()).get("role").asText());
+    assertEquals("editor", json.readTree(ok.body()).get("role").asString());
     assertEquals(
         "editor", sql.queryForObject("SELECT role FROM accounts WHERE subject='ed'", String.class));
     // replay
@@ -181,10 +181,10 @@ class TeamIntegrationTest {
             "/api/admin/invites/accept",
             "{\"token\":\"" + tokenValue + "\"}");
     assertEquals(410, again.statusCode());
-    assertEquals("invite_unavailable", json.readTree(again.body()).get("code").asText());
+    assertEquals("invite_unavailable", json.readTree(again.body()).get("code").asString());
 
     var me = json.readTree(get("ed", "/api/admin/me").body());
-    assertEquals("editor", me.get("role").asText());
+    assertEquals("editor", me.get("role").asString());
     assertFalse(me.get("canPublish").asBoolean());
     assertTrue(me.get("permissions").isArray());
     assertEquals(403, get("ed", "/api/admin/team").statusCode());
@@ -219,7 +219,7 @@ class TeamIntegrationTest {
     String t =
         json.readTree(post("owner", "/api/admin/team/invites", "{\"email\":\"late@x.com\"}").body())
             .get("token")
-            .asText();
+            .asString();
     sql.update("UPDATE invites SET expires_at = now() - interval '1 minute'");
     assertEquals(
         410,
@@ -249,7 +249,7 @@ class TeamIntegrationTest {
     String t =
         json.readTree(post("owner", "/api/admin/team/invites", "{\"email\":\"mem@x.com\"}").body())
             .get("token")
-            .asText();
+            .asString();
     postAs(
         "mem", "mem@x.com", "/api/admin/invites/accept", "{\"token\":\"" + t + "\"}"); // editor
     sql.update("UPDATE accounts SET role='editor' WHERE subject='mem'");
@@ -258,7 +258,7 @@ class TeamIntegrationTest {
         json.readTree(
                 post("owner", "/api/admin/team/invites", "{\"email\":\"other@x.com\"}").body())
             .get("token")
-            .asText();
+            .asString();
     assertEquals(
         403,
         postAs("mem", "other@x.com", "/api/admin/invites/accept", "{\"token\":\"" + t2 + "\"}")
@@ -274,7 +274,7 @@ class TeamIntegrationTest {
     String t =
         json.readTree(post("owner", "/api/admin/team/invites", "{\"email\":\"p@x.com\"}").body())
             .get("token")
-            .asText();
+            .asString();
     assertEquals(
         200,
         postAs("pe", "p@x.com", "/api/admin/invites/accept", "{\"token\":\"" + t + "\"}")
@@ -292,7 +292,7 @@ class TeamIntegrationTest {
         json.readTree(post("owner", "/api/admin/team/invites", "{\"email\":\"r@x.com\"}").body());
     assertEquals(
         204,
-        call("DELETE", "/api/admin/team/invites/" + inv.get("id").asText(), "owner", null)
+        call("DELETE", "/api/admin/team/invites/" + inv.get("id").asString(), "owner", null)
             .statusCode());
   }
 }

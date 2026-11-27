@@ -28,7 +28,7 @@ public class StudioException extends ResponseStatusException {
   /** Per-change validation failures: {index, id, path, message}. */
   public static StudioException invalid(List<Map<String, Object>> errors) {
     return new StudioException(
-        HttpStatus.UNPROCESSABLE_ENTITY,
+        HttpStatus.UNPROCESSABLE_CONTENT,
         "validation_failed",
         "Some content is not valid",
         Map.of("errors", errors));
