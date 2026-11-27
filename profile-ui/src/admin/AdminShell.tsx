@@ -144,6 +144,17 @@ export default function AdminShell() {
   if (state.phase === "error") {
     const { error } = state;
     const code = error instanceof AdminApiError ? error.code : undefined;
+    // Auth0 token failures (expired refresh token, consent, MFA) never succeed on retry.
+    const authCode =
+      error && typeof (error as { error?: unknown }).error === "string"
+        ? (error as { error: string }).error
+        : "";
+    const needsSignIn = [
+      "login_required",
+      "consent_required",
+      "mfa_required",
+      "invalid_grant",
+    ].includes(authCode);
     return (
       <div className="admin-shell admin-app">
         <div className="admin-gate">
@@ -171,6 +182,17 @@ export default function AdminShell() {
               <Link className="studio-button" to="/account">
                 Open your account page
               </Link>
+            )}
+            {code === undefined && needsSignIn && (
+              <button
+                type="button"
+                className="studio-button"
+                onClick={() =>
+                  void loginWithRedirect(adminLoginOptions(location.pathname))
+                }
+              >
+                Sign in again
+              </button>
             )}
             {code === undefined && (
               <button

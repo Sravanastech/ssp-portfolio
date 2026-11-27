@@ -40,11 +40,26 @@ const ProtectedRoute = ({ children, mfa = false }: ProtectedRouteProps) => {
 
   if (error) {
     return (
-      <ErrorPage
-        message="Sign-in is unavailable right now. Please try again later."
-        code="403"
-        autoRedirect={false}
-      />
+      <>
+        <ErrorPage
+          message="Sign-in is unavailable right now. Please try again later."
+          code="403"
+          autoRedirect={false}
+        />
+        <div className="page-actions" style={{ justifyContent: "center" }}>
+          <button
+            type="button"
+            className="studio-button"
+            onClick={() =>
+              void loginWithRedirect(
+                mfa ? adminLoginOptions(returnTo) : { appState: { returnTo } },
+              )
+            }
+          >
+            Sign in again
+          </button>
+        </div>
+      </>
     );
   }
 
