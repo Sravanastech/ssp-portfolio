@@ -12,35 +12,35 @@
       },
       {
         "source": "/resume",
-        "destination": "/index.html"
+        "destination": "/app.html"
       },
       {
         "source": "/resume/",
-        "destination": "/index.html"
+        "destination": "/app.html"
       },
       {
         "source": "/account",
-        "destination": "/index.html"
+        "destination": "/app.html"
       },
       {
         "source": "/account/",
-        "destination": "/index.html"
+        "destination": "/app.html"
       },
       {
         "source": "/admin",
-        "destination": "/index.html"
+        "destination": "/app.html"
       },
       {
         "source": "/admin/**",
-        "destination": "/index.html"
+        "destination": "/app.html"
       },
       {
         "source": "/auth-callback",
-        "destination": "/index.html"
+        "destination": "/app.html"
       },
       {
         "source": "/auth-callback/",
-        "destination": "/index.html"
+        "destination": "/app.html"
       }
     ],
     "headers": [
@@ -74,6 +74,15 @@
           {
             "key": "Cross-Origin-Opener-Policy",
             "value": "same-origin"
+          }
+        ]
+      },
+      {
+        "source": "/app.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
           }
         ]
       },

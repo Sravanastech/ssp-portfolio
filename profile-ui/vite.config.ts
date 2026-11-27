@@ -40,6 +40,33 @@ function preloadLatinFonts(): Plugin {
   };
 }
 
+/**
+ * Emits dist/app.html: the un-prerendered template (empty #root plus a neutral loading
+ * state, noindex). App-only routes (/resume, /account, /admin/**, /auth-callback) are
+ * rewritten to it so they never flash the home prerender that replaces dist/index.html.
+ */
+function appShell(): Plugin {
+  return {
+    name: "app-shell",
+    apply: "build",
+    enforce: "post",
+    generateBundle(_options, bundle) {
+      const index = bundle["index.html"];
+      if (!index || index.type !== "asset") return;
+      const html = String(index.source)
+        .replace(
+          "</head>",
+          '<meta name="robots" content="noindex, nofollow" /><style>.app-shell-loading{display:grid;place-items:center;min-height:100vh;font:500 14px system-ui,sans-serif;opacity:.7}</style></head>',
+        )
+        .replace(
+          '<div id="root"></div>',
+          '<div id="root"><div class="app-shell-loading" role="status">Loading…</div></div>',
+        );
+      this.emitFile({ type: "asset", fileName: "app.html", source: html });
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // Java backend dev target. Single variable: VITE_API_URL (default matches profile-backend, port 8080).
@@ -50,6 +77,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       preloadLatinFonts(),
+      appShell(),
       VitePWA({
         registerType: "prompt",
         includeAssets: [
@@ -62,7 +90,7 @@ export default defineConfig(({ mode }) => {
         workbox: {
           globPatterns: ["**/*.{js,css,html,woff2,svg}"],
           // The resume needs a signed-in network fetch anyway; do not precache pdf.js.
-          globIgnores: ["**/vendor-pdfjs-*.js"],
+          globIgnores: ["**/vendor-pdfjs-*.js", "index.html", "404.html"],
           runtimeCaching: [
             {
               urlPattern: ({ url }: { url: URL }) =>
@@ -72,6 +100,16 @@ export default defineConfig(({ mode }) => {
                 cacheName: "site-content",
                 expiration: { maxEntries: 1, maxAgeSeconds: 86400 },
                 networkTimeoutSeconds: 5,
+              },
+            },
+            {
+              urlPattern: ({ request }: { request: Request }) =>
+                request.mode === "navigate",
+              handler: "NetworkFirst",
+              options: {
+                cacheName: "pages",
+                expiration: { maxEntries: 30, maxAgeSeconds: 7 * 86400 },
+                networkTimeoutSeconds: 4,
               },
             },
             // Workbox matches the full request; use pathname matchers.
@@ -84,7 +122,17 @@ export default defineConfig(({ mode }) => {
               handler: "NetworkOnly",
             },
           ],
-          navigateFallback: "index.html",
+          // index.html is overwritten by the prerender step after this precache manifest
+          // is built, so it must not be precached or used as a fallback.
+          navigateFallback: "app.html",
+          // Only app-only routes get the neutral shell; every other navigation goes to the
+          // network (NetworkFirst below) so deep links and unknown URLs get the real page/404.
+          navigateFallbackAllowlist: [
+            /^\/resume\/?$/,
+            /^\/account\/?$/,
+            /^\/admin(\/|$)/,
+            /^\/auth-callback\/?$/,
+          ],
           navigateFallbackDenylist: [/^\/api\//],
         },
       }),
