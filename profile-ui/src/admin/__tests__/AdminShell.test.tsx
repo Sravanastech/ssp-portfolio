@@ -8,9 +8,10 @@ const auth = vi.hoisted(() => ({
   isLoading: false,
   isAuthenticated: true,
   error: undefined as Error | undefined,
-  user: { sub: "auth0|x" },
+  user: { sub: "auth0|x", name: "Test Owner" },
   loginWithRedirect: vi.fn(),
   getAccessTokenSilently: vi.fn(async () => "tok"),
+  logout: vi.fn(async () => undefined),
 }));
 vi.mock("@/auth/auth", () => ({ useAuth: () => auth }));
 
@@ -97,10 +98,69 @@ describe("AdminShell", () => {
       {},
     );
     shell();
+    await screen.findByText("role:owner");
     expect(
-      await screen.findByRole("link", { name: "Team" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("link", { name: "Team" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    expect(screen.getByRole("link", { name: "Team" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Audit log" })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(
+      screen.queryByRole("link", { name: "Team" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("renders the route title and breadcrumb in the shell header", async () => {
+    mockApi({ role: "owner", canPublish: true, permissions: [] }, {});
+    shell("/admin/settings/audit");
+    await screen.findByText("role:owner");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Audit log" }),
+    ).toBeInTheDocument();
+    const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
+    expect(crumbs).toHaveTextContent("Admin");
+    expect(crumbs).toHaveTextContent("Settings");
+  });
+
+  it("marks the active tab with aria-current and links View site to a new tab", async () => {
+    mockApi(
+      { role: "owner", canPublish: true, permissions: ["content.edit"] },
+      {},
+    );
+    shell("/admin/content/about/experience");
+    await screen.findByText("role:owner");
+    expect(screen.getByRole("link", { name: "Content" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute(
+      "aria-current",
+    );
+    const site = screen.getByRole("link", { name: /View site/ });
+    expect(site).toHaveAttribute("href", "/");
+    expect(site).toHaveAttribute("target", "_blank");
+  });
+
+  it("offers the same destinations in the mobile menu and signs out", async () => {
+    mockApi(
+      {
+        role: "owner",
+        canPublish: true,
+        permissions: ["content.edit", "team.manage"],
+      },
+      {},
+    );
+    shell();
+    await screen.findByText("role:owner");
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const sheet = await screen.findByRole("navigation", {
+      name: "Admin menu",
+    });
+    expect(sheet).toHaveTextContent("Content");
+    expect(sheet).toHaveTextContent("Team");
+    fireEvent.click(screen.getByRole("button", { name: /Sign out/ }));
+    expect(auth.logout).toHaveBeenCalled();
   });
 
   it("shows the open-inquiry badge on Inbox", async () => {

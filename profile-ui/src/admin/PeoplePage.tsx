@@ -9,10 +9,7 @@ export default function PeoplePage() {
   const { me } = useAdmin();
   if (!me.permissions.includes("people.read")) return <Forbidden />;
   return (
-    <div className="studio-container admin-section">
-      <header className="admin-head">
-        <h1 className="admin-title">People</h1>
-      </header>
+    <div className="admin-section">
       <VisitorsPanel />
     </div>
   );

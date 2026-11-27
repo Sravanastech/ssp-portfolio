@@ -90,9 +90,9 @@ export default function ContentRawPage() {
   }
   return (
     <div className="admin-section-wrap">
-      <div className="studio-container">
+      <div>
         <header className="admin-head">
-          <h1 className="admin-title">Content (raw JSON)</h1>
+          <h2 className="admin-subtitle">Content (raw JSON)</h2>
           <p className="page-small">
             Edit all public portfolio content as structured JSON: profile,
             career history, case studies, expertise, page copy, navigation, and

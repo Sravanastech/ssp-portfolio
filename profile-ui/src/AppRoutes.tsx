@@ -34,6 +34,35 @@ const AppRoutes = () => {
         {/* Outside the shell: bare callback screen */}
         <Route path={DEFINED_ROUTES.AUTH_CALLBACK} element={<AuthCallback />} />
 
+        {/* Admin: own app shell, outside the public header/footer */}
+        <Route
+          path={DEFINED_ROUTES.ADMIN}
+          element={
+            <ProtectedRoute mfa>
+              <AdminShell />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<AdminHomePage />} />
+          <Route path="content/*" element={<ContentPage />} />
+          <Route path="inbox" element={<InboxPage />} />
+          <Route path="people" element={<PeoplePage />} />
+          <Route path="settings/team" element={<TeamPage />} />
+          <Route path="settings/audit" element={<AuditPage />} />
+          <Route
+            path="team"
+            element={<Navigate to={DEFINED_ROUTES.ADMIN_TEAM} replace />}
+          />
+          <Route
+            path="audit"
+            element={<Navigate to={DEFINED_ROUTES.ADMIN_AUDIT} replace />}
+          />
+          <Route
+            path="inquiries"
+            element={<Navigate to={DEFINED_ROUTES.ADMIN_INBOX} replace />}
+          />
+        </Route>
+
         <Route element={<LayoutRoute />}>
           {/* Public Routes */}
           <Route path={DEFINED_ROUTES.HOME} element={<HomePage />} />
@@ -59,33 +88,6 @@ const AppRoutes = () => {
               </ProtectedRoute>
             }
           />
-          <Route
-            path={DEFINED_ROUTES.ADMIN}
-            element={
-              <ProtectedRoute mfa>
-                <AdminShell />
-              </ProtectedRoute>
-            }
-          >
-            <Route index element={<AdminHomePage />} />
-            <Route path="content/*" element={<ContentPage />} />
-            <Route path="inbox" element={<InboxPage />} />
-            <Route path="people" element={<PeoplePage />} />
-            <Route path="settings/team" element={<TeamPage />} />
-            <Route path="settings/audit" element={<AuditPage />} />
-            <Route
-              path="team"
-              element={<Navigate to={DEFINED_ROUTES.ADMIN_TEAM} replace />}
-            />
-            <Route
-              path="audit"
-              element={<Navigate to={DEFINED_ROUTES.ADMIN_AUDIT} replace />}
-            />
-            <Route
-              path="inquiries"
-              element={<Navigate to={DEFINED_ROUTES.ADMIN_INBOX} replace />}
-            />
-          </Route>
           {/* Invite acceptance handles its own sign-in so the #token fragment survives. */}
           <Route
             path={DEFINED_ROUTES.ADMIN_INVITE}

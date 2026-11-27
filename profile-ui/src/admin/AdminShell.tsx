@@ -1,6 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { AlertCircle, Loader2, Search } from "lucide-react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { useAuth } from "@/auth/auth";
 import {
   adminFetch,
@@ -14,6 +21,10 @@ import {
   type SummaryState,
 } from "./AdminContext";
 import CommandPalette from "./CommandPalette";
+import { PageActionsProvider } from "./layout/PageActions";
+import PageHeader from "./layout/PageHeader";
+import TopBar from "./layout/TopBar";
+import { ParadigmProvider } from "@/theme/ParadigmContext";
 import { adminLoginOptions } from "./adminLogin";
 import { visibleItems, visibleNav } from "./permissions";
 import "@/styles/pages.css";
@@ -119,8 +130,8 @@ export default function AdminShell() {
 
   if (state.phase === "loading") {
     return (
-      <div className="studio-page ops-page admin-shell">
-        <div className="studio-container admin-section">
+      <div className="admin-shell admin-app">
+        <div className="admin-gate">
           <p role="status" className="ops-loading">
             <Loader2 className="ops-spinner" size={18} aria-hidden="true" />
             Checking admin access…
@@ -134,8 +145,8 @@ export default function AdminShell() {
     const { error } = state;
     const code = error instanceof AdminApiError ? error.code : undefined;
     return (
-      <div className="studio-page ops-page admin-shell">
-        <div className="studio-container admin-section">
+      <div className="admin-shell admin-app">
+        <div className="admin-gate">
           <div role="alert" className="page-notice page-notice--error">
             <AlertCircle size={20} aria-hidden="true" />
             <span>
@@ -183,60 +194,39 @@ export default function AdminShell() {
     summary.status === "ready" ? (summary.data.openInquiries ?? 0) : 0;
   const { me } = state.value;
   return (
-    <AdminContext.Provider value={context!}>
-      <div className="studio-page ops-page admin-shell">
-        <div className="studio-container admin-layout">
-          <aside className="admin-side">
-            <nav className="admin-nav" aria-label="Admin">
-              {nav.map((g) => (
-                <div key={g.group} className="admin-nav-group">
-                  <p className="admin-nav-heading" id={`nav-${g.group}`}>
-                    {g.group}
+    <ParadigmProvider>
+      <AdminContext.Provider value={context!}>
+        <div className="admin-shell admin-app">
+          <a className="skip-link" href="#admin-main">
+            Skip to content
+          </a>
+          <PageActionsProvider>
+            <TopBar
+              nav={nav}
+              me={me}
+              inboxCount={inboxCount}
+              onPalette={() => setPaletteOpen(true)}
+            />
+            <PageHeader />
+            <main id="admin-main" tabIndex={-1} className="admin-main">
+              <Suspense
+                fallback={
+                  <p role="status" className="ops-loading">
+                    Loading…
                   </p>
-                  <ul aria-labelledby={`nav-${g.group}`}>
-                    {g.items.map((item) => (
-                      <li key={item.to}>
-                        <NavLink to={item.to} end className="admin-nav-link">
-                          {item.label}
-                          {item.to === "/admin/inbox" && inboxCount > 0 && (
-                            <span className="admin-badge admin-mono">
-                              {inboxCount}
-                              <span className="sr-only"> open</span>
-                            </span>
-                          )}
-                        </NavLink>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </nav>
-            <div className="admin-side-meta">
-              <button
-                type="button"
-                className="admin-palette-trigger"
-                onClick={() => setPaletteOpen(true)}
+                }
               >
-                <Search size={16} aria-hidden="true" />
-                <span>Jump to…</span>
-                <kbd className="admin-mono">Ctrl K</kbd>
-              </button>
-              <span className="admin-role">
-                Signed in as {me.role}
-                {me.role === "editor" && me.canPublish ? " (can publish)" : ""}
-              </span>
-            </div>
-          </aside>
-          <main className="admin-main">
-            <Outlet />
-          </main>
+                <Outlet />
+              </Suspense>
+            </main>
+          </PageActionsProvider>
+          <CommandPalette
+            open={paletteOpen}
+            onOpenChange={setPaletteOpen}
+            items={paletteItems}
+          />
         </div>
-        <CommandPalette
-          open={paletteOpen}
-          onOpenChange={setPaletteOpen}
-          items={paletteItems}
-        />
-      </div>
-    </AdminContext.Provider>
+      </AdminContext.Provider>
+    </ParadigmProvider>
   );
 }

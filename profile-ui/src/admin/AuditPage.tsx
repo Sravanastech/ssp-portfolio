@@ -91,14 +91,11 @@ function AuditPageBody({ getToken }: { getToken: () => Promise<string> }) {
   }, [load]);
 
   return (
-    <div className="studio-container admin-section">
-      <header className="admin-head">
-        <h1 className="admin-title">Audit log</h1>
-        <p className="page-small">
-          Every admin action, newest first. Records hold ids only, never emails
-          or tokens.
-        </p>
-      </header>
+    <div className="admin-section">
+      <p className="page-small">
+        Every admin action, newest first. Records hold ids only, never emails or
+        tokens.
+      </p>
 
       <div className="admin-filters">
         <div className="field">

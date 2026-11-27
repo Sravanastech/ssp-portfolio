@@ -87,13 +87,10 @@ function InboxBody() {
   }
 
   return (
-    <div className="studio-container admin-section">
-      <header className="admin-head">
-        <h1 className="admin-title">Inbox</h1>
-        <p className="page-small">
-          Private contact inquiries and notification delivery status.
-        </p>
-      </header>
+    <div className="admin-section">
+      <p className="page-small">
+        Private contact inquiries and notification delivery status.
+      </p>
 
       <div className={`admin-inbox${selected ? " admin-inbox--detail" : ""}`}>
         <section className="admin-inbox-list" aria-label="Messages">
