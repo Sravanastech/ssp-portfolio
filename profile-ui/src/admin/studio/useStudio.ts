@@ -14,6 +14,7 @@ import {
   NO_EDITS,
   normalize,
   pathFromServer,
+  rebaseEdits,
   same,
   validate,
   type Edits,
@@ -253,7 +254,8 @@ export function useStudio(getToken: () => Promise<string>) {
         }
         return next;
       });
-      setEdits(NO_EDITS);
+      // Keep anything typed while the request was in flight.
+      setEdits((cur) => rebaseEdits(e, cur));
       setErrors({});
       setSaveSeq((n) => n + 1);
       setNotice({

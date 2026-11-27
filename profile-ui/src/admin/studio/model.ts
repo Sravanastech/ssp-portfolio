@@ -60,6 +60,27 @@ export function dataOf(
   return b ? baseData(b) : {};
 }
 
+/**
+ * Edits that were typed while a save was in flight: everything in `current` that the
+ * `sent` snapshot did not already cover. Sent items became server blocks, so their temp
+ * "new" markers and delete flags go; anything changed since stays as a draft.
+ */
+export function rebaseEdits(sent: Edits, current: Edits): Edits {
+  const drafts: Edits["drafts"] = {};
+  for (const [k, d] of Object.entries(current.drafts))
+    if (!(k in sent.drafts) || !same(d, sent.drafts[k])) drafts[k] = d;
+  const newBlocks: Edits["newBlocks"] = {};
+  for (const [k, n] of Object.entries(current.newBlocks))
+    if (!(k in sent.newBlocks)) newBlocks[k] = n;
+  const deleted: Edits["deleted"] = {};
+  for (const k of Object.keys(current.deleted))
+    if (!sent.deleted[k]) deleted[k] = true;
+  const order: Edits["order"] = {};
+  for (const [t, o] of Object.entries(current.order))
+    if (!same(o, sent.order[t])) order[t] = o;
+  return { drafts, newBlocks, deleted, order };
+}
+
 export type Built = { changes: SaveChange[]; keys: string[] };
 
 /** Only what differs from the server: one change per dirty block, explicit positions for moved ones. */
