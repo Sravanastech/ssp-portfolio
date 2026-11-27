@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures";
+import previewContent from "../../profile-backend/src/main/resources/seed/portfolio.json" with { type: "json" };
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { readFileSync, readdirSync } from "node:fs";
@@ -151,7 +152,7 @@ async function stubStudioApi(page: Page, opts: Opts = {}) {
         return route.fulfill({ json: { blocks: out, removed } });
       }
       if (pathname === "/api/admin/studio/preview")
-        return route.fulfill({ json: { content: {} } });
+        return route.fulfill({ json: { content: previewContent } });
       if (pathname === "/api/admin/releases" && method === "POST") {
         publishes.push(req.postDataJSON());
         for (const b of blocks) {
@@ -393,9 +394,11 @@ test.describe("admin studio", () => {
     await stubStudioApi(page);
     await page.goto("/admin/content/about/experience");
     await page.getByRole("button", { name: "Preview" }).click();
-    await expect(
-      page.getByRole("complementary", { name: "Preview of the About page" }),
-    ).toBeVisible();
+    const preview = page.getByRole("complementary", {
+      name: "Preview of the About page",
+    });
+    await expect(preview).toBeVisible();
+    await expect(preview.getByText(/Something went wrong/i)).toHaveCount(0);
   });
 
   test("admin renders its own shell: no public chrome, fixed full-width footer bar", async ({

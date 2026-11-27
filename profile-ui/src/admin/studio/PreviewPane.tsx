@@ -1,6 +1,7 @@
+import type React from "react";
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, UNSAFE_LocationContext } from "react-router-dom";
 import { SnapshotProvider } from "@/content/SiteContent";
 import type { SiteContent } from "@/content/siteContentContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -57,11 +58,22 @@ export default function PreviewPane({
         <div ref={body} className="studio-preview-body">
           <ErrorBoundary>
             <SnapshotProvider content={content as unknown as SiteContent}>
-              <MemoryRouter initialEntries={[previewRoute(page)]}>
-                <Suspense fallback={<p role="status">Loading preview…</p>}>
-                  <Page />
-                </Suspense>
-              </MemoryRouter>
+              {/* The admin already runs inside a router; clearing the location context lets the
+                  preview own an isolated in-memory router instead of tripping React Router's
+                  "router inside a router" guard. */}
+              <UNSAFE_LocationContext.Provider
+                value={
+                  null as unknown as React.ContextType<
+                    typeof UNSAFE_LocationContext
+                  >
+                }
+              >
+                <MemoryRouter initialEntries={[previewRoute(page)]}>
+                  <Suspense fallback={<p role="status">Loading preview…</p>}>
+                    <Page />
+                  </Suspense>
+                </MemoryRouter>
+              </UNSAFE_LocationContext.Provider>
             </SnapshotProvider>
           </ErrorBoundary>
         </div>
