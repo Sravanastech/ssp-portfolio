@@ -5,6 +5,8 @@ import {
   PROJECT_SLUGS,
   buildJsonLd,
   canonicalUrl,
+  findStudyBySlug,
+  projectPath,
   projectMetadata,
   projectSlug,
   publicMetadata,
@@ -81,5 +83,21 @@ describe("site SEO metadata", () => {
     expect(home["@graph"].some((n) => n["@type"] === "BreadcrumbList")).toBe(
       false,
     );
+  });
+});
+
+describe("slug resolver", () => {
+  it("prefers slug, then the legacy id map, then the id", () => {
+    expect(projectSlug({ id: "x", slug: "custom" })).toBe("custom");
+    expect(projectSlug({ id: "quality-inspection" })).toBe(
+      "produce-specifications-inspections",
+    );
+    expect(projectSlug({ id: "brand-new-study" })).toBe("brand-new-study");
+    expect(projectPath({ id: "brand-new-study" })).toBe(
+      "/work/brand-new-study/",
+    );
+    expect(
+      findStudyBySlug([{ id: "brand-new-study" }], "brand-new-study"),
+    ).toBeDefined();
   });
 });

@@ -37,7 +37,7 @@ describe("AetherHomeStage (FUI Minimalism Boot Sequence & Bento Grid)", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: staticContent.profile.headline,
+        name: `${staticContent.profile.name} ${staticContent.profile.headline}`,
       }),
     ).toBeInTheDocument();
     expect(
@@ -174,7 +174,7 @@ describe("AetherHomeStage (FUI Minimalism Boot Sequence & Bento Grid)", () => {
 
     it("keeps the h1 accessible name unchanged while booting and after skip", () => {
       renderStage();
-      const name = staticContent.profile.headline;
+      const name = `${staticContent.profile.name} ${staticContent.profile.headline}`;
       expect(
         screen.getByRole("heading", { level: 1, name }),
       ).toBeInTheDocument();

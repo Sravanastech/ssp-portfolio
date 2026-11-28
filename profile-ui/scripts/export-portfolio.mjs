@@ -11,7 +11,8 @@ try {
  const {publicMetadata: seo,navigation} = await vite.ssrLoadModule("/src/data/siteSettings.ts");
  const content = {seo,navigation,copy,profile, experiences: experiences.map((x,i)=>({id:`experience-${i+1}`,...x})), workProjects, caseStudies, expertiseData};
  const json = JSON.stringify(content, null, 2)+'\n';
- const destination=process.argv[2] || '/tmp/profile-content.json';
+ // Default: the seed Flyway V16 imports (run from profile-ui: node scripts/export-portfolio.mjs).
+ const destination=process.argv[2] || new URL('../../profile-backend/src/main/resources/seed/portfolio.json', import.meta.url).pathname;
  await writeFile(destination,json);
  console.log(`Exported approved public content: sha256 ${createHash('sha256').update(json).digest('hex')}`);
 } finally { await vite.close(); }

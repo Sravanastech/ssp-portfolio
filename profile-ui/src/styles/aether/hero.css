@@ -303,3 +303,15 @@
     display: none !important;
   }
 }
+
+/* The name leads the H1 (entity signal); the tagline stays the large display line below it. */
+:root[data-paradigm="aether"] .fui-hero-title .fui-hero-name {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-family: var(--fui-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}

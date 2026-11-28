@@ -5,6 +5,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { pagePath } from "@/lib/pagePath";
+import { projectPath } from "@/data/siteSettings";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -195,6 +197,7 @@ export default function AetherHomeStage(): React.ReactElement {
             </div>
 
             <h1 id="fui-hero-heading" className="fui-hero-title">
+              <span className="fui-hero-name">{profile.name}</span>{" "}
               <span className="sr-only">{profile.headline}</span>
               <span aria-hidden="true">
                 <AsciiScramble
@@ -218,11 +221,14 @@ export default function AetherHomeStage(): React.ReactElement {
             <p className="fui-hero-desc">{profile.description}</p>
 
             <div className="fui-hero-actions">
-              <PrefetchLink to="/work" className="fui-btn-primary">
+              <PrefetchLink to={pagePath("/work")} className="fui-btn-primary">
                 Inspect mission archive
                 <ArrowUpRight size={16} aria-hidden="true" />
               </PrefetchLink>
-              <PrefetchLink to="/contact" className="fui-btn-secondary">
+              <PrefetchLink
+                to={pagePath("/contact")}
+                className="fui-btn-secondary"
+              >
                 Initiate contact
                 <ArrowRight size={15} aria-hidden="true" />
               </PrefetchLink>
@@ -275,7 +281,7 @@ export default function AetherHomeStage(): React.ReactElement {
                 </div>
 
                 <h3 className="fui-module-title">
-                  <PrefetchLink to={`/work/${study.slug}`}>
+                  <PrefetchLink to={projectPath(study)}>
                     {study.name}
                   </PrefetchLink>
                 </h3>
@@ -303,7 +309,7 @@ export default function AetherHomeStage(): React.ReactElement {
                     <ArrowUpRight size={15} aria-hidden="true" />
                   </button>
                   <PrefetchLink
-                    to={`/work/${study.slug}`}
+                    to={projectPath(study)}
                     className="fui-module-link"
                   >
                     Full page
@@ -359,7 +365,10 @@ export default function AetherHomeStage(): React.ReactElement {
               </p>
             </div>
             <div className="fui-hero-actions">
-              <PrefetchLink to="/contact" className="fui-btn-primary">
+              <PrefetchLink
+                to={pagePath("/contact")}
+                className="fui-btn-primary"
+              >
                 Get in touch
                 <ArrowUpRight size={16} aria-hidden="true" />
               </PrefetchLink>

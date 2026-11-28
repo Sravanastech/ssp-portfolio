@@ -1,0 +1,46 @@
+{
+  "/": {
+    "hash": "1cd3729f9bc1b4",
+    "date": "2026-11-28"
+  },
+  "/work": {
+    "hash": "17899a4a118517",
+    "date": "2026-11-28"
+  },
+  "/about": {
+    "hash": "1ddba9f930add3",
+    "date": "2026-11-28"
+  },
+  "/contact": {
+    "hash": "bbc538d687af3",
+    "date": "2026-11-28"
+  },
+  "/privacy": {
+    "hash": "794d762781888",
+    "date": "2026-11-28"
+  },
+  "/termsconditions": {
+    "hash": "1aab26436b85f4",
+    "date": "2026-11-28"
+  },
+  "/work/enterprise-application-modernization": {
+    "hash": "1f8b697067afd6",
+    "date": "2026-11-28"
+  },
+  "/work/produce-specifications-inspections": {
+    "hash": "1ba8f1a9abb464",
+    "date": "2026-11-28"
+  },
+  "/work/employee-timekeeping-leave": {
+    "hash": "1c26bbf153c871",
+    "date": "2026-11-28"
+  },
+  "/work/retail-ecommerce-storefront": {
+    "hash": "1fcfac6956cedd",
+    "date": "2026-11-28"
+  },
+  "/work/business-commerce-web-applications": {
+    "hash": "dc6ae4518bb5b",
+    "date": "2026-11-28"
+  }
+}
