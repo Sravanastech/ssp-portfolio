@@ -33,7 +33,11 @@ const MESSAGES: Record<AdminErrorCode, string> = {
 export async function adminFetch<T>(
   token: string,
   path: string,
-  init: { method?: string; body?: unknown } = {},
+  init: {
+    method?: string;
+    body?: unknown;
+    headers?: Record<string, string>;
+  } = {},
 ): Promise<T> {
   const res = await fetch(`/api/admin${path}`, {
     method: init.method ?? "GET",
@@ -42,6 +46,7 @@ export async function adminFetch<T>(
       ...(init.body === undefined
         ? {}
         : { "Content-Type": "application/json" }),
+      ...init.headers,
     },
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
     cache: "no-store",
@@ -91,6 +96,8 @@ export type InquiryRow = {
   archived: boolean;
   created_at: string;
   delivery: string;
+  /** Owner alert email state for this inquiry (newer backends). */
+  alert?: "sent" | "pending" | "failed";
   replied_at: string | null;
   reply_count: number;
 };

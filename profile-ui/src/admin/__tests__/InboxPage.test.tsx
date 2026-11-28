@@ -25,7 +25,12 @@ const row = (over: Partial<InquiryRow> = {}): InquiryRow => ({
   ...over,
 });
 
-type Calls = { method: string; path: string; body?: unknown };
+type Calls = {
+  method: string;
+  path: string;
+  body?: unknown;
+  headers?: Record<string, string>;
+};
 let calls: Calls[];
 let handlers: Record<string, (c: Calls) => unknown>;
 
@@ -36,9 +41,18 @@ function setup(rows: InquiryRow[], handlerMap = {}) {
     async (
       _t: string,
       path: string,
-      init: { method?: string; body?: unknown } = {},
+      init: {
+        method?: string;
+        body?: unknown;
+        headers?: Record<string, string>;
+      } = {},
     ) => {
-      const call = { method: init.method ?? "GET", path, body: init.body };
+      const call = {
+        method: init.method ?? "GET",
+        path,
+        body: init.body,
+        headers: init.headers,
+      };
       calls.push(call);
       const key = `${call.method} ${path.split("?")[0]}`;
       if (handlers[key]) return handlers[key](call);
@@ -183,6 +197,43 @@ describe("InboxPage", () => {
     await waitFor(() =>
       expect(screen.getByLabelText("Your reply")).toHaveValue(""),
     );
+  });
+
+  it("reuses the reply idempotency key after a lost response, not after a definite failure", async () => {
+    let attempt = 0;
+    const lost = new TypeError("network down");
+    const failed = await apiError("email_failed", 502);
+    setup([row()], {
+      "POST /inquiries/a1/replies": () => {
+        attempt += 1;
+        if (attempt === 1) throw lost;
+        if (attempt === 2) throw failed;
+        return { id: "r1", status: "sent", createdAt: "now" };
+      },
+    });
+    renderInbox();
+    await openRow();
+    fireEvent.change(await screen.findByLabelText("Your reply"), {
+      target: { value: "Thanks" },
+    });
+    const sendOnce = async (n: number) => {
+      fireEvent.click(screen.getByRole("button", { name: "Send reply" }));
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Send email" }),
+      );
+      await waitFor(() =>
+        expect(calls.filter((c) => c.method === "POST")).toHaveLength(n),
+      );
+    };
+    await sendOnce(1);
+    await sendOnce(2);
+    await sendOnce(3);
+    const keys = calls
+      .filter((c) => c.method === "POST")
+      .map((c) => c.headers?.["Idempotency-Key"]);
+    expect(keys[0]).toBeTruthy();
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).not.toBe(keys[1]);
   });
 
   it("cancel in the confirm dialog sends nothing", async () => {
