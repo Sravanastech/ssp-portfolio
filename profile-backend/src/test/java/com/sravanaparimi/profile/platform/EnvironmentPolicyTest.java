@@ -187,4 +187,59 @@ class EnvironmentPolicyTest {
     assertOtpRejected("profile.admin.owner-sub", "");
     assertOtpRejected("profile.resume-otp.trusted-proxy-hops", "0");
   }
+
+  @Test
+  void productionContactRejectsProviderDefaultsAndMissingRecipient() {
+    for (String[] bad :
+        new String[][] {
+          {"profile.email.key", "none"},
+          {"profile.email.key", "NONE"},
+          {"profile.email.from", "onboarding@resend.dev"},
+          {"profile.email.recipient", ""},
+          {"profile.inquiries.ip-salt", ""},
+        }) {
+      var env = contactProd().withProperty(bad[0], bad[1]);
+      assertThrows(
+          IllegalStateException.class,
+          () -> EnvironmentPolicy.validate(Set.of("prod"), env),
+          bad[0] + "=" + bad[1]);
+    }
+  }
+
+  static MockEnvironment publishingProd() {
+    return prod()
+        .withProperty("profile.github.dispatch-token", "github_pat_real")
+        .withProperty("profile.github.callback-secret", "0123456789abcdef0123456789abcdef")
+        .withProperty("profile.github.callback-base", "https://sravanasparimi.com");
+  }
+
+  @Test
+  void studioPublishingIsAllOrNothing() {
+    assertDoesNotThrow(() -> EnvironmentPolicy.validate(Set.of("prod"), publishingProd()));
+    for (String[] bad :
+        new String[][] {
+          {"profile.github.dispatch-token", ""},
+          {"profile.github.callback-secret", ""},
+          {"profile.github.callback-secret", "short"},
+          {"profile.github.callback-base", ""},
+          {"profile.github.callback-base", "http://sravanasparimi.com"},
+          {"profile.github.callback-base", "https://"},
+        }) {
+      var env = publishingProd().withProperty(bad[0], bad[1]);
+      assertThrows(
+          IllegalStateException.class,
+          () -> EnvironmentPolicy.validate(Set.of("prod"), env),
+          bad[0] + "=" + bad[1]);
+    }
+  }
+
+  @Test
+  void studioPublishingMayBeFullyAbsentButAnyOneSettingDemandsAll() {
+    assertDoesNotThrow(() -> EnvironmentPolicy.validate(Set.of("prod"), prod()));
+    assertThrows(
+        IllegalStateException.class,
+        () ->
+            EnvironmentPolicy.validate(
+                Set.of("prod"), prod().withProperty("profile.github.dispatch-token", "t")));
+  }
 }
