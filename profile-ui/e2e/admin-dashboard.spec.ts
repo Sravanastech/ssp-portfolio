@@ -3,9 +3,6 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { OWNER_PERMS, stubAuth0 } from "./admin-helpers";
 
-const SHOTS =
-  "/private/tmp/claude-501/-Users-ramasrinivas-Desktop-Dev-TDT-Development-profile/1fdb3c17-fd8e-4543-bf0e-8adaebb107bc/scratchpad/shots";
-
 function series(days: number, f: (i: number) => number) {
   const end = Date.UTC(2026, 10, 27);
   return Array.from({ length: days }, (_, i) => ({
@@ -155,9 +152,7 @@ test.describe("admin dashboard", () => {
     ["1440", 1440, 900],
     ["375", 375, 812],
   ] as const) {
-    test(`no horizontal overflow, screenshot at ${name}px`, async ({
-      page,
-    }) => {
+    test(`no horizontal overflow at ${name}px`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await stubAuth0(page);
       await stubApi(page, []);
@@ -172,10 +167,6 @@ test.describe("admin dashboard", () => {
           document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
-      await page.screenshot({
-        path: `${SHOTS}/admin-dashboard-${name}.png`,
-        fullPage: true,
-      });
     });
   }
 });
