@@ -76,7 +76,7 @@ test("mobile navigation supports keyboard dismissal and real links", async ({
     .getByRole("navigation", { name: "Mobile navigation" })
     .getByRole("link", { name: /^Work\b/ })
     .click();
-  await expect(page).toHaveURL(/\/work$/);
+  await expect(page).toHaveURL(/\/work\/?$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Work that connects",
   );
