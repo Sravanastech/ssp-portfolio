@@ -7,7 +7,6 @@ describe("routeMeta", () => {
     ["/admin/", "Home"],
     ["/admin/content", "Studio"],
     ["/admin/content/about/experience", "Studio"],
-    ["/admin/content/raw", "Raw content"],
     ["/admin/inbox", "Inbox"],
     ["/admin/people", "People"],
     ["/admin/settings/team", "Team"],

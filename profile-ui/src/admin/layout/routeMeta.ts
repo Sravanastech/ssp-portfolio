@@ -2,13 +2,6 @@ export type RouteMeta = { title: string; breadcrumb: string[] };
 
 const META: { test: RegExp; meta: RouteMeta }[] = [
   {
-    test: /^\/admin\/content\/raw\/?$/,
-    meta: {
-      title: "Raw content",
-      breadcrumb: ["Admin", "Content", "Raw JSON"],
-    },
-  },
-  {
     test: /^\/admin\/content(\/|$)/,
     meta: { title: "Studio", breadcrumb: ["Admin", "Content", "Studio"] },
   },
