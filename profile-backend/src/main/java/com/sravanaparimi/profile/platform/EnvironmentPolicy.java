@@ -2,9 +2,14 @@ package com.sravanaparimi.profile.platform;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
 
 public final class EnvironmentPolicy {
+  private static final Logger log = LoggerFactory.getLogger(EnvironmentPolicy.class);
+
+
   public static void validate(Set<String> profiles, Environment env) {
     if (profiles.size() != 1 || !Set.of("dev", "test", "prod").containsAll(profiles))
       throw new IllegalStateException("Select exactly one profile: dev, test, prod");
@@ -41,6 +46,8 @@ public final class EnvironmentPolicy {
         throw new IllegalStateException(
             "Production requires profile.inquiries.ip-salt of at least 16 characters");
       if (contact) validateContactTurnstile(env);
+      if (contact) validateContactEmail(env);
+      validateStudioPublishing(env);
       if ("provider".equals(env.getProperty("profile.email.mode"))) {
         for (String key :
             Set.of(
@@ -79,6 +86,45 @@ public final class EnvironmentPolicy {
       throw new IllegalStateException("Production contact API requires Turnstile hostnames");
     if (!env.getProperty(prefix + "require-action", Boolean.class, true))
       throw new IllegalStateException("Production must require the Turnstile action");
+  }
+
+  /** Contact alerts and inbox replies need a real, verified-domain sender; provider defaults fail. */
+  private static void validateContactEmail(Environment env) {
+    String key = env.getProperty("profile.email.key", "").trim();
+    if (key.isEmpty() || key.equalsIgnoreCase("none"))
+      throw new IllegalStateException("Production contact API requires a real profile.email.key");
+    String from = env.getProperty("profile.email.from", "").trim();
+    if (from.isEmpty() || from.toLowerCase().contains("resend.dev"))
+      throw new IllegalStateException(
+          "Production contact API requires profile.email.from on the verified domain");
+    if (env.getProperty("profile.email.recipient", "").isBlank())
+      throw new IllegalStateException("Production contact API requires profile.email.recipient");
+  }
+
+  /**
+   * Studio publishing is all-or-nothing: a partial GitHub dispatch configuration would leave
+   * releases stuck in 'queued', so any one of the three settings demands all three. With none set
+   * the app still starts (publishing stays disabled) but says so loudly.
+   */
+  private static void validateStudioPublishing(Environment env) {
+    String token = env.getProperty("profile.github.dispatch-token", "").trim();
+    String secret = env.getProperty("profile.github.callback-secret", "");
+    String base = env.getProperty("profile.github.callback-base", "").trim();
+    if (token.isEmpty() && secret.isBlank() && base.isEmpty()) {
+      log.warn(
+          "Studio publishing is DISABLED: GITHUB_DISPATCH_TOKEN, RELEASE_CALLBACK_SECRET and"
+              + " RELEASE_CALLBACK_BASE are not set; published releases will not build");
+      return;
+    }
+    if (token.isEmpty())
+      throw new IllegalStateException(
+          "Studio publishing requires GITHUB_DISPATCH_TOKEN (set all of GITHUB_DISPATCH_TOKEN,"
+              + " RELEASE_CALLBACK_SECRET, RELEASE_CALLBACK_BASE or none)");
+    if (secret.getBytes(StandardCharsets.UTF_8).length < 16)
+      throw new IllegalStateException(
+          "Studio publishing requires RELEASE_CALLBACK_SECRET of at least 16 bytes");
+    if (!base.startsWith("https://") || base.length() <= "https://".length())
+      throw new IllegalStateException("Studio publishing requires an https RELEASE_CALLBACK_BASE");
   }
 
   private static void validateResumeOtp(Environment env) {

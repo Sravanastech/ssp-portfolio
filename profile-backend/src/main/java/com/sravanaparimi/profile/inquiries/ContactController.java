@@ -62,6 +62,7 @@ public class ContactController {
                 input.name(), input.email(), input.phone(), input.message(), input.website()),
             ip);
     alerts.alert(receipt.receipt());
+    alerts.retryDue();
     return ResponseEntity.accepted().cacheControl(CacheControl.noStore()).body(receipt);
   }
 

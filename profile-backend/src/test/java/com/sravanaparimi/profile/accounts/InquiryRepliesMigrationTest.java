@@ -13,7 +13,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 class InquiryRepliesMigrationTest {
   @Test
   void addsRepliesTableConstraintsAndRlsLockdown() {
-    try (var pg = new PostgreSQLContainer("postgres:17.11-alpine").withDatabaseName("rep_mig")) {
+    try (var pg = new PostgreSQLContainer("postgres:17.11-alpine")) {
+      pg.withDatabaseName("rep_mig");
       pg.start();
       var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
       Flyway.configure().dataSource(ds).load().migrate();

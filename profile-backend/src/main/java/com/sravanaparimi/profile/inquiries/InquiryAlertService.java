@@ -1,9 +1,11 @@
 package com.sravanaparimi.profile.inquiries;
 
+import com.sravanaparimi.profile.jobs.NotificationWorker;
 import com.sravanaparimi.profile.platform.EmailGateway;
 import java.util.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -11,7 +13,7 @@ import org.springframework.stereotype.Service;
 /**
  * Sends the owner alert in the request thread, after the inquiry transaction has committed. Cloud
  * Run gives no CPU between requests, so the scheduled NotificationWorker cannot be relied on there.
- * Failure never propagates: the outbox row stays pending for a worker that does run elsewhere.
+ * Failure never propagates: the outbox row stays pending for a retry driven by later requests.
  */
 @Service
 public class InquiryAlertService {
@@ -19,12 +21,34 @@ public class InquiryAlertService {
 
   private final JdbcTemplate db;
   private final EmailGateway email;
+  private static final int RETRY_BATCH = 3;
+
+  private final ObjectProvider<NotificationWorker> worker;
   private final boolean enabled;
 
-  public InquiryAlertService(JdbcTemplate db, EmailGateway email, Environment env) {
+  public InquiryAlertService(
+      JdbcTemplate db,
+      EmailGateway email,
+      ObjectProvider<NotificationWorker> worker,
+      Environment env) {
     this.db = db;
     this.email = email;
+    this.worker = worker;
     this.enabled = env.getProperty("profile.notifications.enabled", Boolean.class, true);
+  }
+
+  /**
+   * Opportunistic retry of pending/failed alerts that are due, bounded to a few rows. Cloud Run
+   * gives no CPU between requests, so @Scheduled retries cannot be relied on; contact requests and
+   * admin inbox loads drive them instead. Never throws.
+   */
+  public void retryDue() {
+    if (!enabled) return;
+    try {
+      worker.ifAvailable(w -> w.runOnce(RETRY_BATCH));
+    } catch (Exception ex) {
+      log.warn("opportunistic alert retry failed ({})", ex.getClass().getSimpleName());
+    }
   }
 
   /** Not transactional on purpose: each statement commits on its own. Never throws. */

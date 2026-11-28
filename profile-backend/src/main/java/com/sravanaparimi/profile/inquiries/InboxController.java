@@ -16,8 +16,10 @@ public class InboxController {
   private final JdbcTemplate db;
   private final Authz authz;
   private final AuditLog audit;
+  private final InquiryAlertService alerts;
 
-  public InboxController(JdbcTemplate db, Authz authz, AuditLog audit) {
+  public InboxController(JdbcTemplate db, Authz authz, AuditLog audit, InquiryAlertService alerts) {
+    this.alerts = alerts;
     this.db = db;
     this.authz = authz;
     this.audit = audit;
@@ -28,13 +30,15 @@ public class InboxController {
       @AuthenticationPrincipal Jwt jwt, @RequestParam(defaultValue = "0") int page) {
     authz.require(jwt, Permission.INQUIRIES_MANAGE);
     if (page < 0 || page > 10000) throw new IllegalArgumentException();
+    alerts.retryDue();
     return ResponseEntity.ok()
         .cacheControl(CacheControl.noStore())
         .body(
             db.queryForList(
                 "SELECT i.id,i.name,i.email,i.phone,i.message,i.archived,i.created_at,"
                     + " i.replied_at,(SELECT count(*) FROM inquiry_replies r WHERE"
-                    + " r.inquiry_id=i.id) AS reply_count,o.status AS delivery FROM inquiries i JOIN outbox o ON o.inquiry_id=i.id ORDER BY"
+                    + " r.inquiry_id=i.id) AS reply_count,o.status AS delivery,"
+                    + " CASE o.status WHEN 'sent' THEN 'sent' WHEN 'failed' THEN 'failed' ELSE 'pending' END AS alert FROM inquiries i JOIN outbox o ON o.inquiry_id=i.id ORDER BY"
                     + " i.created_at DESC LIMIT 25 OFFSET ?",
                 page * 25));
   }
@@ -42,7 +46,8 @@ public class InboxController {
   @PatchMapping("/{id}/archive")
   public ResponseEntity<Void> archive(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
     var actor = authz.require(jwt, Permission.INQUIRIES_MANAGE).accountId();
-    db.update("UPDATE inquiries SET archived=true WHERE id=?", id);
+    if (db.update("UPDATE inquiries SET archived=true WHERE id=?", id) == 0)
+      throw new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND);
     audit.record(actor, "inquiry.archive", id.toString());
     return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
   }

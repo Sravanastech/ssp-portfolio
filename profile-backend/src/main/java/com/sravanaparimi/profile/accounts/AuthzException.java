@@ -37,12 +37,17 @@ public class AuthzException extends ResponseStatusException {
 
   public static AuthzException noEmail() {
     return new AuthzException(
-        HttpStatus.UNPROCESSABLE_ENTITY, "no_email", "This inquiry has no email address");
+        HttpStatus.UNPROCESSABLE_CONTENT, "no_email", "This inquiry has no email address");
   }
 
   public static AuthzException replyRateLimited() {
     return new AuthzException(
         HttpStatus.TOO_MANY_REQUESTS, "reply_rate_limited", "Too many replies, try again later");
+  }
+
+  public static AuthzException ownerProtected() {
+    return new AuthzException(
+        HttpStatus.CONFLICT, "owner_protected", "The owner account cannot be deleted");
   }
 
   public static AuthzException emailFailed() {
