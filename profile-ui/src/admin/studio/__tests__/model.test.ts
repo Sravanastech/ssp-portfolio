@@ -154,7 +154,7 @@ describe("templates, outline, labels", () => {
     expect(safeReturnPath("/admin/content/about/experience")).toBe(
       "/admin/content/about/experience",
     );
-    expect(safeReturnPath("/admin/content/raw")).toBe("/admin/content/raw");
+    expect(safeReturnPath("/admin/content/raw")).toBe("/");
     expect(safeReturnPath("/admin/content/../x//y")).toBe("/");
   });
 });
