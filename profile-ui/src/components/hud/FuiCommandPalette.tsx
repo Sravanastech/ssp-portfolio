@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { projectSlug } from "@/data/siteSettings";
 import { useNavigate } from "react-router-dom";
 import { useSiteContent } from "@/content/siteContentContext";
 import { useParadigm } from "@/theme/ParadigmContext";
@@ -231,7 +232,7 @@ function FuiCommandPaletteDialog({
         if (clampedActiveIndex < 0) return;
         if (clampedActiveIndex < filteredStudies.length) {
           const study = filteredStudies[clampedActiveIndex];
-          onSelectStudy(study.slug);
+          onSelectStudy(projectSlug(study));
           onClose();
         } else {
           const cmd = commands[clampedActiveIndex - filteredStudies.length];
@@ -355,7 +356,7 @@ function FuiCommandPaletteDialog({
               </div>
               <ul className="fui-palette-list">
                 {filteredStudies.map((study, idx) => (
-                  <li key={study.slug}>
+                  <li key={projectSlug(study)}>
                     <button
                       type="button"
                       className="fui-palette-item"
@@ -364,7 +365,7 @@ function FuiCommandPaletteDialog({
                       }
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => {
-                        onSelectStudy(study.slug);
+                        onSelectStudy(projectSlug(study));
                         onClose();
                       }}
                     >

@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
+import { pagePath } from "@/lib/pagePath";
 import { useForm } from "react-hook-form";
 import { Link, useInRouterContext } from "react-router-dom";
 import { z } from "@/lib/zod";
@@ -377,11 +378,14 @@ const ContactForm = ({
           <p>
             Your message is processed securely.{" "}
             {inRouter ? (
-              <Link to="/privacy" className="underline underline-offset-4">
+              <Link
+                to={pagePath("/privacy")}
+                className="underline underline-offset-4"
+              >
                 How your information is handled
               </Link>
             ) : (
-              <a href="/privacy" className="underline underline-offset-4">
+              <a href="/privacy/" className="underline underline-offset-4">
                 How your information is handled
               </a>
             )}

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { pagePath } from "@/lib/pagePath";
 import { cv } from "@/theme/cssVars";
 import { ChevronRight } from "lucide-react";
 
@@ -19,7 +20,7 @@ const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
           <li key={index} className="flex items-center gap-2">
             {item.path ? (
               <Link
-                to={item.path}
+                to={pagePath(item.path)}
                 className="-my-3 inline-flex min-h-11 items-center transition-colors hover:underline"
                 style={{ color: cv.primary }}
               >

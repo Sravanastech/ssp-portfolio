@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { pagePath } from "@/lib/pagePath";
+import { projectPath } from "@/data/siteSettings";
 import { SiteText } from "@/content/SiteContent";
 import { useSiteContent } from "@/content/siteContentContext";
 import { useParadigm } from "@/theme/ParadigmContext";
@@ -62,7 +64,7 @@ export default function HomePage() {
             <article className="studio-project" key={study.id}>
               <PrefetchLink
                 className="studio-project-image"
-                to={`/work/${study.slug}`}
+                to={projectPath(study)}
                 aria-label={`Read the ${study.name} case study`}
               >
                 <ProjectArtwork id={study.id} />
@@ -76,7 +78,7 @@ export default function HomePage() {
                   <span>{study.role}</span>
                 </p>
                 <h3>
-                  <PrefetchLink to={`/work/${study.slug}`}>
+                  <PrefetchLink to={projectPath(study)}>
                     {study.name}
                     <ArrowUpRight size={22} aria-hidden="true" />
                   </PrefetchLink>
@@ -91,10 +93,7 @@ export default function HomePage() {
                     <li key={technology}>{technology}</li>
                   ))}
                 </ul>
-                <PrefetchLink
-                  className="studio-link"
-                  to={`/work/${study.slug}`}
-                >
+                <PrefetchLink className="studio-link" to={projectPath(study)}>
                   <SiteText id="pages.HomePage.text.4" />
                   <ArrowRight size={16} aria-hidden="true" />
                 </PrefetchLink>
@@ -102,7 +101,7 @@ export default function HomePage() {
             </article>
           ))}
         </div>
-        <PrefetchLink className="studio-link" to="/work">
+        <PrefetchLink className="studio-link" to={pagePath("/work")}>
           <SiteText id="pages.HomePage.text.5" />
           <ArrowRight size={18} aria-hidden="true" />
         </PrefetchLink>
@@ -116,7 +115,10 @@ export default function HomePage() {
             <h2 id="employers-title">
               <SiteText id="pages.HomePage.text.25" />
             </h2>
-            <PrefetchLink className="studio-link" to="/about#experience">
+            <PrefetchLink
+              className="studio-link"
+              to={pagePath("/about#experience")}
+            >
               <SiteText id="pages.HomePage.text.26" />
               <ArrowRight size={16} aria-hidden="true" />
             </PrefetchLink>
@@ -148,7 +150,7 @@ export default function HomePage() {
             <p className="studio-lede">
               <SiteText id="pages.HomePage.text.8" />
             </p>
-            <PrefetchLink className="studio-link" to="/about">
+            <PrefetchLink className="studio-link" to={pagePath("/about")}>
               <SiteText id="pages.HomePage.text.9" />{" "}
               <ArrowUpRight size={18} aria-hidden="true" />
             </PrefetchLink>
@@ -210,7 +212,7 @@ export default function HomePage() {
             <SiteText id="pages.HomePage.text.21" />
           </p>
         </div>
-        <PrefetchLink className="studio-button" to="/contact">
+        <PrefetchLink className="studio-button" to={pagePath("/contact")}>
           <SiteText id="pages.HomePage.text.22" />
           <ArrowUpRight size={20} aria-hidden="true" />
         </PrefetchLink>

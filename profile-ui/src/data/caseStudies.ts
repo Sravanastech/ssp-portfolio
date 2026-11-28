@@ -110,7 +110,34 @@ const stories = [
   },
 ];
 
-export const caseStudies = stories.map((story) => ({
+export interface CaseStudy {
+  id: string;
+  slug?: string;
+  name: string;
+  preview: string;
+  organization: string;
+  role: string;
+  summary: string;
+  problem: string;
+  contribution: string;
+  outcome: string;
+  flow: string[];
+  flowNote: string;
+  technologies: string[];
+  /** Optional decision records: shown on the project page only when present. */
+  decisions?: {
+    context: string;
+    options: string;
+    choice: string;
+    tradeoff: string;
+  }[];
+  /** Optional shareable figures. */
+  metrics?: { label: string; before?: string; after?: string }[];
+  /** Optional sanitized diagram or screenshot. */
+  artifact?: { title: string; url: string; alt?: string };
+}
+
+export const caseStudies: CaseStudy[] = stories.map((story) => ({
   ...story,
   technologies:
     workProjects.find((project) => project.id === story.id)?.technologies ?? [],

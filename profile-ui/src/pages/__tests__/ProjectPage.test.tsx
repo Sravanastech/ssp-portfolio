@@ -42,7 +42,7 @@ describe("ProjectPage", () => {
       expect(screen.getByText(study.problem)).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute(
         "href",
-        "/work",
+        "/work/",
       );
       expect(screen.getByText("View resume")).toHaveAttribute(
         "href",
@@ -50,14 +50,14 @@ describe("ProjectPage", () => {
       );
       expect(screen.getByText("Get in touch")).toHaveAttribute(
         "href",
-        "/contact",
+        "/contact/",
       );
       const relatedLinks = screen
         .getByRole("heading", { name: "Related work" })
         .parentElement!.querySelectorAll("a");
       expect(relatedLinks).toHaveLength(2);
       relatedLinks.forEach((link) =>
-        expect(link.getAttribute("href")).toMatch(/^\/work\/[a-z-]+$/),
+        expect(link.getAttribute("href")).toMatch(/^\/work\/[a-z-]+\/$/),
       );
     },
   );

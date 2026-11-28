@@ -1,4 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { pagePath } from "@/lib/pagePath";
 import { Link } from "react-router-dom";
 import {
   setConsent,
@@ -57,7 +58,7 @@ export default function ConsentBanner() {
         </h2>
         <p>
           <SiteText id="components.ConsentBanner.text.2" />{" "}
-          <Link to="/privacy">
+          <Link to={pagePath("/privacy")}>
             <SiteText id="components.ConsentBanner.text.3" />
           </Link>
         </p>

@@ -1,4 +1,5 @@
 import { SiteText } from "@/content/SiteContent";
+import { pagePath } from "@/lib/pagePath";
 import { Link } from "react-router-dom";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import BackToTop from "@/components/BackToTop";
@@ -102,7 +103,7 @@ export default function PrivacyPage() {
             </p>
             <p>
               <SiteText id="pages.PrivacyPage.text.19" />{" "}
-              <Link to="/contact">
+              <Link to={pagePath("/contact")}>
                 <SiteText id="pages.PrivacyPage.text.20" />
               </Link>
               <SiteText id="pages.PrivacyPage.text.21" />

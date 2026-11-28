@@ -85,7 +85,7 @@ describe("WorkPage", () => {
   it("should have Get in touch link with correct href", () => {
     renderWithProviders(<WorkPage />);
     const link = screen.getByText("Get in touch");
-    expect(link).toHaveAttribute("href", "/contact");
+    expect(link).toHaveAttribute("href", "/contact/");
   });
 
   it("should render case study summaries", () => {
