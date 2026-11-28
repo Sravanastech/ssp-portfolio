@@ -46,6 +46,14 @@ public class StudioException extends ResponseStatusException {
     return new StudioException(HttpStatus.NOT_FOUND, "not_found", what + " not found", Map.of());
   }
 
+  public static StudioException dispatchUnavailable() {
+    return new StudioException(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        "dispatch_unavailable",
+        "Publishing is not configured; nothing was published",
+        Map.of());
+  }
+
   public static StudioException nothingToPublish() {
     return new StudioException(
         HttpStatus.CONFLICT, "nothing_to_publish", "There are no saved changes to publish", Map.of());

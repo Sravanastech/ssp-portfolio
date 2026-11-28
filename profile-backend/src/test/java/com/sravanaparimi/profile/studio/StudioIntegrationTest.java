@@ -34,6 +34,7 @@ class StudioIntegrationTest {
   static RSAKey key;
   static String base, issuer;
   static JdbcTemplate sql;
+  static JsonNode LEGACY_SITE;
   static final JsonMapper json = JsonMapper.builder().build();
 
   @BeforeAll
@@ -72,6 +73,7 @@ class StudioIntegrationTest {
             "--profile.auth.audience=test-api");
     base = "http://localhost:" + app.getEnvironment().getProperty("local.server.port");
     sql = app.getBean(JdbcTemplate.class);
+    LEGACY_SITE = site(); // the blob-backed /api/site, independent of the block store
   }
 
   @AfterAll
@@ -180,7 +182,7 @@ class StudioIntegrationTest {
   void overviewListsBlocksSchemasPendingCountAndHonoursEtag() throws Exception {
     var r = call("GET", "/api/admin/studio", "ed", null);
     var body = ok(r, 200);
-    assertEquals(47, body.get("blocks").size());
+    assertEquals(48, body.get("blocks").size());
     assertEquals(8, body.get("schemas").size());
     assertEquals(0, body.get("pendingCount").asInt());
     var first = body.get("blocks").get(0);
@@ -218,7 +220,7 @@ class StudioIntegrationTest {
     assertEquals(b.get("published"), saved.get("published"));
     assertEquals(b.get("version").asLong() + 1, saved.get("version").asLong());
     assertTrue(saved.get("pending").asBoolean());
-    assertEquals(seed(), site());
+    assertEquals(LEGACY_SITE, site());
     assertEquals(1, studio().get("pendingCount").asInt());
     var details = lastAuditDetails("studio.save");
     assertEquals("experience", details.at("/blocks/0/type").asString());
@@ -322,7 +324,7 @@ class StudioIntegrationTest {
     var preview = ok(call("GET", "/api/admin/studio/preview", "ed", null), 200).get("content");
     assertEquals("experience-1", preview.at("/experiences/5/id").asString());
     assertEquals("experience-2", preview.at("/experiences/0/id").asString());
-    assertEquals(seed(), site());
+    assertEquals(LEGACY_SITE, site());
     var back = ok(call("POST", "/api/admin/studio/discard", "ed", "{\"ids\":[\"" + a.get("id").asString() + "\"]}"), 200);
     assertEquals(0, back.get("blocks").get(0).get("position").asInt());
     assertEquals(0, studio().get("pendingCount").asInt());
@@ -431,16 +433,74 @@ class StudioIntegrationTest {
   }
 
   @Test
-  void onlyTheLastThreeReleasesAreKeptAndListedNewestFirst() throws Exception {
+  void onlyTheLastThreeFinishedReleasesAreKeptAndListedNewestFirst() throws Exception {
     for (int i = 1; i <= 4; i++) {
       save("pub", "[" + editExperience(block("experience", "experience-1"), "edit " + i) + "]", 200);
-      ok(call("POST", "/api/admin/releases", "pub", "{}"), 201);
+      long id = ok(call("POST", "/api/admin/releases", "pub", "{}"), 201).get("id").asLong();
+      sql.update("UPDATE site_release SET status='failed', finished_at=now() WHERE id=?", id);
     }
     var list = ok(call("GET", "/api/admin/releases", "ed", null), 200);
     assertEquals(3, list.size());
     assertTrue(list.get(0).get("id").asLong() > list.get(1).get("id").asLong());
     assertEquals(3, sql.queryForObject("SELECT count(*) FROM site_release", Integer.class));
     assertFalse(list.get(0).has("snapshot"));
+  }
+
+  @Test
+  void pruningNeverDeletesTheLiveReleaseOrOnesStillBuilding() throws Exception {
+    long live = newRelease();
+    long exp = app.getBean(ReleaseTokens.class).newExpiry();
+    assertEquals(200, publicCall("POST", "/api/public/releases/" + live + "/status", ci(live, exp), "{\"status\":\"live\"}").statusCode());
+    long q1 = newRelease();
+    long q2 = newRelease();
+    long q3 = newRelease();
+    long q4 = newRelease();
+    assertEquals(5, sql.queryForObject("SELECT count(*) FROM site_release", Integer.class));
+    for (long id : new long[] {q1, q2, q3, q4}) assertEquals("queued", status(id));
+    assertEquals("live", status(live));
+    assertEquals(5, ok(call("GET", "/api/admin/releases", "ed", null), 200).size(), "the list shows live and in-flight ones too");
+  }
+
+  @Test
+  void releasesStuckQueuedPastThirtyMinutesFailWhenRead() throws Exception {
+    long old = newRelease();
+    long fresh = newRelease();
+    sql.update("UPDATE site_release SET created_at = now() - interval '31 minutes' WHERE id=?", old);
+    var list = ok(call("GET", "/api/admin/releases", "ed", null), 200);
+    assertEquals("failed", status(old));
+    assertEquals("queued", status(fresh));
+    assertNotNull(list.get(1).get("finishedAt").asString());
+  }
+
+  @Test
+  void publishIsRefusedBeforeCommittingWhenDispatchIsUnusable() throws Exception {
+    var dispatcher = app.getBean(LoggingReleaseDispatcher.class);
+    save("pub", "[" + editExperience(block("experience", "experience-1"), "must stay a draft") + "]", 200);
+    dispatcher.setUnusableReason("callback base missing");
+    try {
+      var r = call("POST", "/api/admin/releases", "pub", "{}");
+      assertEquals(503, r.statusCode());
+      assertEquals("dispatch_unavailable", json.readTree(r.body()).get("code").asString());
+    } finally {
+      dispatcher.setUnusableReason(null);
+    }
+    assertEquals(0, sql.queryForObject("SELECT count(*) FROM site_release", Integer.class));
+    assertEquals(1, ok(call("GET", "/api/admin/studio", "ed", null), 200).get("pendingCount").asInt());
+    assertEquals(201, call("POST", "/api/admin/releases", "pub", "{}").statusCode());
+  }
+
+  @Test
+  void aFailedLatestReleaseCanBePublishedAgainWithNothingPending() throws Exception {
+    save("pub", "[" + editExperience(block("experience", "experience-1"), "shipped") + "]", 200);
+    long first = ok(call("POST", "/api/admin/releases", "pub", "{}"), 201).get("id").asLong();
+    assertEquals("nothing_to_publish", json.readTree(call("POST", "/api/admin/releases", "pub", "{}").body()).get("code").asString());
+    sql.update("UPDATE site_release SET status='failed', finished_at=now() WHERE id=?", first);
+    var retry = ok(call("POST", "/api/admin/releases", "pub", "{}"), 201);
+    assertTrue(retry.get("id").asLong() > first);
+    assertEquals("queued", retry.get("status").asString());
+    assertEquals(json.readTree(sql.queryForObject("SELECT snapshot::text FROM site_release WHERE id=?", String.class, first)),
+        json.readTree(sql.queryForObject("SELECT snapshot::text FROM site_release WHERE id=?", String.class, retry.get("id").asLong())));
+    assertEquals(409, call("POST", "/api/admin/releases", "pub", "{}").statusCode(), "queued again: nothing to retry");
   }
 
   @Test
@@ -460,6 +520,38 @@ class StudioIntegrationTest {
     assertTrue(app.getBean(LoggingReleaseDispatcher.class).dispatched().contains(c));
     assertEquals("release.rollback", sql.queryForObject("SELECT action FROM audit_events WHERE action='release.rollback'", String.class));
     assertEquals(404, call("POST", "/api/admin/releases/999999/rollback", "pub", null).statusCode());
+  }
+
+  @Test
+  void rollbackSetsBlocksBackSoALaterPublishDoesNotRedeployTheNewerContent() throws Exception {
+    save("pub", "[" + editExperience(block("experience", "experience-1"), "version A") + "]", 200);
+    long a = ok(call("POST", "/api/admin/releases", "pub", "{}"), 201).get("id").asLong();
+    save("pub", "[" + editExperience(block("experience", "experience-1"), "version B") + "]", 200);
+    ok(call("POST", "/api/admin/releases", "pub", "{}"), 201);
+
+    ok(call("POST", "/api/admin/releases/" + a + "/rollback", "pub", null), 201);
+    assertEquals("version A", block("experience", "experience-1").at("/published/description").asString());
+
+    save("pub", "[" + editExperience(block("experience", "experience-2"), "unrelated edit") + "]", 200);
+    long next = ok(call("POST", "/api/admin/releases", "pub", "{}"), 201).get("id").asLong();
+    var snap = json.readTree(sql.queryForObject("SELECT snapshot::text FROM site_release WHERE id=?", String.class, next));
+    assertEquals("version A", snap.at("/experiences/0/description").asString());
+    assertEquals("unrelated edit", snap.at("/experiences/1/description").asString());
+  }
+
+  @Test
+  void latestLiveReleaseIsPublicNotCachedAnd404UntilOneIsLive() throws Exception {
+    assertEquals(404, publicCall("GET", "/api/public/releases/latest", Map.of(), null).statusCode());
+    long id = newRelease();
+    assertEquals(404, publicCall("GET", "/api/public/releases/latest", Map.of(), null).statusCode(), "queued is not live");
+    long exp = app.getBean(ReleaseTokens.class).newExpiry();
+    assertEquals(200, publicCall("POST", "/api/public/releases/" + id + "/status", ci(id, exp), "{\"status\":\"live\"}").statusCode());
+    var r = publicCall("GET", "/api/public/releases/latest", Map.of(), null);
+    assertEquals(200, r.statusCode());
+    assertEquals("no-store", r.headers().firstValue("Cache-Control").orElseThrow());
+    assertEquals(
+        json.readTree(sql.queryForObject("SELECT snapshot::text FROM site_release WHERE id=?", String.class, id)),
+        json.readTree(r.body()));
   }
 
   @Test
@@ -496,22 +588,23 @@ class StudioIntegrationTest {
   }
 
   @Test
-  void publicSnapshotNeedsAValidTokenAndIsNotCached() throws Exception {
+  void publicSnapshotNeedsAValidHeaderTokenAndIsNotCached() throws Exception {
     long id = newRelease();
     var t = app.getBean(ReleaseTokens.class);
     long exp = t.newExpiry();
-    String url = "/api/public/releases/" + id + "?token=" + t.sign(id, exp) + "&exp=" + exp;
-    var r = publicCall("GET", url, Map.of(), null);
+    String url = "/api/public/releases/" + id;
+    var r = publicCall("GET", url, ci(id, exp), null);
     assertEquals(200, r.statusCode());
     assertEquals("no-store", r.headers().firstValue("Cache-Control").orElseThrow());
     assertEquals(
         json.readTree(sql.queryForObject("SELECT snapshot::text FROM site_release WHERE id=?", String.class, id)),
         json.readTree(r.body()));
-    assertEquals(401, publicCall("GET", "/api/public/releases/" + id, Map.of(), null).statusCode());
-    assertEquals(401, publicCall("GET", url.replace("token=", "token=0"), Map.of(), null).statusCode());
-    assertEquals(401, publicCall("GET", "/api/public/releases/" + (id + 1) + "?token=" + t.sign(id, exp) + "&exp=" + exp, Map.of(), null).statusCode());
+    assertEquals(401, publicCall("GET", url, Map.of(), null).statusCode());
+    assertEquals(401, publicCall("GET", url + "?token=" + t.sign(id, exp) + "&exp=" + exp, Map.of(), null).statusCode(), "query-string tokens are no longer accepted");
+    assertEquals(401, publicCall("GET", url, Map.of("X-Release-Token", "0" + t.sign(id, exp), "X-Release-Expires", Long.toString(exp)), null).statusCode());
+    assertEquals(401, publicCall("GET", "/api/public/releases/" + (id + 1), ci(id, exp), null).statusCode());
     long past = Instant.now().getEpochSecond() - 5;
-    assertEquals(401, publicCall("GET", "/api/public/releases/" + id + "?token=" + t.sign(id, past) + "&exp=" + past, Map.of(), null).statusCode());
+    assertEquals(401, publicCall("GET", url, ci(id, past), null).statusCode());
   }
 
   @Test

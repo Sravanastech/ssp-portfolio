@@ -33,12 +33,30 @@ public class PublicReleaseController {
     this.tokens = tokens;
   }
 
+  /** Newest live release as the site content snapshot; 404 until one has gone live. */
+  @GetMapping("/latest")
+  public ResponseEntity<String> latest() {
+    return service
+        .latestLiveSnapshotJson()
+        .map(
+            body ->
+                ResponseEntity.ok()
+                    .cacheControl(CacheControl.noStore())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body))
+        .orElseGet(
+            () ->
+                ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .cacheControl(CacheControl.noStore())
+                    .build());
+  }
+
   @GetMapping("/{id}")
   public ResponseEntity<String> snapshot(
       @PathVariable long id,
-      @RequestParam(required = false) String token,
-      @RequestParam(required = false, defaultValue = "0") long exp) {
-    guard(id, token, exp);
+      @RequestHeader(value = "X-Release-Token", required = false) String token,
+      @RequestHeader(value = "X-Release-Expires", required = false) String exp) {
+    guard(id, token, parseExpiry(exp));
     return ResponseEntity.ok()
         .cacheControl(CacheControl.noStore())
         .contentType(MediaType.APPLICATION_JSON)
@@ -51,16 +69,18 @@ public class PublicReleaseController {
       @RequestHeader(value = "X-Release-Token", required = false) String token,
       @RequestHeader(value = "X-Release-Expires", required = false) String exp,
       @Valid @RequestBody StatusRequest request) {
-    long expires;
-    try {
-      expires = Long.parseLong(exp == null ? "" : exp.strip());
-    } catch (NumberFormatException e) {
-      expires = 0;
-    }
-    guard(id, token, expires);
+    guard(id, token, parseExpiry(exp));
     return ResponseEntity.ok()
         .cacheControl(CacheControl.noStore())
         .body(service.reportStatus(id, request.status(), request.runUrl()));
+  }
+
+  private static long parseExpiry(String exp) {
+    try {
+      return Long.parseLong(exp == null ? "" : exp.strip());
+    } catch (NumberFormatException e) {
+      return 0;
+    }
   }
 
   /** Bad credentials are counted; a flood of them gets 429 but never blocks a valid token. */

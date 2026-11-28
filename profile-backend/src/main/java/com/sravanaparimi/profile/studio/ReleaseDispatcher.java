@@ -6,4 +6,9 @@ package com.sravanaparimi.profile.studio;
  */
 public interface ReleaseDispatcher {
   void dispatch(long releaseId) throws Exception;
+
+  /** Why a dispatch cannot work at all right now (missing configuration), or empty if it can. */
+  default java.util.Optional<String> unusableReason() {
+    return java.util.Optional.empty();
+  }
 }

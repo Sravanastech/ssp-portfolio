@@ -41,6 +41,15 @@
         "help": "Generated automatically."
       }
     },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "x-ui": {
+        "label": "Page address (slug)",
+        "widget": "text",
+        "help": "Optional. The /work/ address of the case study. Leave empty to use the identifier. Changing it moves the page and resets its search ranking."
+      }
+    },
     "name": {
       "type": "string",
       "minLength": 1,
@@ -150,6 +159,150 @@
         "label": "Technologies",
         "widget": "tags",
         "itemLabel": "Technology"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "context",
+          "options",
+          "choice",
+          "tradeoff"
+        ],
+        "properties": {
+          "context": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "x-ui": {
+              "label": "Context",
+              "widget": "textarea"
+            }
+          },
+          "options": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "x-ui": {
+              "label": "Options considered",
+              "widget": "textarea"
+            }
+          },
+          "choice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "x-ui": {
+              "label": "What was chosen",
+              "widget": "textarea"
+            }
+          },
+          "tradeoff": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "x-ui": {
+              "label": "Trade-off accepted",
+              "widget": "textarea"
+            }
+          }
+        }
+      },
+      "x-ui": {
+        "label": "Decisions",
+        "widget": "objectList",
+        "itemTitle": "{{choice}}",
+        "help": "Optional. Key decisions and the trade-offs behind them."
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "x-ui": {
+              "label": "Measure",
+              "widget": "text"
+            }
+          },
+          "before": {
+            "type": "string",
+            "maxLength": 60,
+            "x-ui": {
+              "label": "Before",
+              "widget": "text"
+            }
+          },
+          "after": {
+            "type": "string",
+            "maxLength": 60,
+            "x-ui": {
+              "label": "After",
+              "widget": "text"
+            }
+          }
+        }
+      },
+      "x-ui": {
+        "label": "Metrics",
+        "widget": "objectList",
+        "itemTitle": "{{label}}",
+        "help": "Optional. Only figures you can share publicly."
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "url"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "x-ui": {
+            "label": "Title",
+            "widget": "text"
+          }
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^(https://|/)",
+          "x-ui": {
+            "label": "Image address",
+            "widget": "url",
+            "help": "Sanitized diagram or screenshot, an https address or a /path on this site."
+          }
+        },
+        "alt": {
+          "type": "string",
+          "maxLength": 300,
+          "x-ui": {
+            "label": "Alternative text",
+            "widget": "text"
+          }
+        }
+      },
+      "x-ui": {
+        "label": "Artifact",
+        "help": "Optional. A sanitized diagram or screenshot."
       }
     }
   }

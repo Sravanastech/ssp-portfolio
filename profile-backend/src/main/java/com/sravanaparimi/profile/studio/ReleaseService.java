@@ -19,7 +19,11 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public class ReleaseService {
   private static final Logger log = LoggerFactory.getLogger(ReleaseService.class);
+  /** Finished releases (failed/superseded) kept for rollback; live and in-flight rows are never pruned. */
   static final int KEEP_RELEASES = 3;
+  /** A release still queued/building after this long is reported failed (runs time out sooner). */
+  static final int STUCK_MINUTES = 30;
+  private static final String COLS = "id,status,note,created_by,created_at,finished_at,run_url";
 
   public record ReleaseView(
       long id,
@@ -35,6 +39,7 @@ public class ReleaseService {
   private final BlockRepository blocks;
   private final BlockValidator validator;
   private final SnapshotAssembler assembler;
+  private final BlockSplitter splitter;
   private final ReleaseDispatcher dispatcher;
   private final Authz authz;
   private final AuditLog audit;
@@ -46,6 +51,7 @@ public class ReleaseService {
       BlockRepository blocks,
       BlockValidator validator,
       SnapshotAssembler assembler,
+      BlockSplitter splitter,
       ReleaseDispatcher dispatcher,
       Authz authz,
       AuditLog audit,
@@ -55,6 +61,7 @@ public class ReleaseService {
     this.blocks = blocks;
     this.validator = validator;
     this.assembler = assembler;
+    this.splitter = splitter;
     this.dispatcher = dispatcher;
     this.authz = authz;
     this.audit = audit;
@@ -63,13 +70,19 @@ public class ReleaseService {
 
   public ReleaseView publish(Jwt jwt, String note) {
     var actor = authz.require(jwt, Permission.CONTENT_PUBLISH).accountId();
+    // Refuse before anything is committed: drafts must not turn into "published" if no build can run.
+    var unusable = dispatcher.unusableReason();
+    if (unusable.isPresent()) {
+      log.warn("Publish refused, dispatch unusable: {}", unusable.get());
+      throw StudioException.dispatchUnavailable();
+    }
     long id = Objects.requireNonNull(tx.execute(s -> publishInTransaction(actor, note)));
     return dispatchAndReload(id);
   }
 
   private long publishInTransaction(UUID actor, String note) {
     var pending = blocks.lockPending();
-    if (pending.isEmpty()) throw StudioException.nothingToPublish();
+    if (pending.isEmpty()) return retryFailed(actor, note);
     var errors = new ArrayList<Map<String, Object>>();
     for (var b : pending) {
       if (b.draft() == null || b.draftDeleted()) continue;
@@ -97,16 +110,48 @@ public class ReleaseService {
     return release;
   }
 
-  public List<ReleaseView> list(Jwt jwt) {
-    authz.require(jwt, Permission.CONTENT_EDIT);
-    return db.query(
-        "SELECT id,status,note,created_by,created_at,finished_at,run_url FROM site_release"
-            + " ORDER BY id DESC LIMIT ?",
-        (rs, n) -> view(rs),
-        KEEP_RELEASES);
+  /**
+   * Nothing pending: if the newest release failed (dispatch error, timeout), publishing again
+   * re-releases the current published content instead of refusing with nothing_to_publish.
+   */
+  private long retryFailed(UUID actor, String note) {
+    expireStuck();
+    var latest =
+        db.queryForList(
+            "SELECT id FROM site_release WHERE status='failed' AND id=(SELECT max(id) FROM site_release)",
+            Long.class);
+    if (latest.isEmpty()) throw StudioException.nothingToPublish();
+    long failedId = latest.getFirst();
+    long release =
+        insertRelease(assembleLive(), note != null ? note : "Retry of release #" + failedId, actor);
+    audit.record(
+        actor,
+        "release.retry",
+        Long.toString(release),
+        Map.of("releaseId", release, "retryOf", failedId));
+    return release;
   }
 
-  /** Re-releases an older snapshot as a new release. Blocks are left as they are. */
+  /** Newest first. Lazily fails releases stuck queued/building past {@link #STUCK_MINUTES}. */
+  public List<ReleaseView> list(Jwt jwt) {
+    authz.require(jwt, Permission.CONTENT_EDIT);
+    expireStuck();
+    return db.query("SELECT " + COLS + " FROM site_release ORDER BY id DESC", (rs, n) -> view(rs));
+  }
+
+  private void expireStuck() {
+    db.update(
+        "UPDATE site_release SET status='failed', finished_at=now()"
+            + " WHERE status IN ('queued','building')"
+            + " AND created_at < now() - make_interval(mins => ?)",
+        STUCK_MINUTES);
+  }
+
+  /**
+   * Re-releases an older snapshot as a new release and sets every block's published state back to
+   * that snapshot, so a later unrelated publish cannot silently re-deploy the rolled-back content.
+   * Unpublished drafts are kept.
+   */
   public ReleaseView rollback(Jwt jwt, long fromId) {
     var actor = authz.require(jwt, Permission.CONTENT_PUBLISH).accountId();
     long id =
@@ -119,9 +164,9 @@ public class ReleaseService {
                           String.class,
                           fromId);
                   if (snapshot.isEmpty()) throw StudioException.notFound("Release");
-                  long release =
-                      insertRelease(
-                          json.readTree(snapshot.getFirst()), "Rollback to release #" + fromId, actor);
+                  JsonNode content = json.readTree(snapshot.getFirst());
+                  blocks.restorePublished(splitter.split(content), actor);
+                  long release = insertRelease(content, "Rollback to release #" + fromId, actor);
                   audit.record(
                       actor,
                       "release.rollback",
@@ -137,6 +182,16 @@ public class ReleaseService {
     var rows = db.queryForList("SELECT snapshot::text FROM site_release WHERE id=?", String.class, id);
     if (rows.isEmpty()) throw StudioException.notFound("Release");
     return rows.getFirst();
+  }
+
+  /** The frozen snapshot of the newest live release, or empty when none ever went live. */
+  public Optional<String> latestLiveSnapshotJson() {
+    return db
+        .queryForList(
+            "SELECT snapshot::text FROM site_release WHERE status='live' ORDER BY id DESC LIMIT 1",
+            String.class)
+        .stream()
+        .findFirst();
   }
 
   private static int rank(String status) {
@@ -207,8 +262,11 @@ public class ReleaseService {
             json.writeValueAsString(snapshot),
             note,
             actor);
+    expireStuck();
+    // Only finished, non-live rows are prunable: the live release (a rollback target and the record
+    // of what is deployed) and queued/building ones (a CI run may still fetch them) always stay.
     db.update(
-        "DELETE FROM site_release WHERE id NOT IN"
+        "DELETE FROM site_release WHERE status IN ('failed','superseded') AND id NOT IN"
             + " (SELECT id FROM site_release ORDER BY id DESC LIMIT ?)",
         KEEP_RELEASES);
     return id;

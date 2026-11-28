@@ -7,6 +7,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,13 +60,19 @@ public class GitHubReleaseDispatcher implements ReleaseDispatcher {
   }
 
   @Override
-  public void dispatch(long releaseId) throws Exception {
+  public Optional<String> unusableReason() {
     if (!NAME.matcher(owner).matches() || !NAME.matcher(repo).matches())
-      throw new IllegalStateException("Invalid profile.github.owner/repo");
-    if (callbackBase.isEmpty())
-      throw new IllegalStateException("profile.github.callback-base is not set");
+      return Optional.of("Invalid profile.github.owner/repo");
+    if (callbackBase.isEmpty()) return Optional.of("profile.github.callback-base is not set");
     if (!tokens.configured())
-      throw new IllegalStateException("profile.github.callback-secret is missing or too short");
+      return Optional.of("profile.github.callback-secret is missing or too short");
+    return Optional.empty();
+  }
+
+  @Override
+  public void dispatch(long releaseId) throws Exception {
+    var problem = unusableReason();
+    if (problem.isPresent()) throw new IllegalStateException(problem.get());
     long expires = tokens.newExpiry();
     Map<String, Object> inputs = new LinkedHashMap<>();
     inputs.put("release_id", Long.toString(releaseId));
