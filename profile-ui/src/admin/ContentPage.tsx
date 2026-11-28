@@ -1,18 +1,14 @@
-import { useLocation } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { useAdmin } from "@/admin/AdminContext";
 import Forbidden from "@/admin/Forbidden";
 import "@/styles/pages.css";
 
 const StudioPage = lazy(() => import("@/admin/studio/StudioPage"));
-const ContentRawPage = lazy(() => import("@/admin/ContentRawPage"));
 
-/** /admin/content/*: the Studio. /admin/content/raw keeps the old JSON editor for owners. */
+/** /admin/content/*: the Studio (the only content editor; the raw JSON editor is gone). */
 export default function ContentPage() {
   const { me } = useAdmin();
-  const { pathname } = useLocation();
   const canEdit = me.permissions.includes("content.edit");
-  const raw = /^\/admin\/content\/raw\/?$/.test(pathname);
   return (
     <div className="admin-content-wrap">
       <div className="admin-content-inner">
@@ -26,15 +22,7 @@ export default function ContentPage() {
               </p>
             }
           >
-            {raw ? (
-              me.role === "owner" ? (
-                <ContentRawPage />
-              ) : (
-                <Forbidden />
-              )
-            ) : (
-              <StudioPage />
-            )}
+            <StudioPage />
           </Suspense>
         )}
       </div>

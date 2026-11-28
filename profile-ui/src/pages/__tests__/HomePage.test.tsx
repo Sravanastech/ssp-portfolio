@@ -85,7 +85,7 @@ describe("HomePage Integration Tests", () => {
     const aboutLink = screen.getByRole("link", {
       name: /more about my approach/i,
     });
-    expect(aboutLink).toHaveAttribute("href", "/about");
+    expect(aboutLink).toHaveAttribute("href", "/about/");
   });
 });
 

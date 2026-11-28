@@ -5,6 +5,7 @@ import path from "path";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import type { Plugin } from "vite";
+import { existsSync } from "node:fs";
 
 /**
  * Preloads the Latin 400 and 700 Space Grotesk woff2 files. Fontsource names them
@@ -73,6 +74,11 @@ export default defineConfig(({ mode }) => {
   const apiTarget =
     loadEnv(mode, process.cwd(), "").VITE_API_URL || "http://127.0.0.1:8080";
   return {
+    define: {
+      __HAS_HEADSHOT__: existsSync(
+        path.resolve(__dirname, "public/images/sravana-parimi.webp"),
+      ),
+    },
     plugins: [
       react(),
       tailwindcss(),

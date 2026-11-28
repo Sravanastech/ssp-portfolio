@@ -1,4 +1,5 @@
 import { SiteText } from "@/content/SiteContent";
+import { pagePath } from "@/lib/pagePath";
 import { Link } from "react-router-dom";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import BackToTop from "@/components/BackToTop";
@@ -76,7 +77,7 @@ export default function TermsAndConditionsPage() {
 
             <p>
               <SiteText id="pages.TermsAndConditions.text.18" />{" "}
-              <Link to="/contact">
+              <Link to={pagePath("/contact")}>
                 <SiteText id="pages.TermsAndConditions.text.19" />
               </Link>
               <SiteText id="pages.TermsAndConditions.text.20" />

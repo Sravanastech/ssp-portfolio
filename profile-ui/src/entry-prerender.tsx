@@ -15,8 +15,7 @@ import TermsAndConditions from "./pages/TermsAndConditions";
 import ProjectPage from "./pages/ProjectPage";
 import ErrorPage from "./pages/ErrorPage";
 import { NOT_FOUND_ROUTE } from "./components/PageMetadata";
-import { publicMetadata, projectSlug } from "./data/siteSettings";
-import { caseStudies } from "./data/caseStudies";
+import { findStudyBySlug, projectSlug } from "./data/siteSettings";
 import { SnapshotProvider } from "./content/SiteContent";
 import { staticContent, type SiteContent } from "./content/siteContentContext";
 
@@ -24,13 +23,13 @@ const NotFound = () => (
   <ErrorPage code="404" message="Page not found" autoRedirect={false} />
 );
 
-const projectRoutes = caseStudies
-  .map(projectSlug)
-  .filter((slug): slug is string => !!slug)
-  .map((slug) => `/work/${slug}`);
+// Routes come from the content actually being deployed (a release snapshot when present), not from
+// bundled imports, so a case study added or re-slugged in Studio gets its page and sitemap entry.
+const projectRoutes = [
+  ...new Set(staticContent.caseStudies.map(projectSlug)),
+].map((slug) => `/work/${slug}`);
 
 const pages: Record<string, React.ComponentType> = {
-  ...Object.fromEntries(projectRoutes.map((r) => [r, NotFound])),
   [NOT_FOUND_ROUTE]: NotFound,
   "/": HomePage,
   "/about": AboutPage,
@@ -40,7 +39,7 @@ const pages: Record<string, React.ComponentType> = {
   "/termsconditions": TermsAndConditions,
 };
 /** Indexable routes (static pages and project pages). The 404 page is written separately. */
-export const routes = [...Object.keys(publicMetadata), ...projectRoutes];
+export const routes = [...Object.keys(staticContent.seo), ...projectRoutes];
 export const notFoundRoute = NOT_FOUND_ROUTE;
 
 export async function render(
@@ -49,6 +48,12 @@ export async function render(
 ) {
   const Page = pages[path];
   const isProject = path.startsWith("/work/");
+  // A project route must render a real case study: never write an error page to /work/<slug>/.
+  if (isProject && !findStudyBySlug(content.caseStudies, path.slice(6)))
+    throw new Error(
+      `No case study for ${path}: refusing to prerender an error page`,
+    );
+  if (!isProject && !Page) throw new Error(`No page component for ${path}`);
   const client = new QueryClient();
   const helmetContext: { helmet?: HelmetServerState } = {};
   // prerender() waits for lazy chunks (Aether stage, home stage), unlike renderToString,
@@ -79,6 +84,8 @@ export async function render(
   );
   const html = await new Response(prelude).text();
   client.clear();
+  if (isProject && html.includes("Project not found"))
+    throw new Error(`Prerendered an error page for ${path}`);
   return {
     html,
     head: helmetContext.helmet

@@ -1,4 +1,8 @@
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
+import { trackEvent } from "@/lib/analytics";
+import { pagePath } from "@/lib/pagePath";
+import { projectPath, projectSlug } from "@/data/siteSettings";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProjectArtwork from "@/components/ProjectArtwork";
@@ -10,7 +14,21 @@ import "@/styles/project-page.css";
 export default function ProjectPage() {
   const { slug } = useParams<{ slug: string }>();
   const { caseStudies } = useSiteContent();
-  const index = caseStudies.findIndex((item) => item.slug === slug);
+  const known = caseStudies.some((item) => projectSlug(item) === slug);
+  useEffect(() => {
+    if (!known || !slug) return;
+    let sent = false;
+    const onScroll = () => {
+      const page = document.documentElement;
+      const depth = (window.scrollY + window.innerHeight) / page.scrollHeight;
+      if (sent || depth < 0.75) return;
+      sent = true;
+      trackEvent("case_study_scroll_75", { case_study: slug });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [known, slug]);
+  const index = caseStudies.findIndex((item) => projectSlug(item) === slug);
   if (index === -1) {
     return (
       <ErrorPage
@@ -71,13 +89,61 @@ export default function ProjectPage() {
             <h2 id="project-outcome">Outcome</h2>
             <p>{study.outcome}</p>
           </section>
+          {study.metrics && study.metrics.length > 0 && (
+            <section aria-labelledby="project-metrics">
+              <h2 id="project-metrics">Measured results</h2>
+              <dl className="project-metrics">
+                {study.metrics.map((metric) => (
+                  <div key={metric.label}>
+                    <dt>{metric.label}</dt>
+                    <dd>
+                      {metric.before && metric.after
+                        ? `${metric.before} → ${metric.after}`
+                        : (metric.after ?? metric.before)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          {study.decisions && study.decisions.length > 0 && (
+            <section aria-labelledby="project-decisions">
+              <h2 id="project-decisions">Key decisions</h2>
+              <ol className="project-decisions" role="list">
+                {study.decisions.map((decision) => (
+                  <li key={decision.choice}>
+                    <h3>{decision.choice}</h3>
+                    <p>
+                      <strong>Context.</strong> {decision.context}
+                    </p>
+                    <p>
+                      <strong>Options.</strong> {decision.options}
+                    </p>
+                    <p>
+                      <strong>Trade-off.</strong> {decision.tradeoff}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          {study.artifact && (
+            <figure className="project-artifact">
+              <img
+                src={study.artifact.url}
+                alt={study.artifact.alt ?? study.artifact.title}
+                loading="lazy"
+              />
+              <figcaption>{study.artifact.title}</figcaption>
+            </figure>
+          )}
         </div>
         <section className="project-related" aria-labelledby="project-related">
           <h2 id="project-related">Related work</h2>
           <ul role="list">
             {related.map((item) => (
               <li key={item.id}>
-                <Link to={`/work/${item.slug}`}>
+                <Link to={projectPath(item)}>
                   <span className="project-related-org">
                     {item.organization}
                   </span>
@@ -97,7 +163,7 @@ export default function ProjectPage() {
             <p>Send an inquiry, or review the resume.</p>
           </div>
           <div className="project-cta">
-            <Link to="/contact" className="studio-button">
+            <Link to={pagePath("/contact")} className="studio-button">
               Get in touch
               <ArrowUpRight size={20} aria-hidden="true" />
             </Link>

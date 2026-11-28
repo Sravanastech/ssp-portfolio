@@ -54,6 +54,13 @@ class GitHubReleaseDispatcherTest {
   }
 
   @Test
+  void reportsMissingConfigurationBeforeAnythingIsPublished() {
+    assertTrue(dispatcher("", SECRET).unusableReason().isPresent());
+    assertTrue(dispatcher("https://api.example.com", "").unusableReason().isPresent());
+    assertTrue(dispatcher("https://api.example.com", SECRET).unusableReason().isEmpty());
+  }
+
+  @Test
   void postsWorkflowDispatchWithRefAndInputs() throws Exception {
     dispatcher("https://api.example.com/", SECRET).dispatch(42);
     assertEquals(

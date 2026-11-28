@@ -1,4 +1,6 @@
 import { SiteText } from "@/content/SiteContent";
+import { pagePath } from "@/lib/pagePath";
+import { projectPath } from "@/data/siteSettings";
 import { useSiteContent } from "@/content/siteContentContext";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -77,7 +79,7 @@ export default function WorkPage() {
             </div>
             <Link
               className="studio-link studio-case-more"
-              to={`/work/${study.slug}`}
+              to={projectPath(study)}
               aria-label={`Read the full case study: ${study.name}`}
             >
               Read the full case study
@@ -110,7 +112,7 @@ export default function WorkPage() {
               <SiteText id="pages.WorkPage.text.10" />
             </p>
           </div>
-          <Link to="/contact" className="studio-button">
+          <Link to={pagePath("/contact")} className="studio-button">
             <SiteText id="pages.WorkPage.text.11" />
             <ArrowUpRight size={20} aria-hidden="true" />
           </Link>

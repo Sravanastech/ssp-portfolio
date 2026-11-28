@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { pagePath } from "@/lib/pagePath";
 import { useLocation } from "react-router-dom";
 import { PrefetchNavLink as NavLink } from "./PrefetchLink";
 import { currentReturnPath } from "@/auth/returnTo";
@@ -194,7 +195,7 @@ function MobileMenuClient() {
                 <NavLink
                   end={path === "/"}
                   key={path}
-                  to={path}
+                  to={pagePath(path)}
                   onClick={() => setOpen(false)}
                   className="group flex items-center justify-between px-2.5 py-2 rounded-xl border transition-all active:scale-[0.98]"
                   style={{
@@ -464,7 +465,7 @@ export default function MobileMenu() {
           </SheetDescription>
           <nav aria-label="Mobile navigation">
             {navigation.map(({ href: path, label }) => (
-              <NavLink end={path === "/"} key={path} to={path}>
+              <NavLink end={path === "/"} key={path} to={pagePath(path)}>
                 {label}
               </NavLink>
             ))}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { z } from "@/lib/zod";
 import { CheckCircle2, Info, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/auth/auth";
@@ -207,6 +208,7 @@ export default function ResumeGate({ onVerified, notice }: Props) {
       const access = await verifyOtp(challenge.challengeId, code);
       setToken(access.accessToken, access.expiresInSeconds);
       setStep("verified");
+      trackEvent("resume_unlock_success");
       onVerified();
     } catch (error) {
       setProblems([verifyProblem(error)]);

@@ -120,7 +120,7 @@ const ContactPage = () => {
     try {
       await submitInquiry({ data, token: token ?? undefined });
       reportEvent("contact_success");
-      trackEvent("contact_submit", {
+      trackEvent("contact_submit_success", {
         method: needsCaptcha ? "api" : "web3forms",
       });
       setSubmittedData(data);
@@ -225,6 +225,9 @@ const ContactPage = () => {
                   <a
                     className="studio-link"
                     href={profile.linkedin}
+                    onClick={() =>
+                      trackEvent("outbound_linkedin", { placement: "contact" })
+                    }
                     target="_blank"
                     rel="noopener noreferrer"
                   >

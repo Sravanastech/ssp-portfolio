@@ -12,6 +12,12 @@ export function indexableCanonical(html) {
   return match ? match[1] : null;
 }
 
+/** The WebPage dateModified (YYYY-MM-DD) from a page's JSON-LD, or null. */
+export function pageLastmod(html) {
+  const match = /"dateModified":"(\d{4}-\d{2}-\d{2})"/.exec(html);
+  return match ? match[1] : null;
+}
+
 async function* walk(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
@@ -21,22 +27,34 @@ async function* walk(directory) {
   }
 }
 
-/** Collects canonical URLs of every indexable dist/**\/index.html. */
-export async function collectIndexableUrls(distDirectory) {
-  const urls = new Set();
+/** Canonical URL and content date of every indexable dist page, shortest URL first. */
+export async function collectIndexablePages(distDirectory) {
+  const pages = new Map();
   for await (const file of walk(distDirectory)) {
-    const url = indexableCanonical(await readFile(file, "utf8"));
-    if (url) urls.add(url);
+    const html = await readFile(file, "utf8");
+    const url = indexableCanonical(html);
+    if (url) pages.set(url, { url, lastmod: pageLastmod(html) });
   }
-  return [...urls].sort((a, b) => a.length - b.length || a.localeCompare(b));
+  return [...pages.values()].sort(
+    (a, b) => a.url.length - b.url.length || a.url.localeCompare(b.url),
+  );
 }
 
-export function buildSitemap(urls, lastmod) {
-  const entries = urls
-    .map(
-      (url) =>
-        `  <url>\n    <loc>${escapeXml(url)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`,
-    )
+/** Canonical URLs of every indexable dist page. */
+export async function collectIndexableUrls(distDirectory) {
+  return (await collectIndexablePages(distDirectory)).map((page) => page.url);
+}
+
+/** Entries are URLs or {url, lastmod}; a bare URL uses `fallbackLastmod`, none means no <lastmod>. */
+export function buildSitemap(pages, fallbackLastmod) {
+  const entries = pages
+    .map((page) => {
+      const { url, lastmod } =
+        typeof page === "string"
+          ? { url: page, lastmod: fallbackLastmod }
+          : { url: page.url, lastmod: page.lastmod ?? fallbackLastmod };
+      return `  <url>\n    <loc>${escapeXml(url)}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}\n  </url>`;
+    })
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }

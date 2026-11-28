@@ -14,6 +14,17 @@ public class LoggingReleaseDispatcher implements ReleaseDispatcher {
   private static final Logger log = LoggerFactory.getLogger(LoggingReleaseDispatcher.class);
   private static final int KEEP = 20;
   private final List<Long> dispatched = new ArrayList<>();
+  private volatile String unusable;
+
+  /** Test hook: simulate missing dispatch configuration. Null restores normal behaviour. */
+  void setUnusableReason(String reason) {
+    this.unusable = reason;
+  }
+
+  @Override
+  public java.util.Optional<String> unusableReason() {
+    return java.util.Optional.ofNullable(unusable);
+  }
 
   @Override
   public synchronized void dispatch(long releaseId) {

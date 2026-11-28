@@ -55,7 +55,7 @@ describe("FuiDossierModal", () => {
     const fullLink = screen.getByRole("link", {
       name: /Open Full Case Study/i,
     });
-    expect(fullLink).toHaveAttribute("href", `/work/${study.slug}`);
+    expect(fullLink).toHaveAttribute("href", `/work/${study.slug}/`);
   });
 
   it("exposes a named close button that calls onClose", () => {

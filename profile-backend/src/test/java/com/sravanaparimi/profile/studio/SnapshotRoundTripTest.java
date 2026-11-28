@@ -56,7 +56,7 @@ class SnapshotRoundTripTest {
     assertEquals(6L, byType.get("work_project"));
     assertEquals(8L, byType.get("expertise_group"));
     assertEquals(4L, byType.get("navigation_item"));
-    assertEquals(11L, byType.get("page_text"));
+    assertEquals(12L, byType.get("page_text"));
     assertTrue(
         parts.stream().anyMatch(p -> p.type().equals("page_text") && p.slug().equals("pages.HomePage")));
     assertTrue(

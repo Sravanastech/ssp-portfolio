@@ -14,7 +14,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** V15 creates and locks down the block tables; V16 imports what is published today. */
+/** V15 creates and locks down the block tables; V16 imports the bundled seed. */
 class ContentBlocksMigrationTest {
   static final JsonMapper JSON = JsonMapper.builder().build();
   static final List<String> TABLES = List.of("content_block", "content_block_revision", "site_release");
@@ -41,27 +41,23 @@ class ContentBlocksMigrationTest {
   }
 
   @Test
-  void importedBlocksAssembleToExactlyTheCurrentlyPublishedContent() throws Exception {
-    try (var db = container("test_blocks_import")) {
+  void importedBlocksAssembleToExactlyTheBundledSeedNotTheLegacyRevision() throws Exception {
+    try (var db = container("test_blocks_import");
+        InputStream seed = getClass().getResourceAsStream("/seed/portfolio.json")) {
       db.start();
       var ds = new DriverManagerDataSource(db.getJdbcUrl(), db.getUsername(), db.getPassword());
       var sql = new JdbcTemplate(ds);
       Flyway.configure().dataSource(ds).target("14").load().migrate();
-      // Production content may have been edited since V1: the live revision must win.
+      // The legacy site_state revision is stale in production: the import must ignore it.
       sql.update(
           "UPDATE content_revision SET content = jsonb_set(content, '{profile,name}',"
-              + " '\"Edited Name\"') WHERE id = (SELECT revision_id FROM site_state)");
-      var live =
-          JSON.readTree(
-              sql.queryForObject(
-                  "SELECT content::text FROM content_revision WHERE id="
-                      + "(SELECT revision_id FROM site_state)",
-                  String.class));
+              + " '\"Stale Legacy Name\"') WHERE id = (SELECT revision_id FROM site_state)");
 
       Flyway.configure().dataSource(ds).load().migrate();
 
-      assertEquals("Edited Name", live.at("/profile/name").asString());
-      assertEquals(live, assembledFromBlocks(sql));
+      var expected = JSON.readTree(seed);
+      assertNotEquals("Stale Legacy Name", expected.at("/profile/name").asString());
+      assertEquals(expected, assembledFromBlocks(sql));
       assertEquals(
           0,
           sql.queryForObject(
@@ -73,17 +69,6 @@ class ContentBlocksMigrationTest {
           blocks,
           sql.queryForObject(
               "SELECT count(*) FROM content_block_revision WHERE rev=1", Integer.class));
-    }
-  }
-
-  @Test
-  void untouchedProductionContentEqualsTheBundledStaticContent() throws Exception {
-    try (var db = container("test_blocks_static");
-        InputStream seed = getClass().getResourceAsStream("/seed/portfolio.json")) {
-      db.start();
-      var ds = new DriverManagerDataSource(db.getJdbcUrl(), db.getUsername(), db.getPassword());
-      Flyway.configure().dataSource(ds).load().migrate();
-      assertEquals(JSON.readTree(seed), assembledFromBlocks(new JdbcTemplate(ds)));
     }
   }
 

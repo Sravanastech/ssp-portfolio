@@ -113,10 +113,10 @@ describe("analytics with measurement id", () => {
 
   it("trackEvent pushes named events", () => {
     initAnalytics();
-    trackEvent("contact_submit", { method: "web3forms" });
+    trackEvent("contact_submit_success", { method: "web3forms" });
     expect(calls().slice(-1)[0]).toEqual([
       "event",
-      "contact_submit",
+      "contact_submit_success",
       { method: "web3forms" },
     ]);
   });

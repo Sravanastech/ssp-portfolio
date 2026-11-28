@@ -87,6 +87,67 @@ public class BlockRepository {
         this::map);
   }
 
+  public List<Block> lockAll() {
+    return db.query("SELECT " + COLS + " FROM content_block ORDER BY id FOR UPDATE", this::map);
+  }
+
+  /**
+   * Rollback: makes the published state of every block match {@code parts} (a release snapshot split
+   * into blocks). Blocks missing from the snapshot are unpublished, their content kept as a draft so
+   * nothing is lost; blocks missing from the store are recreated. Unpublished drafts stay as they are.
+   */
+  public void restorePublished(Collection<BlockPart> parts, UUID actor) {
+    var existing = new HashMap<String, Block>();
+    for (var b : lockAll()) existing.put(b.type() + "/" + b.slug(), b);
+    var keep = new HashSet<String>();
+    for (var p : parts) {
+      String key = p.type() + "/" + p.slug();
+      keep.add(key);
+      String data = json.writeValueAsString(p.data());
+      var b = existing.get(key);
+      if (b == null) {
+        UUID id = UUID.randomUUID();
+        db.update(
+            "INSERT INTO content_block(id,type,collection,slug,position,published,published_at,"
+                + "updated_by) VALUES (?,?,?,?,?,?::jsonb,now(),?)",
+            id,
+            p.type(),
+            p.collection(),
+            p.slug(),
+            p.position(),
+            data,
+            actor);
+        db.update(
+            "INSERT INTO content_block_revision(block_id,rev,data,created_by) VALUES (?,1,?::jsonb,?)",
+            id,
+            data,
+            actor);
+      } else {
+        db.update(
+            "UPDATE content_block SET published=?::jsonb, position=?, draft_deleted=false,"
+                + " version=version+1, published_at=now(), updated_by=?, updated_at=now()"
+                + " WHERE id=?",
+            data,
+            p.position(),
+            actor,
+            b.id());
+      }
+    }
+    for (var e : existing.entrySet()) {
+      var b = e.getValue();
+      if (keep.contains(e.getKey()) || b.published() == null) continue;
+      if (b.draftDeleted()) {
+        delete(b.id());
+        continue;
+      }
+      db.update(
+          "UPDATE content_block SET published=NULL, draft=coalesce(draft, published),"
+              + " version=version+1, updated_by=?, updated_at=now() WHERE id=?",
+          actor,
+          b.id());
+    }
+  }
+
   public List<Block> byIds(Collection<UUID> ids) {
     if (ids.isEmpty()) return List.of();
     return db.query(

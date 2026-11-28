@@ -4,6 +4,7 @@ import {
   buildSitemap,
   indexNowPayload,
   indexableCanonical,
+  pageLastmod,
   isValidIndexNowKey,
   sitemapUrls,
 } from "./seo-assets.mjs";
@@ -31,6 +32,18 @@ describe("seo assets", () => {
       "https://x.com/",
       "https://x.com/a&amp;b/",
     ]);
+  });
+  it("uses each page's own content date, falling back only when none is given", () => {
+    expect(pageLastmod('{"@type":"WebPage","dateModified":"2026-03-04"}')).toBe(
+      "2026-03-04",
+    );
+    expect(pageLastmod("<html></html>")).toBeNull();
+    const xml = buildSitemap([
+      { url: "https://x.com/", lastmod: "2026-03-04" },
+      { url: "https://x.com/a/", lastmod: null },
+    ]);
+    expect(xml).toContain("<lastmod>2026-03-04</lastmod>");
+    expect(xml.match(/<lastmod>/g)).toHaveLength(1);
   });
   it("validates IndexNow keys and payload", () => {
     expect(isValidIndexNowKey("abcdef12")).toBe(true);

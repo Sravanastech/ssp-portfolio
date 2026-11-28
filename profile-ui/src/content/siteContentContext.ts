@@ -6,7 +6,8 @@ import { caseStudies } from "@/data/caseStudies";
 import { workProjects } from "@/data/workProjects";
 import { expertiseData } from "@/data/expertise";
 
-const bundledContent = {
+/** The content bundled into the app; a release snapshot overrides it key by key. */
+export const bundledContent = {
   profile,
   experiences,
   caseStudies,

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { projectPath } from "@/data/siteSettings";
 import { X } from "lucide-react";
 import type { SiteContent } from "@/content/siteContentContext";
 import PrefetchLink from "@/components/PrefetchLink";
@@ -196,7 +197,7 @@ export function FuiDossierModal({
             ))}
           </ul>
           <PrefetchLink
-            to={`/work/${study.slug}`}
+            to={projectPath(study)}
             className="fui-btn-primary"
             onClick={onClose}
           >

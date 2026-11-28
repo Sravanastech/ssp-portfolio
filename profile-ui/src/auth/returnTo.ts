@@ -12,7 +12,6 @@ const ALLOWED_RETURN_PATHS = new Set([
   "/account",
   "/admin",
   "/admin/content",
-  "/admin/content/raw",
   "/admin/inbox",
   "/admin/people",
   "/admin/settings/team",
