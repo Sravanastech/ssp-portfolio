@@ -1,28 +1,12 @@
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, Check, Loader2, ShieldAlert } from "lucide-react";
 import { adminFetch, AdminApiError } from "@/api/adminApi";
 import { useAdmin } from "./AdminContext";
 import Forbidden from "./Forbidden";
+import { AUDIT_ACTIONS } from "./auditActions";
 import { formatWhen } from "./format";
 import "@/styles/pages.css";
 import "@/styles/admin.css";
-
-const AUDIT_ACTIONS = [
-  "draft.create",
-  "draft.save",
-  "publish.request",
-  "inquiry.archive",
-  "inquiry.reply",
-  "media.upload",
-  "resume_visitor.list",
-  "resume_visitor.delete",
-  "team.invite",
-  "team.invite.revoke",
-  "team.accept",
-  "team.publish",
-  "team.remove",
-  "access.denied",
-] as const;
 
 type Entry = {
   id: number;
@@ -55,8 +39,11 @@ function AuditPageBody({ getToken }: { getToken: () => Promise<string> }) {
   const [error, setError] = useState("");
   const [open, setOpen] = useState<number | null>(null);
 
+  const requestId = useRef(0);
+
   const load = useCallback(
     async (before: number | null) => {
+      const mine = ++requestId.current;
       setLoading(true);
       setError("");
       const query = new URLSearchParams({ limit: String(PAGE_SIZE) });
@@ -68,18 +55,20 @@ function AuditPageBody({ getToken }: { getToken: () => Promise<string> }) {
           token,
           `/audit?${query.toString()}`,
         );
+        if (mine !== requestId.current) return;
         setItems((current) =>
           before === null ? page.items : [...current, ...page.items],
         );
         setNext(page.next);
       } catch (cause) {
+        if (mine !== requestId.current) return;
         setError(
           cause instanceof AdminApiError
             ? cause.message
             : "Could not load the audit log. Please retry.",
         );
       } finally {
-        setLoading(false);
+        if (mine === requestId.current) setLoading(false);
       }
     },
     [getToken, action],

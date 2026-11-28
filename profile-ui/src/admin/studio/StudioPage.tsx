@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import {
+  Link,
+  Navigate,
+  useBlocker,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { AlertCircle, CheckCircle2, Eye, Loader2, Rocket } from "lucide-react";
 import { studioApi } from "@/api/studioApi";
 import { useAdmin } from "@/admin/AdminContext";
@@ -91,30 +97,28 @@ export default function StudioPage() {
     };
   }, [preview, saveSeq, pendingSig, getToken]);
 
-  // Leave guard: reload/close tab and in-app links away from the studio.
+  // Leave guard: reload/close tab (beforeunload) and every in-app navigation away from the
+  // studio (links, command palette, browser Back/Forward). Moving between Studio pages
+  // and sections stays inside /admin/content and never prompts.
   const dirty = studio.dirtyCount > 0;
+  const blocker = useBlocker(
+    ({ nextLocation }) => dirty && !ROUTE.test(nextLocation.pathname),
+  );
+  useEffect(() => {
+    if (blocker.state !== "blocked") return;
+    if (window.confirm("You have unsaved changes. Leave without saving?"))
+      blocker.proceed();
+    else blocker.reset();
+  }, [blocker]);
   useEffect(() => {
     if (!dirty) return;
     const beforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = "";
     };
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.("a[href]");
-      if (!a || a.closest("[data-studio-root]")) return;
-      const href = a.getAttribute("href") ?? "";
-      if (!href.startsWith("/") || a.getAttribute("target") === "_blank")
-        return;
-      if (!window.confirm("You have unsaved changes. Leave without saving?")) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
     window.addEventListener("beforeunload", beforeUnload);
-    document.addEventListener("click", onClick, true);
     return () => {
       window.removeEventListener("beforeunload", beforeUnload);
-      document.removeEventListener("click", onClick, true);
     };
   }, [dirty]);
 

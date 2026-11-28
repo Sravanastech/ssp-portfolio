@@ -5,6 +5,7 @@ import ContactForm, { ContactFormData } from "@/components/ContactForm";
 import TurnstileWidget from "@/components/TurnstileWidget";
 import {
   ContactApiError,
+  contactIdempotencyKey,
   contactMode,
   useSubmitContactInquiry,
 } from "@/api/ContactApi";
@@ -143,7 +144,10 @@ const ContactPage = () => {
   const handleSaveOffline = async () => {
     if (!lastAttemptedData) return;
     try {
-      const saved = await saveOfflineDraft(lastAttemptedData);
+      const saved = await saveOfflineDraft({
+        ...lastAttemptedData,
+        idempotencyKey: contactIdempotencyKey(lastAttemptedData),
+      });
       setPendingDrafts((prev) => [saved, ...prev]);
       setSubmittedData(lastAttemptedData);
       setIsOfflineQueued(true);
@@ -163,6 +167,7 @@ const ContactPage = () => {
           message: draft.message,
         },
         token: token ?? undefined,
+        idempotencyKey: draft.idempotencyKey,
       });
       await deleteOfflineDraft(draft.id);
       setPendingDrafts((prev) => prev.filter((d) => d.id !== draft.id));

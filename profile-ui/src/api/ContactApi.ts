@@ -71,27 +71,38 @@ const apiFailure = async (response: Response) => {
   );
 };
 
+const payloadFor = (formData: ContactFormData) => ({
+  name: formData.name,
+  email: formData.email || null,
+  phone: formData.phone || null,
+  message: formData.message,
+  website: formData.botcheck ? "filled" : "",
+});
+
+/** The idempotency key for this text; stored with offline drafts so a later retry reuses it. */
+export const contactIdempotencyKey = (formData: ContactFormData): string => {
+  const fingerprint = JSON.stringify(payloadFor(formData));
+  const key = requestKeys.get(fingerprint) ?? crypto.randomUUID();
+  requestKeys.set(fingerprint, key);
+  return key;
+};
+
 const submitToBackend = async (
   formData: ContactFormData,
   turnstileToken: string | undefined,
+  idempotencyKey?: string,
 ) => {
   if (!turnstileToken)
     throw new ContactApiError(
       "Please complete the verification check before sending.",
       "captcha_required",
     );
-  const payload = {
-    name: formData.name,
-    email: formData.email || null,
-    phone: formData.phone || null,
-    message: formData.message,
-    website: formData.botcheck ? "filled" : "",
-  };
+  const payload = payloadFor(formData);
   // The token is single use and differs per attempt, so it is excluded from the
   // fingerprint: retrying the same text reuses the idempotency key.
   const fingerprint = JSON.stringify(payload);
-  const key = requestKeys.get(fingerprint) ?? crypto.randomUUID();
-  requestKeys.set(fingerprint, key);
+  if (idempotencyKey) requestKeys.set(fingerprint, idempotencyKey);
+  const key = contactIdempotencyKey(formData);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), CONTACT_TIMEOUT_MS);
   try {
@@ -129,8 +140,10 @@ const submitToBackend = async (
 export const submitContactInquiry = async (
   formData: ContactFormData,
   turnstileToken?: string,
+  idempotencyKey?: string,
 ) => {
-  if (contactMode() === "api") return submitToBackend(formData, turnstileToken);
+  if (contactMode() === "api")
+    return submitToBackend(formData, turnstileToken, idempotencyKey);
   const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
 
   if (!accessKey) {
@@ -208,8 +221,11 @@ export const useSubmitContactInquiry = () => {
     error,
     reset,
   } = useMutation({
-    mutationFn: (input: { data: ContactFormData; token?: string }) =>
-      submitContactInquiry(input.data, input.token),
+    mutationFn: (input: {
+      data: ContactFormData;
+      token?: string;
+      idempotencyKey?: string;
+    }) => submitContactInquiry(input.data, input.token, input.idempotencyKey),
     retry: false,
   });
 

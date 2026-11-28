@@ -8,6 +8,8 @@ export interface QueuedContactDraft {
   status: "pending" | "sending" | "failed";
   retryCount: number;
   lastError?: string;
+  /** Reused on retry so a timed-out-but-accepted message is not sent twice. */
+  idempotencyKey?: string;
 }
 
 const DB_NAME = "ssp_portfolio_offline";

@@ -45,7 +45,10 @@ export default function TurnstileWidget({
         const id = turnstile.render(host.current, {
           sitekey: siteKey,
           action,
-          callback: (token) => handlers.current.onToken(token),
+          callback: (token) => {
+            setState("ready");
+            handlers.current.onToken(token);
+          },
           "expired-callback": () => handlers.current.onExpire(),
           "error-callback": fail,
           "timeout-callback": () => handlers.current.onExpire(),
@@ -76,7 +79,10 @@ export default function TurnstileWidget({
       first.current = false;
       return;
     }
-    if (widget.current) widget.current.api.reset(widget.current.id);
+    if (widget.current) {
+      setState("ready");
+      widget.current.api.reset(widget.current.id);
+    }
   }, [resetKey]);
 
   return (
