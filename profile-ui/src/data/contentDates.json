@@ -1,50 +1,54 @@
 {
   "/": {
-    "hash": "1ba40e8df92234",
+    "hash": "684af4ec8bc30",
     "date": "2026-11-29"
   },
   "/work": {
-    "hash": "1788928edf6f87",
+    "hash": "5e047ca3eee02",
     "date": "2026-11-29"
   },
   "/about": {
-    "hash": "1e256a75e3c93c",
+    "hash": "1bcbe79d973d30",
     "date": "2026-11-29"
   },
   "/contact": {
-    "hash": "bbc538d687af3",
-    "date": "2026-11-28"
+    "hash": "1dcb008bef2aa1",
+    "date": "2026-11-29"
   },
   "/privacy": {
-    "hash": "794d762781888",
-    "date": "2026-11-28"
+    "hash": "bd8c33db15ae6",
+    "date": "2026-11-29"
+  },
+  "/accessibility": {
+    "hash": "1bc27f5a56d1e7",
+    "date": "2026-11-29"
   },
   "/termsconditions": {
     "hash": "1aab26436b85f4",
     "date": "2026-11-28"
   },
   "/work/enterprise-application-modernization": {
-    "hash": "1f8b697067afd6",
-    "date": "2026-11-28"
+    "hash": "15611ca60818b9",
+    "date": "2026-11-29"
   },
   "/work/produce-specifications-inspections": {
-    "hash": "1ba8f1a9abb464",
-    "date": "2026-11-28"
+    "hash": "2649b9a09cca3",
+    "date": "2026-11-29"
   },
   "/work/employee-timekeeping-leave": {
-    "hash": "1c26bbf153c871",
-    "date": "2026-11-28"
+    "hash": "780f5d2ff4307",
+    "date": "2026-11-29"
   },
   "/work/retail-ecommerce-storefront": {
-    "hash": "1fcfac6956cedd",
-    "date": "2026-11-28"
+    "hash": "de30805a5312",
+    "date": "2026-11-29"
   },
   "/work/business-commerce-web-applications": {
-    "hash": "dc6ae4518bb5b",
-    "date": "2026-11-28"
+    "hash": "1a9b6bc2a99ed1",
+    "date": "2026-11-29"
   },
   "/work/this-site": {
-    "hash": "1d737e2f7568d2",
+    "hash": "1b6e99586ca9b8",
     "date": "2026-11-29"
   }
 }

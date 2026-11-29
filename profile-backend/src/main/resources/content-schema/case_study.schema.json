@@ -263,6 +263,21 @@
         "help": "Optional. Only figures you can share publicly."
       }
     },
+    "lessons": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+      },
+      "x-ui": {
+        "label": "What I'd do differently",
+        "widget": "stringList",
+        "itemLabel": "Lesson",
+        "help": "Optional. Honest hindsight, one per line."
+      }
+    },
     "artifact": {
       "type": "object",
       "additionalProperties": false,
