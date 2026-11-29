@@ -65,7 +65,7 @@ describe("ProjectPage", () => {
   it("shows the 404 page for an unknown slug", () => {
     renderAt("/work/does-not-exist");
     expect(
-      screen.getByText("The page you're looking for doesn't exist."),
+      screen.getByRole("heading", { level: 1, name: "That page isn't here." }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Problem")).not.toBeInTheDocument();
   });

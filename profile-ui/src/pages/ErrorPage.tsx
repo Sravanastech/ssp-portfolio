@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { pagePath } from "@/lib/pagePath";
 import { AlertCircle, Home } from "lucide-react";
 import "@/styles/pages.css";
 
@@ -43,7 +44,7 @@ const ErrorPage = ({
       case "403":
         return "Access Denied";
       case "404":
-        return "Page Not Found";
+        return "That page isn't here.";
       case "500":
         return "Server Error";
       default:
@@ -56,7 +57,7 @@ const ErrorPage = ({
       case "403":
         return "You don't have permission to access this resource. Please log in.";
       case "404":
-        return "The page you're looking for doesn't exist.";
+        return "The link may be old, or I may have moved the page. Nothing is broken on your end. Here are a few places that do exist.";
       case "500":
         return "Something went wrong on our end. Please try again later.";
       default:
@@ -92,16 +93,34 @@ const ErrorPage = ({
               </div>
             </div>
           )}
-          <div className="studio-actions">
-            <button
-              type="button"
-              onClick={() => navigate(redirectPath)}
-              className="studio-button"
-            >
-              <Home size={18} aria-hidden="true" />
-              Go Home
-            </button>
-          </div>
+          {code === "404" ? (
+            <nav className="studio-actions" aria-label="Where to go next">
+              <Link to="/" className="studio-button">
+                <Home size={18} aria-hidden="true" />
+                Home
+              </Link>
+              <Link to={pagePath("/work")} className="studio-button-secondary">
+                Work
+              </Link>
+              <Link
+                to={pagePath("/contact")}
+                className="studio-button-secondary"
+              >
+                Contact
+              </Link>
+            </nav>
+          ) : (
+            <div className="studio-actions">
+              <button
+                type="button"
+                onClick={() => navigate(redirectPath)}
+                className="studio-button"
+              >
+                <Home size={18} aria-hidden="true" />
+                Go Home
+              </button>
+            </div>
+          )}
         </header>
       </div>
     </div>
