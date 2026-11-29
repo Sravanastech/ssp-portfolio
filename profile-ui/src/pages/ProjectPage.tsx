@@ -127,6 +127,16 @@ export default function ProjectPage() {
               </ol>
             </section>
           )}
+          {study.lessons && study.lessons.length > 0 && (
+            <section aria-labelledby="project-lessons">
+              <h2 id="project-lessons">What I&apos;d do differently</h2>
+              <ul className="project-lessons">
+                {study.lessons.map((lesson) => (
+                  <li key={lesson}>{lesson}</li>
+                ))}
+              </ul>
+            </section>
+          )}
           {study.artifact && (
             <figure className="project-artifact">
               <img

@@ -27,7 +27,7 @@ const AboutPage = () => {
               <div>
                 <p className="about-name">{profile.name}</p>
                 <p className="about-meta">
-                  {profile.fullName} — {profile.shortName} to colleagues
+                  {profile.fullName}, {profile.shortName} to colleagues
                 </p>
                 <p className="about-role">{profile.role}</p>
                 <p className="about-meta">

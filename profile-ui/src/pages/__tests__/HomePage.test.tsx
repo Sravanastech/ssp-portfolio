@@ -56,9 +56,7 @@ describe("HomePage Integration Tests", () => {
     expect(
       screen.getByText(/Interfaces for complex work/i),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Services behind the screen/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Services behind the screen/i)).toBeInTheDocument();
   });
 
   it("should render call to action section", () => {

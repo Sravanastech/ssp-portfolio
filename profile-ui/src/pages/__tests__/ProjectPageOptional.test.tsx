@@ -56,10 +56,33 @@ describe("ProjectPage optional decision-record fields", () => {
     );
   });
 
+  it("renders the lessons list under its own heading when present", () => {
+    renderStudy(
+      {
+        id: "lessons-study",
+        slug: undefined,
+        name: "Lessons study",
+        lessons: ["Start with blocks.", "Ship one default first."],
+      },
+      "lessons-study",
+    );
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "What I'd do differently",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Start with blocks.")).toBeInTheDocument();
+    expect(screen.getByText("Ship one default first.")).toBeInTheDocument();
+  });
+
   it("omits those sections for a bundled study and still resolves a slug-less new study by id", () => {
     renderStudy({ id: "another-study", slug: undefined }, "another-study");
     expect(screen.queryByText("Key decisions")).not.toBeInTheDocument();
     expect(screen.queryByText("Measured results")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("What I'd do differently"),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText("Project not found")).not.toBeInTheDocument();
   });
 });
