@@ -1,0 +1,65 @@
+name: SBOM
+
+# CycloneDX bills of materials for both applications, kept as run artifacts on every push to main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sbom-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sbom-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: profile-ui/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: profile-ui
+      - name: Generate CycloneDX SBOM
+        working-directory: profile-ui
+        run: npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --omit dev --output-format JSON --output-file sbom-profile-ui.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-profile-ui
+          path: profile-ui/sbom-profile-ui.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
+  sbom-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: profile-backend/pom.xml
+      - name: Generate CycloneDX SBOM
+        working-directory: profile-backend
+        run: ./mvnw -B -q org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom -DoutputFormat=json -DoutputName=sbom-profile-backend.cdx -DincludeTestScope=false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-profile-backend
+          path: profile-backend/target/sbom-profile-backend.cdx.json
+          if-no-files-found: error
+          retention-days: 30
