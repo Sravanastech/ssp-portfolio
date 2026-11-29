@@ -1,9 +1,13 @@
+import { useEffect, useRef } from "react";
+import { decipherHeadingElement } from "@/lib/motion";
 import { SiteText } from "@/content/SiteContent";
 import { pagePath } from "@/lib/pagePath";
 import { useSiteContent } from "@/content/siteContentContext";
 import PrefetchLink from "@/components/PrefetchLink";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import SystemStudio from "./SystemStudio";
+
+const DECIPHER_FLAG = "studio-name-deciphered";
 
 interface HeroSectionProps {
   title?: string;
@@ -14,6 +18,36 @@ export default function HeroSection({
   description,
 }: HeroSectionProps = {}) {
   const { profile } = useSiteContent();
+  const nameRef = useRef<HTMLSpanElement>(null);
+  // The signature moment: the name deciphers once per browser session, nowhere else.
+  useEffect(() => {
+    const node = nameRef.current;
+    if (!node) return;
+    try {
+      if (window.sessionStorage.getItem(DECIPHER_FLAG)) return;
+    } catch {
+      return;
+    }
+    const delayMs = 250;
+    const durationMs = 900;
+    const stop = decipherHeadingElement(node, {
+      delayMs,
+      durationMs,
+      lockHeight: false,
+      announce: false,
+    });
+    const mark = window.setTimeout(() => {
+      try {
+        window.sessionStorage.setItem(DECIPHER_FLAG, "1");
+      } catch {
+        /* storage unavailable: the name simply plays again next visit */
+      }
+    }, delayMs + durationMs);
+    return () => {
+      window.clearTimeout(mark);
+      stop();
+    };
+  }, []);
   return (
     <section
       className="studio-hero"
@@ -34,15 +68,14 @@ export default function HeroSection({
               </PrefetchLink>
             </div>
             <h1>
-              <span className="studio-hero-h1-name">{profile.name}</span>{" "}
+              <span className="studio-hero-h1-name" ref={nameRef}>
+                {profile.name}
+              </span>{" "}
               {title ?? profile.headline}
             </h1>
             <p className="studio-hero-name">
-              {profile.name}
-              <span>
-                {profile.role} <SiteText id="components.HeroSection.text.4" />
-                {profile.employer}
-              </span>
+              {profile.role} <SiteText id="components.HeroSection.text.4" />
+              {profile.employer}
             </p>
             <p className="studio-hero-description">
               {description ?? profile.description}
