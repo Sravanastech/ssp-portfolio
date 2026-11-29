@@ -13,6 +13,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { prefetchAetherStyles } from "./theme/paradigmStyles";
 import { startMonitoring } from "./lib/monitoring";
 import { applyPerfTier } from "./lib/perfTier";
+import { devNote } from "./lib/devNote";
 import { prefetchRoute } from "./lib/routePrefetch";
 import { LazyAetherHomeStage, LazyAetherStage } from "./lib/stageChunks";
 import { captureBootElapsed } from "./lib/bootContinuation";
@@ -21,6 +22,8 @@ import {
   applyMotionAttribute,
   readStoredMotionReduced,
 } from "./lib/motionPreference";
+
+devNote();
 
 // Low-end tier flag read by the lazy Aether stylesheet (no eager CSS depends on it).
 applyPerfTier();
