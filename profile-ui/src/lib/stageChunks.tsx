@@ -24,9 +24,6 @@ function preloadedLazy(
   return Object.assign(Preloaded, { preload: load });
 }
 
-export const LazyKineticStage = preloadedLazy(
-  () => import("@/components/KineticStage"),
-);
 export const LazyAetherStage = preloadedLazy(
   () => import("@/components/AetherStage"),
 );
