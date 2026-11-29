@@ -3,6 +3,7 @@ const PAGES = new Set([
   "/about",
   "/contact",
   "/privacy",
+  "/accessibility",
   "/termsconditions",
 ]);
 

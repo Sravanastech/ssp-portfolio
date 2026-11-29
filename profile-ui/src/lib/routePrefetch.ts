@@ -10,6 +10,7 @@ export const routeLoaders = {
   "/work/:slug": () => import("@/pages/ProjectPage"),
   "/contact": () => import("@/pages/ContactPage"),
   "/privacy": () => import("@/pages/PrivacyPage"),
+  "/accessibility": () => import("@/pages/AccessibilityPage"),
   "/termsconditions": () => import("@/pages/TermsAndConditions"),
   "/resume": () => import("@/pages/ResumePage"),
 } satisfies Record<string, Loader>;

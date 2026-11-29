@@ -9,6 +9,7 @@ const publicRoutes = [
   "/about",
   "/contact",
   "/privacy",
+  "/accessibility",
   "/termsconditions",
 ];
 

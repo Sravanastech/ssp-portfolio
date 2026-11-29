@@ -15,11 +15,11 @@ const stories: (Omit<CaseStudy, "technologies"> & {
     summary:
       "Modernizing banking operations interfaces and building shared UI tools for application teams.",
     problem:
-      "Application modernization involves more than replacing individual screens. Business workflows need usable data interfaces, while engineering teams need shared components, repeatable quality checks, and clear delivery guidance. My work spans these application and development needs.",
+      "Modernizing an application is more than replacing screens. The business needs usable data interfaces. Engineering teams need shared components, repeatable quality checks and clear delivery guidance. My work covers both.",
     contribution:
-      "Develop React and TypeScript interfaces and collaborate on Java/Spring Boot integration. Built a shared React component library and its Storybook documentation from scratch for reuse across multiple applications. The library includes data tables with filtering, inline editing, and configurable columns. Contribute reporting, spreadsheet export, document editing, and account interfaces. Improve automated tests, code-quality checks, and container packaging. Develop release tooling and engineering documentation to support test execution, review, and consistent delivery.",
+      "I build React and TypeScript interfaces and work on Java/Spring Boot integration. I built a shared React component library and its Storybook documentation from scratch, for reuse across multiple applications. The library includes data tables with filtering, inline editing and configurable columns. I also contribute reporting, spreadsheet export, document editing and account interfaces. I improve automated tests, code-quality checks and container packaging, and I develop release tooling and engineering documentation that support test execution, review and consistent delivery.",
     outcome:
-      "Contributions include a reusable component library with Storybook documentation for multiple applications, business application interfaces, automated checks, and release-support tooling. Development is ongoing, with continued work on application modernization and reusable engineering foundations.",
+      "I contributed a reusable component library with Storybook documentation for multiple applications, business application interfaces, automated checks and release-support tooling. The work is ongoing: more application modernization and more reusable engineering foundations.",
     flow: ["Requirements", "Web application", "Review and iteration"],
     flowNote:
       "Conceptual development workflow; not a production architecture diagram.",
@@ -35,11 +35,11 @@ const stories: (Omit<CaseStudy, "technologies"> & {
     summary:
       "Web interfaces for produce specifications and produce quality inspections.",
     problem:
-      "Produce inspection workflows need accessible product specifications and quality information. The work focused on bringing those details into web interfaces that support produce inspections.",
+      "Produce inspection workflows need accessible product specifications and quality information. My job was to bring those details into web interfaces that support the inspections.",
     contribution:
-      "Led UI development with React, Next.js, and TypeScript. Integrated Java services and guided the team on UI development and usability.",
+      "I led UI development with React, Next.js and TypeScript, integrated Java services, and guided the team on UI development and usability.",
     outcome:
-      "Delivered interfaces for produce specifications and quality inspection workflows. Used Dynatrace to investigate performance and mentored the team on UI/UX principles and architecture.",
+      "I delivered interfaces for produce specifications and quality inspection workflows, used Dynatrace to investigate performance, and mentored the team on UI/UX principles and architecture.",
     flow: [
       "Produce specifications",
       "Produce inspection",
@@ -58,11 +58,11 @@ const stories: (Omit<CaseStudy, "technologies"> & {
     role: "Senior Software Engineer",
     summary: "Modernizing employee timekeeping and leave interfaces.",
     problem:
-      "Timekeeping workflows needed a modern UI while continuing to support existing business requirements and production operations.",
+      "The timekeeping workflows needed a modern UI, while still meeting existing business requirements and supporting production operations.",
     contribution:
-      "Alongside other payroll-related projects at FISA-OPA, led a React UI redesign for timekeeping workflows, analyzed requirements with business teams, integrated RESTful APIs, and trained the UI team on React and Sencha. Worked with UX designers on layouts and considered user accessibility in release planning.",
+      "Alongside other payroll-related projects at FISA-OPA, I led a React UI redesign for timekeeping workflows. I analyzed requirements with business teams, integrated RESTful APIs and trained the UI team on React and Sencha. I worked with UX designers on layouts and considered user accessibility in release planning.",
     outcome:
-      "Developed React interfaces and supported the team with training and post-release maintenance. Continued collaborating with business teams to resolve production issues.",
+      "I developed React interfaces, supported the team with training and post-release maintenance, and kept working with business teams to resolve production issues.",
     flow: [
       "Employee time and leave",
       "Responsive React interface",
@@ -81,11 +81,11 @@ const stories: (Omit<CaseStudy, "technologies"> & {
     role: "Lead Frontend Developer",
     summary: "Connecting a retail storefront from discovery to checkout.",
     problem:
-      "A retail client needed an eCommerce experience with consistent account, product, cart, and checkout pages and reusable components for ongoing development.",
+      "A retail client needed an eCommerce experience with consistent account, product, cart and checkout pages, plus reusable components for ongoing development.",
     contribution:
-      "Directed storefront development with Shopify Liquid and Vue 3. Built core shopping and account pages, connected Shopify REST APIs for dynamic content, and trained the team on Liquid and Vue development.",
+      "I directed storefront development with Shopify Liquid and Vue 3. I built core shopping and account pages, connected Shopify REST APIs for dynamic content and trained the team on Liquid and Vue.",
     outcome:
-      "Delivered core eCommerce journeys using reusable Vue components and Shopify integration, creating a shared component approach for the development team.",
+      "I delivered core eCommerce journeys with reusable Vue components and Shopify integration, giving the team a shared component approach.",
     flow: ["Product discovery", "Product & cart", "Shopify checkout"],
     flowNote:
       "Conceptual shopping journey; this is not a screenshot of the client site.",
@@ -101,11 +101,11 @@ const stories: (Omit<CaseStudy, "technologies"> & {
     summary:
       "Interfaces and Java API integration for business and commerce applications.",
     problem:
-      "Client application work included business and commerce interfaces, service integration, and testing.",
+      "The client work covered business and commerce interfaces, service integration and testing.",
     contribution:
-      "Developed interfaces with JSF and AngularJS, implemented JAX-RS APIs, and contributed JUnit and Cucumber tests. Worked with business analysts and release teams on requirements and delivery.",
+      "I developed interfaces with JSF and AngularJS, implemented JAX-RS APIs and contributed JUnit and Cucumber tests. I worked with business analysts and release teams on requirements and delivery.",
     outcome:
-      "Contributed application interfaces, API integrations, automated tests, and post-implementation support.",
+      "I contributed application interfaces, API integrations, automated tests and post-implementation support.",
     flow: ["Business requirements", "Interface and API", "Testing and support"],
     flowNote:
       "Conceptual development workflow; no client system details are shown.",
@@ -121,11 +121,11 @@ const stories: (Omit<CaseStudy, "technologies"> & {
     summary:
       "The portfolio you are reading, and the admin console and publishing pipeline behind it.",
     problem:
-      "A portfolio should load fast and stay cheap, yet I wanted to edit its content without touching code, keep the editor private, and know that a change is safe before it goes live.",
+      "A portfolio should load fast and stay cheap. I also wanted to edit its content without touching code, keep the editor private, and know a change was safe before it went live.",
     contribution:
-      "Built the static front end, a Java/Spring Boot API on Cloud Run, a block-based content editor on a schema registry, and the admin console. Publishing runs through a GitHub dispatch so every release uses the same build and checks. Sign-in uses Auth0 with MFA and role-based access, data sits in Supabase behind row-level security, and public forms are protected by Turnstile.",
+      "I built the static front end, a Java/Spring Boot API on Cloud Run, a block-based content editor on a schema registry, and the admin console. Publishing runs through a GitHub dispatch, so every release uses the same build and checks. Sign-in uses Auth0 with MFA and role-based access. Data sits in Supabase behind row-level security. Public forms are protected by Turnstile.",
     outcome:
-      "Content changes go from the editor to the live site through one pipeline, with infrastructure costing nothing per month. Several hundred automated backend, UI and end-to-end tests run on every change, and Lighthouse CI gates the build.",
+      "Content goes from the editor to the live site through one pipeline, and the infrastructure costs nothing per month. Several hundred automated backend, UI and end-to-end tests run on every change, and Lighthouse CI gates the build.",
     flow: ["Block editor", "Publish via GitHub", "Static site"],
     flowNote: "Conceptual publishing flow; not a full architecture diagram.",
     technologies: [
@@ -190,6 +190,11 @@ const stories: (Omit<CaseStudy, "technologies"> & {
         tradeoff: "It adds a third-party script to those pages.",
       },
     ],
+    lessons: [
+      "I started with the whole site's content in one JSON blob and later rebuilt it as separate blocks, one per item. I would start with blocks.",
+      "I built three visual themes and then retired one. I would ship one strong default first and add options once someone needed them.",
+      "I added branch protection and error monitoring late. I would turn both on from day one.",
+    ],
     metrics: [
       { label: "Infrastructure cost", after: "$0 per month" },
       {
@@ -227,6 +232,8 @@ export interface CaseStudy {
   }[];
   /** Optional shareable figures. */
   metrics?: { label: string; before?: string; after?: string }[];
+  /** Optional hindsight: one sentence per thing I would do differently. */
+  lessons?: string[];
   /** Optional sanitized diagram or screenshot. */
   artifact?: { title: string; url: string; alt?: string };
 }

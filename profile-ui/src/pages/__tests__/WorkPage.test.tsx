@@ -38,7 +38,7 @@ describe("WorkPage", () => {
   it("should render page description", () => {
     renderWithProviders(<WorkPage />);
     expect(
-      screen.getByText(/Solutions I build and problems I solve/i),
+      screen.getByText(/What I built and the problems behind it/i),
     ).toBeInTheDocument();
   });
 

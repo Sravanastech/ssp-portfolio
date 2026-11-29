@@ -1,0 +1,9 @@
+/* TEAM */
+Owner and developer: Sravana S Parimi
+Site: https://sravanasparimi.com/
+Contact: https://sravanasparimi.com/contact/
+Source: https://github.com/Sravanastech/ssp-portfolio
+
+/* SITE */
+Stack: React, TypeScript, Vite, Java, Spring Boot, Supabase, Auth0, Cloud Run, Firebase Hosting, GitHub Actions, Playwright
+Standards: HTML5, CSS3, WCAG 2.2 AA (target), schema.org JSON-LD

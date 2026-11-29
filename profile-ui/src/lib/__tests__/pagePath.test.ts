@@ -3,6 +3,7 @@ import { pagePath } from "@/lib/pagePath";
 
 describe("pagePath", () => {
   it("uses the served trailing-slash form for public pages", () => {
+    expect(pagePath("/accessibility")).toBe("/accessibility/");
     expect(pagePath("/work")).toBe("/work/");
     expect(pagePath("/work/")).toBe("/work/");
     expect(pagePath("/work/some-study")).toBe("/work/some-study/");
