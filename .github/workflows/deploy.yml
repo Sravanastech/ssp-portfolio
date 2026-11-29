@@ -132,6 +132,31 @@ jobs:
           service_account: github-hosting@ssp-profile.iam.gserviceaccount.com
       - run: npx --yes firebase-tools@15.37.0 deploy --only hosting --project ssp-profile --non-interactive
         working-directory: profile-ui
+      - name: Report live (best effort)
+        id: live
+        if: ${{ inputs.release_id != '' }}
+        run: |
+          RELEASE_TOKEN=$(jq -r '.inputs.release_token // ""' "$GITHUB_EVENT_PATH")
+          echo "::add-mask::$RELEASE_TOKEN"
+          RELEASE_EXPIRES=$(jq -r '.inputs.release_expires // ""' "$GITHUB_EVENT_PATH")
+          CODE=$(curl -sS --max-time 20 --retry 2 -X POST "${CALLBACK_BASE%/}/api/public/releases/${RELEASE_ID}/status" \
+            -H "Content-Type: application/json" \
+            -H "X-Release-Token: ${RELEASE_TOKEN}" \
+            -H "X-Release-Expires: ${RELEASE_EXPIRES}" \
+            -d "{\"status\":\"live\",\"runUrl\":\"${RUN_URL}\"}" \
+            -o /dev/null -w '%{http_code}') || CODE=000
+          echo "live callback: HTTP $CODE"
+          case "$CODE" in 2??) echo "ok=true" >> "$GITHUB_OUTPUT";; esac
+      # Runs after the release is reported live; a notification failure must not flip a deployed release.
+      # Notifies Bing/Yandex of the sitemap URLs; the script is a no-op when the secret is absent.
+      - name: IndexNow (best effort)
+        continue-on-error: true
+        run: node scripts/indexnow.mjs --submit
+        working-directory: profile-ui
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+      # Runs after "Report live": a live-site problem fails this run (owner is emailed) without
+      # flipping a release that is already deployed.
       - name: Live smoke (assets match the deployed build)
         working-directory: profile-ui
         env:
@@ -156,29 +181,6 @@ jobs:
             [ "$CODE" = 200 ] || FAILED=1
           done
           exit "$FAILED"
-      - name: Report live (best effort)
-        id: live
-        if: ${{ inputs.release_id != '' }}
-        run: |
-          RELEASE_TOKEN=$(jq -r '.inputs.release_token // ""' "$GITHUB_EVENT_PATH")
-          echo "::add-mask::$RELEASE_TOKEN"
-          RELEASE_EXPIRES=$(jq -r '.inputs.release_expires // ""' "$GITHUB_EVENT_PATH")
-          CODE=$(curl -sS --max-time 20 --retry 2 -X POST "${CALLBACK_BASE%/}/api/public/releases/${RELEASE_ID}/status" \
-            -H "Content-Type: application/json" \
-            -H "X-Release-Token: ${RELEASE_TOKEN}" \
-            -H "X-Release-Expires: ${RELEASE_EXPIRES}" \
-            -d "{\"status\":\"live\",\"runUrl\":\"${RUN_URL}\"}" \
-            -o /dev/null -w '%{http_code}') || CODE=000
-          echo "live callback: HTTP $CODE"
-          case "$CODE" in 2??) echo "ok=true" >> "$GITHUB_OUTPUT";; esac
-      # Runs after the release is reported live; a notification failure must not flip a deployed release.
-      # Notifies Bing/Yandex of the sitemap URLs; the script is a no-op when the secret is absent.
-      - name: IndexNow (best effort)
-        continue-on-error: true
-        run: node scripts/indexnow.mjs --submit
-        working-directory: profile-ui
-        env:
-          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
       - name: Report failed (best effort)
         # cancelled() too: a cancelled run would otherwise leave the release stuck in "building".
         # Skipped once the release was reported live, so a late cancel cannot flip it.
