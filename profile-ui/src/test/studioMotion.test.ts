@@ -23,7 +23,7 @@ describe("studio motion", () => {
     for (const s of sels)
       for (const part of s.split(/,\s*(?=:root)/))
         expect(part).toMatch(
-          /^:root(\[data-paradigm="studio"\]|:not\(\[data-paradigm\]\)|:not\(\[data-paradigm="kinetic"\]\))/,
+          /^:root(\[data-paradigm="studio"\]|:not\(\[data-paradigm\]\)|:not\(\[data-paradigm="aether"\]\))/,
         );
   });
   it("defines page view-transition enter/exit", () => {

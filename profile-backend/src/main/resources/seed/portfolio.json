@@ -577,7 +577,7 @@
       "summary": "The portfolio you are reading, and the admin console and publishing pipeline behind it.",
       "problem": "A portfolio should load fast and stay cheap, yet I wanted to edit its content without touching code, keep the editor private, and know that a change is safe before it goes live.",
       "contribution": "Built the static front end, a Java/Spring Boot API on Cloud Run, a block-based content editor on a schema registry, and the admin console. Publishing runs through a GitHub dispatch so every release uses the same build and checks. Sign-in uses Auth0 with MFA and role-based access, data sits in Supabase behind row-level security, and public forms are protected by Turnstile.",
-      "outcome": "Content changes go from the editor to the live site through one pipeline, with infrastructure costing nothing per month. The suite has 282 backend, 542 UI and 172 end-to-end tests, and Lighthouse CI gates the build.",
+      "outcome": "Content changes go from the editor to the live site through one pipeline, with infrastructure costing nothing per month. Several hundred automated backend, UI and end-to-end tests run on every change, and Lighthouse CI gates the build.",
       "flow": [
         "Block editor",
         "Publish via GitHub",
@@ -639,16 +639,8 @@
           "after": "$0 per month"
         },
         {
-          "label": "Backend tests",
-          "after": "282"
-        },
-        {
-          "label": "UI tests",
-          "after": "542"
-        },
-        {
-          "label": "End-to-end tests",
-          "after": "172"
+          "label": "Automated tests",
+          "after": "Backend, UI and end-to-end suites on every change"
         },
         {
           "label": "Performance and accessibility",

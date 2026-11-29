@@ -57,7 +57,7 @@ export async function render(
   const client = new QueryClient();
   const helmetContext: { helmet?: HelmetServerState } = {};
   // prerender() waits for lazy chunks (Aether stage, home stage), unlike renderToString,
-  // which would emit empty Suspense fallbacks for the default Aether design.
+  // which would emit empty Suspense fallbacks for the lazy stages.
   // progressiveChunkSize: Infinity inlines every boundary (the default outlines large ones
   // into hidden divs plus inline swap scripts, which the CSP forbids and no-JS readers miss).
   const { prelude } = await prerender(

@@ -125,7 +125,7 @@ const stories: (Omit<CaseStudy, "technologies"> & {
     contribution:
       "Built the static front end, a Java/Spring Boot API on Cloud Run, a block-based content editor on a schema registry, and the admin console. Publishing runs through a GitHub dispatch so every release uses the same build and checks. Sign-in uses Auth0 with MFA and role-based access, data sits in Supabase behind row-level security, and public forms are protected by Turnstile.",
     outcome:
-      "Content changes go from the editor to the live site through one pipeline, with infrastructure costing nothing per month. The suite has 282 backend, 542 UI and 172 end-to-end tests, and Lighthouse CI gates the build.",
+      "Content changes go from the editor to the live site through one pipeline, with infrastructure costing nothing per month. Several hundred automated backend, UI and end-to-end tests run on every change, and Lighthouse CI gates the build.",
     flow: ["Block editor", "Publish via GitHub", "Static site"],
     flowNote: "Conceptual publishing flow; not a full architecture diagram.",
     technologies: [
@@ -192,9 +192,10 @@ const stories: (Omit<CaseStudy, "technologies"> & {
     ],
     metrics: [
       { label: "Infrastructure cost", after: "$0 per month" },
-      { label: "Backend tests", after: "282" },
-      { label: "UI tests", after: "542" },
-      { label: "End-to-end tests", after: "172" },
+      {
+        label: "Automated tests",
+        after: "Backend, UI and end-to-end suites on every change",
+      },
       {
         label: "Performance and accessibility",
         after: "Gated by Lighthouse CI",
