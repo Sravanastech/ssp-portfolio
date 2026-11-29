@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import * as motion from "@/lib/motion";
 import { render, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import HeroSection from "../HeroSection";
@@ -73,5 +74,29 @@ describe("HeroSection", () => {
 
     const descriptions = screen.getAllByText(customDesc);
     expect(descriptions.length).toBeGreaterThan(0);
+  });
+
+  describe("name decipher", () => {
+    beforeEach(() => {
+      window.sessionStorage.clear();
+      vi.restoreAllMocks();
+    });
+
+    it("keeps the plain name in the DOM and deciphers it once per session", () => {
+      vi.useFakeTimers();
+      const spy = vi
+        .spyOn(motion, "decipherHeadingElement")
+        .mockReturnValue(() => {});
+      const first = renderWithProviders(<HeroSection />);
+      expect(first.container.querySelector("h1 span")).toHaveTextContent(
+        profile.name,
+      );
+      expect(spy).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(2000);
+      first.unmount();
+      renderWithProviders(<HeroSection />);
+      expect(spy).toHaveBeenCalledTimes(1);
+      vi.useRealTimers();
+    });
   });
 });

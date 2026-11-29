@@ -26,15 +26,8 @@
   animation: hero-arrive 0.8s var(--studio-ease);
 }
 .studio-hero-name {
-  margin: 28px 0 0;
-  font-weight: 700;
-  font-size: 1.0625rem;
-}
-.studio-hero-name span {
-  display: block;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  margin-top: 4px;
+  margin: 16px 0 0;
+  font-size: 0.9375rem;
 }
 .studio-hero-description {
   max-width: 52ch;

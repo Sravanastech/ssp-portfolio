@@ -31,4 +31,5 @@ export const PROJECT_SLUGS = [
   "employee-timekeeping-leave",
   "retail-ecommerce-storefront",
   "business-commerce-web-applications",
+  "this-site",
 ] as const;

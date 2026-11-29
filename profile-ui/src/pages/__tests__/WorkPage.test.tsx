@@ -30,7 +30,7 @@ describe("WorkPage", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /Work that connects.*the whole picture/i,
+        name: /Projects I.ve worked on.*and what I did on each/i,
       }),
     ).toBeInTheDocument();
   });

@@ -197,7 +197,8 @@ export type AnalyticsEvent =
   | "resume_unlock_success"
   | "contact_submit_success"
   | "case_study_scroll_75"
-  | "outbound_linkedin";
+  | "outbound_linkedin"
+  | "cta_click";
 
 export function trackEvent(
   name: AnalyticsEvent,

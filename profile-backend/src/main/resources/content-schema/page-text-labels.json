@@ -94,21 +94,6 @@
     "section": "What I do",
     "label": "Card tags: Project delivery"
   },
-  "pages.HomePage.text.20": {
-    "page": "Home",
-    "section": "Hiring call to action",
-    "label": "Heading"
-  },
-  "pages.HomePage.text.21": {
-    "page": "Home",
-    "section": "Hiring call to action",
-    "label": "Supporting text"
-  },
-  "pages.HomePage.text.22": {
-    "page": "Home",
-    "section": "Hiring call to action",
-    "label": "Button: Start a conversation"
-  },
   "pages.AboutPage.text.1": {
     "page": "About",
     "section": "Page header",
@@ -179,26 +164,6 @@
     "section": "Experience & resume",
     "label": "Link: View full resume"
   },
-  "pages.AboutPage.text.15": {
-    "page": "About",
-    "section": "Let's connect",
-    "label": "Section heading: Let's connect"
-  },
-  "pages.AboutPage.text.16": {
-    "page": "About",
-    "section": "Let's connect",
-    "label": "Supporting text"
-  },
-  "pages.AboutPage.text.17": {
-    "page": "About",
-    "section": "Let's connect",
-    "label": "Button: Get in touch"
-  },
-  "pages.AboutPage.text.18": {
-    "page": "About",
-    "section": "Let's connect",
-    "label": "Link: LinkedIn"
-  },
   "pages.WorkPage.text.1": {
     "page": "Work",
     "section": "Page header",
@@ -238,21 +203,6 @@
     "page": "Work",
     "section": "Case study labels",
     "label": "Label: The outcome"
-  },
-  "pages.WorkPage.text.9": {
-    "page": "Work",
-    "section": "Hiring call to action",
-    "label": "Heading"
-  },
-  "pages.WorkPage.text.10": {
-    "page": "Work",
-    "section": "Hiring call to action",
-    "label": "Supporting text"
-  },
-  "pages.WorkPage.text.11": {
-    "page": "Work",
-    "section": "Hiring call to action",
-    "label": "Button: Get in touch"
   },
   "pages.PrivacyPage.text.1": {
     "page": "Global",
