@@ -26,7 +26,14 @@ export function withRelease(
   bundled: SiteContent,
   release: Partial<SiteContent> | undefined,
 ): SiteContent {
-  return release ? { ...bundled, ...release } : bundled;
+  if (!release) return bundled;
+  // seo is merged per page so a release published before a new page existed still keeps the
+  // bundled entry for it (otherwise prerender and the sitemap would silently drop that page).
+  return {
+    ...bundled,
+    ...release,
+    seo: { ...bundled.seo, ...(release.seo ?? {}) },
+  };
 }
 
 // src/data/release.json only exists in a release build (the deploy workflow fetches it from the

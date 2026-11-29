@@ -49,7 +49,9 @@ export default function PageMetadata() {
       </Helmet>
     );
   const url = canonicalUrl(route, profile.url);
-  const image = `${profile.url}/social-preview.png`;
+  // Same naming as scripts/og-images.mjs (one card per route that has metadata).
+  const ogSlug = route.replace(/^\/+|\/+$/g, "").replace(/\//g, "-") || "home";
+  const image = `${profile.url}/og/${ogSlug}.png`;
   const jsonLd = buildJsonLd(route, metadata, {
     profile,
     caseStudies: content.caseStudies,
