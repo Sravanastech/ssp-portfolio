@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { pagePath } from "@/lib/pagePath";
 import { useForm } from "react-hook-form";
 import { Link, useInRouterContext } from "react-router-dom";
 import { z } from "@/lib/zod";
@@ -61,10 +62,23 @@ export type ContactFormData = z.infer<typeof contactFormSchema>;
 type Props = {
   onSubmit: (data: ContactFormData) => void | Promise<void>;
   isLoading?: boolean;
+  /** Human-verification slot rendered above the send button. */
+  captcha?: ReactNode;
+  /** When false the form cannot be sent yet (verification pending). */
+  captchaReady?: boolean;
 };
 
-const ContactForm = ({ onSubmit, isLoading = false }: Props) => {
+const ContactForm = ({
+  onSubmit,
+  isLoading = false,
+  captcha,
+  captchaReady = true,
+}: Props) => {
   const submitting = useRef(false);
+  // The prerendered HTML is static: the fields stay disabled (so nothing typed can be lost
+  // when React replaces the DOM, and nothing can submit natively) until the app mounts.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   const [showErrorSummary, setShowErrorSummary] = useState(false);
   const inRouter = useInRouterContext();
   const form = useForm<ContactFormData>({
@@ -86,7 +100,7 @@ const ContactForm = ({ onSubmit, isLoading = false }: Props) => {
   };
 
   const submitOnce = async (data: ContactFormData) => {
-    if (isLoading || submitting.current) return;
+    if (isLoading || submitting.current || !captchaReady) return;
     submitting.current = true;
     try {
       await onSubmit(data);
@@ -120,6 +134,8 @@ const ContactForm = ({ onSubmit, isLoading = false }: Props) => {
     <Form {...form}>
       <form
         noValidate
+        method="post"
+        action="#"
         onSubmit={form.handleSubmit(submitOnce, onInvalid)}
         aria-busy={isLoading || form.formState.isSubmitting}
         onKeyDown={handleKeyDown}
@@ -173,19 +189,23 @@ const ContactForm = ({ onSubmit, isLoading = false }: Props) => {
           style={{ display: "none" }}
         />
 
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem className="space-y-1.5">
-              <FormLabel
-                className="text-sm font-medium flex items-center gap-1"
-                style={{ color: colors.text }}
-              >
-                Name <span style={{ color: colors.error }}>*</span>
-              </FormLabel>
-              <FormControl>
-                <div className="relative flex items-center">
+        <fieldset
+          disabled={!hydrated}
+          className="contents"
+          data-testid="contact-fieldset"
+        >
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem className="space-y-1.5">
+                <FormLabel
+                  className="text-sm font-medium flex items-center gap-1"
+                  style={{ color: colors.text }}
+                >
+                  Name <span style={{ color: colors.error }}>*</span>
+                </FormLabel>
+                <FormControl>
                   <Input
                     {...field}
                     maxLength={100}
@@ -198,44 +218,42 @@ const ContactForm = ({ onSubmit, isLoading = false }: Props) => {
                     placeholder="Your name"
                     autoComplete="name"
                   />
-                </div>
-              </FormControl>
-              <FormMessage id="name-error" style={{ color: colors.error }} />
-            </FormItem>
-          )}
-        />
+                </FormControl>
+                <FormMessage id="name-error" style={{ color: colors.error }} />
+              </FormItem>
+            )}
+          />
 
-        <div className="space-y-3 pt-1">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-            <span
-              className="text-sm font-medium flex items-center gap-1.5"
-              style={{ color: colors.text }}
-            >
-              Contact methods
-            </span>
-            <span
-              className="text-xs font-medium"
-              style={{ color: colors.textSecondary }}
-            >
-              I'll respond at either your email or phone number — whichever you
-              prefer.
-            </span>
-          </div>
+          <div className="space-y-3 pt-1">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <span
+                className="text-sm font-medium flex items-center gap-1.5"
+                style={{ color: colors.text }}
+              >
+                Contact methods
+              </span>
+              <span
+                className="text-xs font-medium"
+                style={{ color: colors.textSecondary }}
+              >
+                I'll respond at either your email or phone number — whichever
+                you prefer.
+              </span>
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem className="space-y-1.5">
-                  <FormLabel
-                    className="text-sm font-medium flex items-center gap-1.5"
-                    style={{ color: colors.text }}
-                  >
-                    Email address
-                  </FormLabel>
-                  <FormControl>
-                    <div className="relative flex items-center">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem className="space-y-1.5">
+                    <FormLabel
+                      className="text-sm font-medium flex items-center gap-1.5"
+                      style={{ color: colors.text }}
+                    >
+                      Email address
+                    </FormLabel>
+                    <FormControl>
                       <Input
                         {...field}
                         type="email"
@@ -265,29 +283,27 @@ const ContactForm = ({ onSubmit, isLoading = false }: Props) => {
                             : undefined
                         }
                       />
-                    </div>
-                  </FormControl>
-                  <FormMessage
-                    id="email-error"
-                    style={{ color: colors.error }}
-                  />
-                </FormItem>
-              )}
-            />
+                    </FormControl>
+                    <FormMessage
+                      id="email-error"
+                      style={{ color: colors.error }}
+                    />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem className="space-y-1.5">
-                  <FormLabel
-                    className="text-sm font-medium flex items-center gap-1.5"
-                    style={{ color: colors.text }}
-                  >
-                    Phone number
-                  </FormLabel>
-                  <FormControl>
-                    <div className="relative flex items-center">
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem className="space-y-1.5">
+                    <FormLabel
+                      className="text-sm font-medium flex items-center gap-1.5"
+                      style={{ color: colors.text }}
+                    >
+                      Phone number
+                    </FormLabel>
+                    <FormControl>
                       <Input
                         {...field}
                         type="tel"
@@ -316,76 +332,87 @@ const ContactForm = ({ onSubmit, isLoading = false }: Props) => {
                             : undefined
                         }
                       />
-                    </div>
-                  </FormControl>
-                  <FormMessage
-                    id="phone-error"
-                    style={{ color: colors.error }}
-                  />
-                </FormItem>
-              )}
-            />
+                    </FormControl>
+                    <FormMessage
+                      id="phone-error"
+                      style={{ color: colors.error }}
+                    />
+                  </FormItem>
+                )}
+              />
+            </div>
           </div>
-        </div>
 
-        <FormField
-          control={form.control}
-          name="message"
-          render={({ field }) => (
-            <FormItem className="space-y-1.5">
-              <FormLabel
-                className="text-sm font-medium flex items-center gap-1"
-                style={{ color: colors.text }}
-              >
-                Message <span style={{ color: colors.error }}>*</span>
-              </FormLabel>
-              <FormControl>
-                <textarea
-                  {...field}
-                  rows={4}
-                  maxLength={5000}
-                  aria-invalid={!!form.formState.errors.message}
-                  aria-describedby={
-                    form.formState.errors.message ? "message-error" : undefined
-                  }
-                  className="w-full rounded-[6px] border p-4 text-sm md:text-base focus-visible:outline-none focus-visible:ring-2 transition-all"
-                  style={{
-                    ...inputStyle,
-                    resize: "vertical",
-                  }}
-                  placeholder="Tell me about the role, the team, or your questions…"
+          <FormField
+            control={form.control}
+            name="message"
+            render={({ field }) => (
+              <FormItem className="space-y-1.5">
+                <FormLabel
+                  className="text-sm font-medium flex items-center gap-1"
+                  style={{ color: colors.text }}
+                >
+                  Message <span style={{ color: colors.error }}>*</span>
+                </FormLabel>
+                <FormControl>
+                  <textarea
+                    {...field}
+                    rows={4}
+                    maxLength={5000}
+                    aria-invalid={!!form.formState.errors.message}
+                    aria-describedby={
+                      form.formState.errors.message
+                        ? "message-error"
+                        : undefined
+                    }
+                    className="w-full rounded-[6px] border p-4 text-sm md:text-base focus-visible:outline-none focus-visible:ring-2 transition-all"
+                    style={{
+                      ...inputStyle,
+                      resize: "vertical",
+                    }}
+                    placeholder="Tell me about the role, the team, or your questions…"
+                  />
+                </FormControl>
+                <FormMessage
+                  id="message-error"
+                  style={{ color: colors.error }}
                 />
-              </FormControl>
-              <FormMessage id="message-error" style={{ color: colors.error }} />
-            </FormItem>
-          )}
-        />
-
-        <div
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-          style={{ color: colors.textSecondary }}
-        >
-          <p>
-            Your message is processed securely.{" "}
-            {inRouter ? (
-              <Link to="/privacy" className="underline underline-offset-4">
-                How your information is handled
-              </Link>
-            ) : (
-              <a href="/privacy" className="underline underline-offset-4">
-                How your information is handled
-              </a>
+              </FormItem>
             )}
-          </p>
-          <p className="fui-touch-hide text-[0.8125rem] whitespace-nowrap">
-            ⌘↵ to send
-          </p>
-        </div>
+          />
+
+          <div
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+            style={{ color: colors.textSecondary }}
+          >
+            <p>
+              Your message is processed securely.{" "}
+              {inRouter ? (
+                <Link
+                  to={pagePath("/privacy")}
+                  className="underline underline-offset-4"
+                >
+                  How your information is handled
+                </Link>
+              ) : (
+                <a href="/privacy/" className="underline underline-offset-4">
+                  How your information is handled
+                </a>
+              )}
+            </p>
+            <p className="fui-touch-hide text-[0.8125rem] whitespace-nowrap">
+              ⌘↵ to send
+            </p>
+          </div>
+        </fieldset>
+
+        {captcha && <div className="contact-captcha">{captcha}</div>}
 
         <div className="pt-2">
           <button
             type="submit"
-            disabled={isLoading || form.formState.isSubmitting}
+            disabled={!hydrated || isLoading || form.formState.isSubmitting}
+            aria-disabled={!captchaReady || undefined}
             className="studio-button w-full h-12 rounded-[6px] flex items-center justify-center gap-2 font-medium text-base transition-all hover:opacity-95 active:scale-[0.99] disabled:opacity-60"
             style={{
               backgroundColor: colors.primary,

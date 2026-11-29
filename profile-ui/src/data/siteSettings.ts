@@ -1,4 +1,5 @@
 import { profile } from "./profile";
+import { PROJECT_SLUGS } from "../routes";
 
 export type PageMetadataEntry = { title: string; description: string };
 
@@ -43,16 +44,10 @@ export const navigation = [
 // SEO helpers shared by PageMetadata (client + prerender) and the build scripts.
 // ---------------------------------------------------------------------------
 
-/** Project detail page slugs, in case study order. Used when a case study has no `slug` field. */
-export const PROJECT_SLUGS = [
-  "enterprise-application-modernization",
-  "produce-specifications-inspections",
-  "employee-timekeeping-leave",
-  "retail-ecommerce-storefront",
-  "business-commerce-web-applications",
-] as const;
+export { PROJECT_SLUGS };
 
-const SLUG_BY_STUDY_ID: Record<string, string> = {
+/** Slugs of the bundled case studies, for releases that predate the `slug` field. */
+const LEGACY_SLUG_BY_ID: Record<string, string> = {
   "application-modernization": PROJECT_SLUGS[0],
   "quality-inspection": PROJECT_SLUGS[1],
   "workforce-modernization": PROJECT_SLUGS[2],
@@ -68,8 +63,22 @@ export type StudyLike = {
   slug?: string;
 };
 
-export const projectSlug = (study: Pick<StudyLike, "id" | "slug">) =>
-  study.slug ?? SLUG_BY_STUDY_ID[study.id];
+/**
+ * The one slug resolver: explicit `slug`, else the bundled legacy mapping, else the identifier
+ * (a Studio-created study has no slug but always an id that is a valid slug).
+ */
+export const projectSlug = (study: Pick<StudyLike, "id" | "slug">): string =>
+  study.slug || LEGACY_SLUG_BY_ID[study.id] || study.id;
+
+/** Canonical path of a case study page (trailing slash, like every served route). */
+export const projectPath = (study: Pick<StudyLike, "id" | "slug">) =>
+  `/work/${projectSlug(study)}/`;
+
+/** Case study for a /work/<slug> URL parameter, or undefined. */
+export const findStudyBySlug = <T extends Pick<StudyLike, "id" | "slug">>(
+  caseStudies: readonly T[],
+  slug: string | undefined,
+): T | undefined => caseStudies.find((study) => projectSlug(study) === slug);
 
 /** Route key without trailing slash ("/" stays "/"). */
 export const normalizeRoute = (pathname: string) =>
@@ -113,9 +122,18 @@ export function resolveMetadata(
   if (content.seo[normalized]) return content.seo[normalized];
   const match = /^\/work\/([^/]+)$/.exec(normalized);
   if (!match) return undefined;
-  const study = content.caseStudies.find((s) => projectSlug(s) === match[1]);
+  const study = findStudyBySlug(content.caseStudies, match[1]);
   return study ? projectMetadata(study) : undefined;
 }
+
+const EMPLOYER_URLS: Record<string, string> = {
+  "Fifth Third Bank": "https://www.53.com",
+};
+
+/** Set at build time (vite define): true when public/images/sravana-parimi.webp exists. */
+declare const __HAS_HEADSHOT__: boolean | undefined;
+const hasHeadshot = () =>
+  typeof __HAS_HEADSHOT__ !== "undefined" && __HAS_HEADSHOT__ === true;
 
 const KNOWS_ABOUT = [
   "React",
@@ -145,9 +163,14 @@ type Person = typeof profile;
 export function buildJsonLd(
   route: string,
   metadata: PageMetadataEntry,
-  content: { profile: Person; caseStudies: readonly StudyLike[] },
+  content: {
+    profile: Person;
+    caseStudies: readonly StudyLike[];
+    /** YYYY-MM-DD the page content last changed (WebPage.dateModified). */
+    modified?: string;
+  },
 ) {
-  const { profile: p, caseStudies } = content;
+  const { profile: p, caseStudies, modified } = content;
   const normalized = normalizeRoute(route);
   const url = canonicalUrl(normalized, p.url);
   const personId = `${p.url}/#person`;
@@ -162,12 +185,26 @@ export function buildJsonLd(
       "Sravana Parimi",
       p.fullName,
       "DevSravana",
-    ],
+    ].filter(Boolean),
     givenName: "Sravana",
     additionalName: "Subramanyam",
     familyName: "Parimi",
     jobTitle: p.role,
-    worksFor: { "@type": "Organization", name: p.employer },
+    hasOccupation: {
+      "@type": "Occupation",
+      name: p.role,
+      occupationLocation: { "@type": "City", name: p.location },
+    },
+    worksFor: {
+      "@type": "Organization",
+      name: p.employer,
+      ...(EMPLOYER_URLS[p.employer]
+        ? {
+            url: EMPLOYER_URLS[p.employer],
+            sameAs: [EMPLOYER_URLS[p.employer]],
+          }
+        : {}),
+    },
     address: {
       "@type": "PostalAddress",
       addressLocality: "Cincinnati",
@@ -175,7 +212,9 @@ export function buildJsonLd(
       addressCountry: "US",
     },
     url: `${p.url}/`,
-    image: `${p.url}/social-preview.png`,
+    image: hasHeadshot()
+      ? `${p.url}/images/sravana-parimi.webp`
+      : `${p.url}/social-preview.png`,
     sameAs,
     knowsAbout: KNOWS_ABOUT,
   };
@@ -189,9 +228,10 @@ export function buildJsonLd(
     publisher: { "@id": personId },
   };
   const pageId = `${url}#webpage`;
-  const projectPages = caseStudies
-    .map((study) => ({ study, slug: projectSlug(study) }))
-    .filter((item): item is { study: StudyLike; slug: string } => !!item.slug);
+  const projectPages = caseStudies.map((study) => ({
+    study,
+    slug: projectSlug(study),
+  }));
   const page: Record<string, unknown> = {
     "@type": "WebPage",
     "@id": pageId,
@@ -201,6 +241,7 @@ export function buildJsonLd(
     inLanguage: "en",
     isPartOf: { "@id": websiteId },
     about: { "@id": personId },
+    ...(modified ? { dateModified: modified } : {}),
   };
   if (normalized === "/about") {
     page["@type"] = "ProfilePage";

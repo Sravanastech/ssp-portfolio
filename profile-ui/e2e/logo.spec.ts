@@ -57,9 +57,9 @@ test.describe("Portfolio brand and navigation", () => {
     ).toHaveAttribute("aria-current", "page");
     for (const [name, path] of [
       ["Home", "/"],
-      ["Work", "/work"],
-      ["About", "/about"],
-      ["Contact", "/contact"],
+      ["Work", "/work/"],
+      ["About", "/about/"],
+      ["Contact", "/contact/"],
       ["Resume", "/resume"],
     ]) {
       await expect(

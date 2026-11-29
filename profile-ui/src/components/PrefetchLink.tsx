@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import {
   Link,
   NavLink,
+  useLocation,
   useNavigate,
   type LinkProps,
   type NavLinkProps,
@@ -81,10 +82,51 @@ const PrefetchLink = forwardRef<HTMLAnchorElement, LinkProps>(
   },
 );
 
+const trimSlash = (path: string) => path.replace(/\/+$/, "") || "/";
+
+/**
+ * Pages are linked in their trailing-slash form (/work/), but a visitor can still land on the
+ * bare form (/work). React Router treats those as different paths, so decide "current page"
+ * on slash-insensitive paths and only fall back to NavLink's own matching otherwise.
+ */
+function useSlashInsensitiveActive(to: LinkProps["to"], end?: boolean) {
+  const { pathname } = useLocation();
+  const target = trimSlash(
+    typeof to === "string" ? to.split(/[?#]/)[0] : (to.pathname ?? ""),
+  );
+  const here = trimSlash(pathname);
+  if (here === target) return true;
+  return !end && target !== "/" && here.startsWith(`${target}/`);
+}
+
 export const PrefetchNavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(
   function PrefetchNavLink({ to, ...rest }, ref) {
     const intent = useIntent(to, rest);
-    return <NavLink ref={ref} to={to} {...rest} {...intent} />;
+    const active = useSlashInsensitiveActive(to, rest.end);
+    if (!active) return <NavLink ref={ref} to={to} {...rest} {...intent} />;
+    const state = { isActive: true, isPending: false, isTransitioning: false };
+    const { className, style, children, ...others } = rest;
+    // NavLink-only props are not valid on a plain Link.
+    const linkProps: Record<string, unknown> = { ...others };
+    for (const key of ["end", "caseSensitive", "viewTransition"])
+      delete linkProps[key];
+    return (
+      <Link
+        ref={ref}
+        to={to}
+        {...(linkProps as Omit<LinkProps, "to">)}
+        {...intent}
+        aria-current={rest["aria-current"] ?? "page"}
+        className={
+          typeof className === "function"
+            ? className(state)
+            : [className, "active"].filter(Boolean).join(" ")
+        }
+        style={typeof style === "function" ? style(state) : style}
+      >
+        {typeof children === "function" ? children(state) : children}
+      </Link>
+    );
   },
 );
 

@@ -32,9 +32,12 @@ public class InquiryReplyController {
 
   @PostMapping
   public ResponseEntity<InquiryReplyService.Created> create(
-      @AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody ReplyRequest request) {
+      @AuthenticationPrincipal Jwt jwt,
+      @PathVariable UUID id,
+      @RequestHeader(value = "Idempotency-Key", required = false) String key,
+      @RequestBody ReplyRequest request) {
     var actor = authz.require(jwt, Permission.INQUIRIES_REPLY);
-    var created = replies.reply(actor, id, request.body());
+    var created = replies.reply(actor, id, request.body(), key);
     return ResponseEntity.status(201).cacheControl(CacheControl.noStore()).body(created);
   }
 }

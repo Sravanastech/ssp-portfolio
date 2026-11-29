@@ -2,7 +2,7 @@ import { SiteContentProvider } from "./content/SiteContent";
 import { StrictMode, startTransition } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import { BrowserRouter as Router } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppRoutes from "./AppRoutes";
 import AppReady from "./components/AppReady";
 import AuthProvider from "./auth/AuthProvider";
@@ -103,6 +103,26 @@ const queryClient = new QueryClient({
 // The render runs as a transition so React time-slices it (yielding every few ms) instead
 // of blocking the main thread in one long task; the prerendered DOM stays on screen
 // until the whole tree is ready to commit.
+// A data router (not <BrowserRouter>) so the Studio can block navigation with useBlocker.
+// The app tree lives in one catch-all route; AppRoutes keeps its own <Routes>.
+const router = createBrowserRouter([
+  {
+    path: "*",
+    element: (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <ErrorBoundary>
+            <SiteContentProvider>
+              <AppRoutes />
+              <AppReady />
+            </SiteContentProvider>
+          </ErrorBoundary>
+        </AuthProvider>
+      </QueryClientProvider>
+    ),
+  },
+]);
+
 const mountApp = () => {
   const root = createRoot(document.getElementById("root")!);
   startTransition(() => {
@@ -110,18 +130,7 @@ const mountApp = () => {
       <StrictMode>
         <ThemeProvider>
           <HelmetProvider>
-            <Router>
-              <QueryClientProvider client={queryClient}>
-                <AuthProvider>
-                  <ErrorBoundary>
-                    <SiteContentProvider>
-                      <AppRoutes />
-                      <AppReady />
-                    </SiteContentProvider>
-                  </ErrorBoundary>
-                </AuthProvider>
-              </QueryClientProvider>
-            </Router>
+            <RouterProvider router={router} />
           </HelmetProvider>
         </ThemeProvider>
       </StrictMode>,

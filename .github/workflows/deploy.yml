@@ -1,20 +1,107 @@
 name: Deploy hosting
 
+# Every run builds from Studio content:
+#  - release_id set (dispatched by the backend): that release's snapshot.
+#  - release_id empty (manual run): the latest live release from GET /api/public/releases/latest on
+#    the RELEASE_CALLBACK_BASE repository variable (default https://sravanasparimi.com). 404 means no
+#    release exists yet, so the bundled content is used; any other error fails the run.
+# The release token is read from the event payload and masked before any use; it is never placed in
+# a step env or a URL, only in the X-Release-Token / X-Release-Expires headers.
 on:
   workflow_dispatch:
+    inputs:
+      release_id:
+        description: Site Studio release id (set by the backend)
+        required: false
+        type: string
+      release_token:
+        description: Short-lived per-release callback token (set by the backend)
+        required: false
+        type: string
+      release_expires:
+        description: Callback token expiry, epoch seconds (set by the backend)
+        required: false
+        type: string
+      callback_base:
+        description: Backend base URL for the release callbacks (set by the backend)
+        required: false
+        type: string
 
-permissions:
-  contents: read
-  id-token: write # keyless Google auth (Workload Identity Federation)
+permissions: {}
+
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
+env:
+  RELEASE_ID: ${{ inputs.release_id }}
+  CALLBACK_BASE: ${{ inputs.callback_base }}
+  LIVE_BASE: ${{ vars.RELEASE_CALLBACK_BASE || 'https://sravanasparimi.com' }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # keyless Google auth (Workload Identity Federation)
     steps:
-      - uses: actions/checkout@v7
+      - name: Mask release token and check release inputs
+        if: ${{ inputs.release_id != '' }}
+        run: |
+          RELEASE_TOKEN=$(jq -r '.inputs.release_token // ""' "$GITHUB_EVENT_PATH")
+          RELEASE_EXPIRES=$(jq -r '.inputs.release_expires // ""' "$GITHUB_EVENT_PATH")
+          echo "::add-mask::$RELEASE_TOKEN"
+          case "$RELEASE_ID" in ''|*[!0-9]*) echo "release_id must be numeric"; exit 1;; esac
+          case "$RELEASE_EXPIRES" in ''|*[!0-9]*) echo "release_expires must be numeric"; exit 1;; esac
+          case "$CALLBACK_BASE" in https://*) ;; *) echo "callback_base must be https"; exit 1;; esac
+          test -n "$RELEASE_TOKEN" || { echo "release_token is required"; exit 1; }
+      - name: Report building (best effort)
+        if: ${{ inputs.release_id != '' }}
+        run: |
+          RELEASE_TOKEN=$(jq -r '.inputs.release_token // ""' "$GITHUB_EVENT_PATH")
+          echo "::add-mask::$RELEASE_TOKEN"
+          RELEASE_EXPIRES=$(jq -r '.inputs.release_expires // ""' "$GITHUB_EVENT_PATH")
+          curl -sS --max-time 20 -X POST "${CALLBACK_BASE%/}/api/public/releases/${RELEASE_ID}/status" \
+            -H "Content-Type: application/json" \
+            -H "X-Release-Token: ${RELEASE_TOKEN}" \
+            -H "X-Release-Expires: ${RELEASE_EXPIRES}" \
+            -d "{\"status\":\"building\",\"runUrl\":\"${RUN_URL}\"}" \
+            -o /dev/null -w "building callback: HTTP %{http_code}\n" || echo "building callback failed (ignored)"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - name: Fetch release snapshot
+        working-directory: profile-ui
+        run: |
+          set -u
+          if [ -n "$RELEASE_ID" ]; then
+            RELEASE_TOKEN=$(jq -r '.inputs.release_token // ""' "$GITHUB_EVENT_PATH")
+            echo "::add-mask::$RELEASE_TOKEN"
+            RELEASE_EXPIRES=$(jq -r '.inputs.release_expires // ""' "$GITHUB_EVENT_PATH")
+            URL="${CALLBACK_BASE%/}/api/public/releases/${RELEASE_ID}"
+          else
+            # Manual deploy: build from the latest live release so Studio content is never reverted.
+            RELEASE_TOKEN=""; RELEASE_EXPIRES=""
+            URL="${LIVE_BASE%/}/api/public/releases/latest"
+          fi
+          CODE=$(curl -sS --max-time 60 --retry 3 --retry-delay 3 -o src/data/release.json -w '%{http_code}' \
+            -H "X-Release-Token: ${RELEASE_TOKEN}" -H "X-Release-Expires: ${RELEASE_EXPIRES}" \
+            -H "Cache-Control: no-cache" "$URL") || { echo "release fetch failed (network error)"; exit 1; }
+          echo "release fetch: HTTP $CODE"
+          if [ "$CODE" = "404" ] && [ -z "$RELEASE_ID" ]; then
+            rm -f src/data/release.json
+            echo "No live release yet; building the bundled content."
+            exit 0
+          fi
+          if [ "$CODE" != "200" ]; then
+            rm -f src/data/release.json
+            echo "Unexpected HTTP $CODE fetching the release snapshot; refusing to deploy bundled content."
+            exit 1
+          fi
+          node -e 'const c=JSON.parse(require("fs").readFileSync("src/data/release.json","utf8")); for (const k of ["profile","experiences","caseStudies","workProjects","expertiseData","copy","seo","navigation"]) if (c[k]===undefined) throw new Error("snapshot is missing "+k); console.log("Release snapshot OK")'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: npm
@@ -34,14 +121,49 @@ jobs:
           VITE_GOOGLE_SITE_VERIFICATION: ${{ secrets.VITE_GOOGLE_SITE_VERIFICATION }}
           VITE_BING_SITE_VERIFICATION: ${{ secrets.VITE_BING_SITE_VERIFICATION }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-      - uses: google-github-actions/auth@v3
+      - name: Smoke gate on built output
+        run: node scripts/smoke-dist.mjs dist
+        working-directory: profile-ui
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: projects/132779291429/locations/global/workloadIdentityPools/github/providers/github-repo
           service_account: github-hosting@ssp-profile.iam.gserviceaccount.com
-      - run: npx --yes firebase-tools@15.34.1 deploy --only hosting --project ssp-profile --non-interactive
+      - run: npx --yes firebase-tools@15.37.0 deploy --only hosting --project ssp-profile --non-interactive
         working-directory: profile-ui
-      # Notify Bing/Yandex of the sitemap URLs; the script is a no-op when the secret is absent.
-      - run: node scripts/indexnow.mjs --submit
+      - name: Report live (best effort)
+        id: live
+        if: ${{ inputs.release_id != '' }}
+        run: |
+          RELEASE_TOKEN=$(jq -r '.inputs.release_token // ""' "$GITHUB_EVENT_PATH")
+          echo "::add-mask::$RELEASE_TOKEN"
+          RELEASE_EXPIRES=$(jq -r '.inputs.release_expires // ""' "$GITHUB_EVENT_PATH")
+          CODE=$(curl -sS --max-time 20 --retry 2 -X POST "${CALLBACK_BASE%/}/api/public/releases/${RELEASE_ID}/status" \
+            -H "Content-Type: application/json" \
+            -H "X-Release-Token: ${RELEASE_TOKEN}" \
+            -H "X-Release-Expires: ${RELEASE_EXPIRES}" \
+            -d "{\"status\":\"live\",\"runUrl\":\"${RUN_URL}\"}" \
+            -o /dev/null -w '%{http_code}') || CODE=000
+          echo "live callback: HTTP $CODE"
+          case "$CODE" in 2??) echo "ok=true" >> "$GITHUB_OUTPUT";; esac
+      # Runs after the release is reported live; a notification failure must not flip a deployed release.
+      # Notifies Bing/Yandex of the sitemap URLs; the script is a no-op when the secret is absent.
+      - name: IndexNow (best effort)
+        continue-on-error: true
+        run: node scripts/indexnow.mjs --submit
         working-directory: profile-ui
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+      - name: Report failed (best effort)
+        # cancelled() too: a cancelled run would otherwise leave the release stuck in "building".
+        # Skipped once the release was reported live, so a late cancel cannot flip it.
+        if: ${{ (failure() || cancelled()) && inputs.release_id != '' && steps.live.outputs.ok != 'true' }}
+        run: |
+          RELEASE_TOKEN=$(jq -r '.inputs.release_token // ""' "$GITHUB_EVENT_PATH")
+          echo "::add-mask::$RELEASE_TOKEN"
+          RELEASE_EXPIRES=$(jq -r '.inputs.release_expires // ""' "$GITHUB_EVENT_PATH")
+          curl -sS --max-time 20 --retry 2 -X POST "${CALLBACK_BASE%/}/api/public/releases/${RELEASE_ID}/status" \
+            -H "Content-Type: application/json" \
+            -H "X-Release-Token: ${RELEASE_TOKEN}" \
+            -H "X-Release-Expires: ${RELEASE_EXPIRES}" \
+            -d "{\"status\":\"failed\",\"runUrl\":\"${RUN_URL}\"}" \
+            -o /dev/null -w "failed callback: HTTP %{http_code}\n" || echo "failed callback failed (ignored)"

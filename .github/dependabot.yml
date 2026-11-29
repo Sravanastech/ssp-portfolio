@@ -4,13 +4,20 @@ updates:
     directory: /profile-ui
     schedule: { interval: monthly }
     groups:
-      minor-and-patch: { update-types: [minor, patch] }
+      # vitest and its @vitest/* companions must move together (peer-dependency lockstep).
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+      minor-and-patch:
+        update-types: [minor, patch]
+        exclude-patterns: ["vitest", "@vitest/*"]
   - package-ecosystem: maven
     directory: /profile-backend
     schedule: { interval: monthly }
     groups:
       minor-and-patch: { update-types: [minor, patch] }
+  - package-ecosystem: docker
+    directory: /profile-backend
+    schedule: { interval: monthly }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
-

@@ -1,4 +1,5 @@
 import { SiteText } from "@/content/SiteContent";
+import { pagePath } from "@/lib/pagePath";
 import { useSiteContent } from "@/content/siteContentContext";
 import PrefetchLink from "@/components/PrefetchLink";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
@@ -22,17 +23,20 @@ export default function HeroSection({
         <div className="studio-hero-grid">
           <div className="studio-hero-copy">
             <div className="studio-rail-nav">
-              <PrefetchLink to="/work">
+              <PrefetchLink to={pagePath("/work")}>
                 <SiteText id="components.HeroSection.text.1" />
               </PrefetchLink>
-              <PrefetchLink to="/about">
+              <PrefetchLink to={pagePath("/about")}>
                 <SiteText id="components.HeroSection.text.2" />
               </PrefetchLink>
-              <PrefetchLink to="/contact">
+              <PrefetchLink to={pagePath("/contact")}>
                 <SiteText id="components.HeroSection.text.3" />
               </PrefetchLink>
             </div>
-            <h1>{title ?? profile.headline}</h1>
+            <h1>
+              <span className="studio-hero-h1-name">{profile.name}</span>{" "}
+              {title ?? profile.headline}
+            </h1>
             <p className="studio-hero-name">
               {profile.name}
               <span>
@@ -45,7 +49,7 @@ export default function HeroSection({
             </p>
             <div className="studio-actions">
               <PrefetchLink
-                to="/work"
+                to={pagePath("/work")}
                 className="studio-button studio-button-light"
               >
                 <SiteText id="components.HeroSection.text.5" />
@@ -55,7 +59,10 @@ export default function HeroSection({
                 <SiteText id="components.HeroSection.text.9" />
                 <ArrowUpRight size={18} aria-hidden="true" />
               </PrefetchLink>
-              <PrefetchLink to="/contact" className="studio-hero-link">
+              <PrefetchLink
+                to={pagePath("/contact")}
+                className="studio-hero-link"
+              >
                 <SiteText id="components.HeroSection.text.6" />
                 <ArrowUpRight size={18} aria-hidden="true" />
               </PrefetchLink>

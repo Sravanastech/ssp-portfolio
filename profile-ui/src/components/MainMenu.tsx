@@ -1,4 +1,5 @@
 import { useSiteContent } from "@/content/siteContentContext";
+import { pagePath } from "@/lib/pagePath";
 import { SiteText } from "@/content/SiteContent";
 import { PrefetchNavLink as NavLink } from "@/components/PrefetchLink";
 import { LockKeyhole } from "lucide-react";
@@ -10,7 +11,7 @@ function MainMenuClient() {
   return (
     <nav className="studio-navigation" aria-label="Main navigation">
       {navigation.map(({ href: path, label }) => (
-        <NavLink key={path} to={path} end={path === "/"}>
+        <NavLink key={path} to={pagePath(path)} end={path === "/"}>
           {label}
         </NavLink>
       ))}
@@ -31,7 +32,7 @@ export default function MainMenu() {
     return (
       <nav className="studio-navigation" aria-label="Main navigation">
         {navigation.map(({ href: path, label }) => (
-          <NavLink key={path} to={path} end={path === "/"}>
+          <NavLink key={path} to={pagePath(path)} end={path === "/"}>
             {label}
           </NavLink>
         ))}

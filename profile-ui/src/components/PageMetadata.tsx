@@ -1,8 +1,10 @@
 import { useSiteContent } from "@/content/siteContentContext";
+import { pageModified } from "@/data/contentDates";
 import {
   buildJsonLd,
   canonicalUrl,
   normalizeRoute,
+  projectSlug,
   resolveMetadata,
 } from "@/data/siteSettings";
 import { Helmet } from "react-helmet-async";
@@ -27,6 +29,9 @@ const NON_INDEXED_APP_ROUTES = new Set<string>([
   "/admin/invite",
 ]);
 
+const isNonIndexed = (route: string) =>
+  NON_INDEXED_APP_ROUTES.has(route) || route.startsWith("/admin/content/");
+
 export default function PageMetadata() {
   const content = useSiteContent();
   const { profile } = content;
@@ -36,7 +41,7 @@ export default function PageMetadata() {
   if (!metadata)
     return (
       <Helmet>
-        {!NON_INDEXED_APP_ROUTES.has(route) && (
+        {!isNonIndexed(route) && (
           <title>{`Page Not Found | ${profile.name}`}</title>
         )}
         <meta name="robots" content="noindex, noarchive" />
@@ -47,13 +52,17 @@ export default function PageMetadata() {
   const jsonLd = buildJsonLd(route, metadata, {
     profile,
     caseStudies: content.caseStudies,
+    modified: pageModified(route, content, projectSlug),
   });
   return (
     <Helmet>
       <title>{metadata.title}</title>
       <meta name="description" content={metadata.description} />
       <link rel="canonical" href={url} />
-      <meta property="og:type" content="website" />
+      <meta
+        property="og:type"
+        content={route === "/about" ? "profile" : "website"}
+      />
       <meta property="og:title" content={metadata.title} />
       <meta property="og:description" content={metadata.description} />
       <meta property="og:url" content={url} />

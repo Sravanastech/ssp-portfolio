@@ -117,14 +117,11 @@ function TeamPageBody({ getToken }: { getToken: () => Promise<string> }) {
     : "";
 
   return (
-    <div className="studio-container admin-section">
-      <header className="admin-head">
-        <h1 className="admin-title">Team</h1>
-        <p className="page-small">
-          Owners can do everything. Editors work on content; “Can publish” lets
-          an editor publish it.
-        </p>
-      </header>
+    <div className="admin-section">
+      <p className="page-small">
+        Owners can do everything. Editors work on content; “Can publish” lets an
+        editor publish it.
+      </p>
 
       {notice && (
         <p role="status" className="page-notice">

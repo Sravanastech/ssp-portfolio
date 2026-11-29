@@ -17,7 +17,9 @@ export default defineConfig({
       ? "npm run preview -- --host 127.0.0.1 --port 5173 --strictPort"
       : "npm run dev -- --host 127.0.0.1 --strictPort",
     url: "http://127.0.0.1:5173",
-    reuseExistingServer: !process.env.CI,
+    // Reusing a server is opt-in: a dev server started by hand lacks the test Turnstile key
+    // below, which makes the contact and resume specs behave differently than in CI.
+    reuseExistingServer: !!process.env.PLAYWRIGHT_REUSE_SERVER,
     // Cloudflare's always-pass dummy site key, so the resume gate can render a widget.
     env: { VITE_TURNSTILE_SITE_KEY: "1x00000000000000000000AA" },
     timeout: 120_000,

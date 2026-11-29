@@ -1,0 +1,51 @@
+name: Security audit
+
+# Weekly CVE signal for a repository that may sit frozen for months. A red run here is the alert;
+# it never gates pull requests (those only fail on high+ production advisories, see profile-ui.yml).
+on:
+  schedule:
+    - cron: "0 7 * * 3"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: profile-ui
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: profile-ui/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: npm audit (all severities, summary)
+        run: |
+          npm audit --omit=dev >> "$GITHUB_STEP_SUMMARY" || true
+      - name: npm audit gate (high and above, production)
+        run: npm audit --omit=dev --audit-level=high
+
+  osv-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Scans pom.xml (Maven) and package-lock.json against the OSV database.
+      - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --recursive
+            ./

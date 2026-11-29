@@ -6,6 +6,7 @@ import {
   mkdtemp,
   rm,
 } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
@@ -110,6 +111,9 @@ const serverBundle = await mkdtemp(resolve(tmpdir(), "profile-prerender-"));
 try {
   await build({
     configFile: false,
+    define: {
+      __HAS_HEADSHOT__: existsSync(resolve("public/images/sravana-parimi.webp")),
+    },
     plugins: [react()],
     resolve: { alias: { "@": resolve("src") } },
     ssr: { noExternal: true },

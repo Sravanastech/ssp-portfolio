@@ -34,7 +34,7 @@ describe("ConsentBanner", () => {
     render(ui());
     expect(
       screen.getByRole("link", { name: /privacy policy/i }),
-    ).toHaveAttribute("href", "/privacy");
+    ).toHaveAttribute("href", "/privacy/");
     expect(screen.getByText("Accept analytics")).toBeInTheDocument();
     fireEvent.click(screen.getByText("Decline"));
     expect(localStorage.getItem("consent.analytics")).toBe("denied");

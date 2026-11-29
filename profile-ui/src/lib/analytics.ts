@@ -192,7 +192,12 @@ export function trackPageView() {
 }
 
 export type AnalyticsEvent =
-  "resume_sign_in_click" | "resume_view" | "contact_submit";
+  | "resume_sign_in_click"
+  | "resume_view"
+  | "resume_unlock_success"
+  | "contact_submit_success"
+  | "case_study_scroll_75"
+  | "outbound_linkedin";
 
 export function trackEvent(
   name: AnalyticsEvent,

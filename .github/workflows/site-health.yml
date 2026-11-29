@@ -5,19 +5,27 @@ on:
     - cron: "0 13 * * 1"
   workflow_dispatch:
 
-permissions:
-  contents: read
-  issues: write
+permissions: {}
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
       - name: Broken links
         id: links
-        uses: lycheeverse/lychee-action@v2
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --no-progress --max-concurrency 4 --exclude ".*linkedin\.com.*" https://sravanasparimi.com/ https://sravanasparimi.com/work/ https://sravanasparimi.com/about/
+          args: --no-progress --max-concurrency 4 --exclude ".*linkedin\.com.*" https://sravanasparimi.com/ https://sravanasparimi.com/work/ https://sravanasparimi.com/about/ https://sravanasparimi.com/contact/ https://sravanasparimi.com/work/enterprise-application-modernization/
           fail: true
       - name: Crawl essentials
         run: |
@@ -28,7 +36,8 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' https://sravanasparimi.com/definitely-missing-page)" = 404
           curl -s https://sravanasparimi.com/ | grep -q 'application/ld+json'
       - name: Lighthouse (live)
-        run: npx --yes @lhci/cli@0.14.0 collect --url=https://sravanasparimi.com/ --url=https://sravanasparimi.com/work/ && npx --yes @lhci/cli@0.14.0 assert --preset=lighthouse:no-pwa --assertions.categories:seo=error --assertions.categories:accessibility=error
+        # Same category assertions as profile-ui/lighthouserc.json (not the strict no-pwa preset).
+        run: npx --yes @lhci/cli@0.16.1 autorun --config=.github/lighthouserc-live.json
       - name: Open issue on failure
         if: failure()
         env:

@@ -2,12 +2,15 @@ name: Profile UI CI
 on:
   push:
     branches: [main]
-    paths: ["profile-ui/**", ".github/workflows/profile-ui.yml"]
+    paths: ["profile-ui/**", "profile-backend/src/main/resources/content-schema/**", ".github/workflows/profile-ui.yml"]
   pull_request:
     branches: [main]
-    paths: ["profile-ui/**", ".github/workflows/profile-ui.yml"]
+    paths: ["profile-ui/**", "profile-backend/src/main/resources/content-schema/**", ".github/workflows/profile-ui.yml"]
+permissions: {}
+
 jobs:
   build-and-lint:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -26,10 +29,10 @@ jobs:
       VITE_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
           cache: "npm"
@@ -42,7 +45,9 @@ jobs:
         run: npm run verify
 
       - name: Check for Vulnerabilities
-        run: npm audit --audit-level=moderate
+        # High+ production advisories only, so a brand-new moderate/dev advisory cannot block unrelated
+        # (or Dependabot) PRs. The weekly security-audit workflow reports everything else.
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Install browser
         run: npx playwright install --with-deps chromium

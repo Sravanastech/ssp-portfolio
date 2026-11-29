@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { projectSlug } from "@/data/siteSettings";
 import { useLocation } from "react-router-dom";
 import { useParadigm } from "@/theme/ParadigmContext";
 import { useTheme } from "@/theme/theme-context";
@@ -71,7 +72,7 @@ export default function AetherStage(): React.ReactElement | null {
   if (!isAether) return null;
 
   const selectedIndex = activeSlug
-    ? caseStudies.findIndex((s) => s.slug === activeSlug)
+    ? caseStudies.findIndex((s) => projectSlug(s) === activeSlug)
     : -1;
   const selectedStudy = selectedIndex >= 0 ? caseStudies[selectedIndex] : null;
 

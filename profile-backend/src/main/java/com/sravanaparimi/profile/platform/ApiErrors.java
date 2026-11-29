@@ -19,6 +19,14 @@ public class ApiErrors {
     return ResponseEntity.status(ex.getStatusCode()).cacheControl(CacheControl.noStore()).body(p);
   }
 
+  @ExceptionHandler(com.sravanaparimi.profile.studio.StudioException.class)
+  ResponseEntity<ProblemDetail> studio(com.sravanaparimi.profile.studio.StudioException ex) {
+    var p = ProblemDetail.forStatusAndDetail(ex.getStatusCode(), ex.getReason());
+    p.setProperty("code", ex.code());
+    ex.extra().forEach(p::setProperty);
+    return ResponseEntity.status(ex.getStatusCode()).cacheControl(CacheControl.noStore()).body(p);
+  }
+
   @ExceptionHandler({
     MethodArgumentNotValidException.class,
     HttpMessageNotReadableException.class,
@@ -29,6 +37,14 @@ public class ApiErrors {
         .cacheControl(CacheControl.noStore())
         .body(
             ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Check the submitted fields"));
+  }
+
+  /** Unique/FK races (concurrent creates, double submits) are a client conflict, not a 500. */
+  @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+  ResponseEntity<ProblemDetail> conflict() {
+    var p = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "The request conflicts with current data");
+    p.setProperty("code", "conflict");
+    return ResponseEntity.status(HttpStatus.CONFLICT).cacheControl(CacheControl.noStore()).body(p);
   }
 
   @ExceptionHandler(MaxUploadSizeExceededException.class)

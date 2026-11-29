@@ -505,19 +505,19 @@ for (const rate of [1, 4]) {
     results.push(
       await measure(page, "route / -> /work (studio)", async () => {
         await page
-          .locator('.studio-desktop-nav a[href="/work"]')
+          .locator('.studio-desktop-nav a[href="/work/"]')
           .first()
           .click();
-        await expect(page).toHaveURL(/\/work$/);
+        await expect(page).toHaveURL(/\/work\/?$/);
       }),
     );
     results.push(
       await measure(page, "route /work -> /about (studio)", async () => {
         await page
-          .locator('.studio-desktop-nav a[href="/about"]')
+          .locator('.studio-desktop-nav a[href="/about/"]')
           .first()
           .click();
-        await expect(page).toHaveURL(/\/about$/);
+        await expect(page).toHaveURL(/\/about\/?$/);
       }),
     );
     results.push(
@@ -534,10 +534,10 @@ for (const rate of [1, 4]) {
     results.push(
       await measure(page, "route /about -> /contact (kinetic)", async () => {
         await page
-          .locator('.studio-desktop-nav a[href="/contact"]')
+          .locator('.studio-desktop-nav a[href="/contact/"]')
           .first()
           .click();
-        await expect(page).toHaveURL(/\/contact$/);
+        await expect(page).toHaveURL(/\/contact\/?$/);
       }),
     );
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });

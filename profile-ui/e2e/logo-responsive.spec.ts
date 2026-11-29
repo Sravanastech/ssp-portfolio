@@ -54,7 +54,7 @@ test.describe("Responsive portfolio header", () => {
         });
         await expect(navigation).toBeVisible();
         await navigation.getByRole("link", { name: /^Work\b/ }).click();
-        await expect(page).toHaveURL(/\/work$/);
+        await expect(page).toHaveURL(/\/work\/?$/);
         await expect(navigation).not.toBeVisible();
       } else {
         await expect(

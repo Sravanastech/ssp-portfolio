@@ -1,4 +1,6 @@
 import { SiteText } from "@/content/SiteContent";
+import { trackEvent } from "@/lib/analytics";
+import { pagePath } from "@/lib/pagePath";
 import { useSiteContent } from "@/content/siteContentContext";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -86,7 +88,7 @@ const AboutPage = () => {
               <p className="page-copy">
                 <SiteText id="pages.AboutPage.text.11" />
               </p>
-              <Link to="/work" className="studio-link">
+              <Link to={pagePath("/work")} className="studio-link">
                 <SiteText id="pages.AboutPage.text.12" />
               </Link>
             </div>
@@ -113,11 +115,14 @@ const AboutPage = () => {
                 <SiteText id="pages.AboutPage.text.16" />
               </p>
               <div className="page-actions">
-                <Link to="/contact" className="studio-button">
+                <Link to={pagePath("/contact")} className="studio-button">
                   <SiteText id="pages.AboutPage.text.17" />
                 </Link>
                 <a
                   href={profile.linkedin}
+                  onClick={() =>
+                    trackEvent("outbound_linkedin", { placement: "about" })
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="studio-link"

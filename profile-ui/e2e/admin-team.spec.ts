@@ -107,10 +107,9 @@ test.describe("admin team console", () => {
     await stubAuth0(page);
     await stubAdminApi(page, "owner");
     await page.goto("/admin");
-    await page
-      .getByRole("navigation", { name: "Admin" })
-      .getByRole("link", { name: "Team" })
-      .click();
+    const nav = page.getByRole("navigation", { name: "Admin" });
+    await nav.getByRole("button", { name: "Settings" }).click();
+    await nav.getByRole("link", { name: "Team" }).click();
     await expect(
       page.getByRole("heading", { name: "Team", level: 1 }),
     ).toBeVisible();

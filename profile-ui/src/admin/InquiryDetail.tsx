@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AlertCircle, Loader2 } from "lucide-react";
 import {
@@ -56,19 +56,33 @@ export default function InquiryDetail({
     void loadReplies();
   }, [loadReplies]);
 
+  const replyKey = useRef<string | null>(null);
+
   async function send() {
     setConfirming(false);
     setSending(true);
     setFailure(null);
     try {
       const token = await getToken();
+      // Same key for every retry of this reply, so a retried send never emails twice.
+      replyKey.current ??= crypto.randomUUID();
       await adminFetch(token, `/inquiries/${inquiry.id}/replies`, {
         method: "POST",
         body: { body: body.trim() },
+        headers: { "Idempotency-Key": replyKey.current },
       });
+      replyKey.current = null;
       setBody("");
       onReplied(inquiry.id);
     } catch (error) {
+      // A definite answer from the server (e.g. email_failed) gets a fresh key on retry;
+      // a lost response or "still sending" keeps the key so the server can deduplicate.
+      if (
+        error instanceof AdminApiError &&
+        error.status >= 400 &&
+        error.status !== 409
+      )
+        replyKey.current = null;
       setFailure(
         error instanceof AdminApiError
           ? error
@@ -182,7 +196,12 @@ export default function InquiryDetail({
         )}
       </section>
 
-      {canReply && (
+      {canReply && inquiry.archived && (
+        <p className="page-notice">
+          This message is archived. Replies are disabled.
+        </p>
+      )}
+      {canReply && !inquiry.archived && (
         <section aria-labelledby="reply-composer" className="admin-block">
           <h3 id="reply-composer" className="admin-minor">
             Reply by email

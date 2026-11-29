@@ -30,15 +30,21 @@ public class NotificationWorker {
   }
 
   public void runOnce() {
+    runOnce(10);
+  }
+
+  /** Claims and sends at most {@code limit} due rows (bounded so request threads stay short). */
+  public void runOnce(int limit) {
     UUID lease = UUID.randomUUID();
     var events =
         db.queryForList(
             "WITH claim AS (SELECT id FROM outbox WHERE ((status='pending' AND available_at<=now())"
                 + " OR (status='processing' AND lease_until<now())) AND attempts<5 ORDER BY"
-                + " created_at FOR UPDATE SKIP LOCKED LIMIT 10) UPDATE outbox o SET"
+                + " created_at FOR UPDATE SKIP LOCKED LIMIT ?) UPDATE outbox o SET"
                 + " status='processing',lease_id=?,lease_until=now()+interval '60"
                 + " seconds',attempts=attempts+1 FROM claim WHERE o.id=claim.id RETURNING"
                 + " o.id,o.inquiry_id,o.attempts,o.created_at",
+            limit,
             lease);
     for (var event : events) {
       UUID id = (UUID) event.get("id");

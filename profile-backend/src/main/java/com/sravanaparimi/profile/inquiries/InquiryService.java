@@ -1,5 +1,6 @@
 package com.sravanaparimi.profile.inquiries;
 
+import com.sravanaparimi.profile.resumeaccess.ClientIp;
 import jakarta.validation.constraints.*;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -83,9 +84,9 @@ public class InquiryService {
                 + " contact_limits.window_start<now()-interval '1 hour' THEN now() ELSE"
                 + " contact_limits.window_start END RETURNING requests",
             Integer.class,
-            hash(salt + address));
+            hash(salt + ClientIp.bucketKey(address)));
     if (count > 5)
-      throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Please try again later");
+      throw new ContactException(HttpStatus.TOO_MANY_REQUESTS, "rate_limited", 3600);
     db.update("INSERT INTO outbox(id,inquiry_id) VALUES (?,?)", UUID.randomUUID(), id);
     return new Receipt(id, "accepted");
   }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { adminFetch, type InquiryRow } from "@/api/adminApi";
 import { useAdmin } from "./AdminContext";
@@ -9,6 +9,8 @@ import "@/styles/pages.css";
 import "@/styles/admin.css";
 
 const PAGE_SIZE = 25;
+/** A deep link (?id=) searches at most this many rows before giving up. */
+const DEEP_LINK_MAX_ROWS = 200;
 type Tab = "open" | "replied" | "archived";
 const TABS: { id: Tab; label: string }[] = [
   { id: "open", label: "Open" },
@@ -22,6 +24,10 @@ function inTab(row: InquiryRow, tab: Tab): boolean {
   return tab === "replied" ? row.replied_at !== null : row.replied_at === null;
 }
 
+function tabOf(row: InquiryRow): Tab {
+  return row.archived ? "archived" : row.replied_at ? "replied" : "open";
+}
+
 function InboxBody() {
   const { me, getToken, refreshSummary } = useAdmin();
   const canReply = me.permissions.includes("inquiries.reply");
@@ -30,6 +36,10 @@ function InboxBody() {
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  // The page a failed request was for, so "Try again" never re-appends an earlier page.
+  const failedPage = useRef(0);
+  // /admin/inbox?id=<uuid> (dashboard links): open that inquiry once it is loaded.
+  const deepId = useRef(new URLSearchParams(window.location.search).get("id"));
   const [tab, setTab] = useState<Tab>("open");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -43,10 +53,15 @@ function InboxBody() {
           token,
           `/inquiries?page=${next}`,
         );
-        setItems((prev) => (next === 0 ? rows : [...prev, ...rows]));
+        setItems((prev) => {
+          if (next === 0) return rows;
+          const seen = new Set(prev.map((r) => r.id));
+          return [...prev, ...rows.filter((r) => !seen.has(r.id))];
+        });
         setPage(next);
         setHasMore(rows.length >= PAGE_SIZE);
       } catch {
+        failedPage.current = next;
         setError(true);
       } finally {
         setLoading(false);
@@ -58,6 +73,21 @@ function InboxBody() {
   useEffect(() => {
     void load(0);
   }, [load]);
+
+  useEffect(() => {
+    const id = deepId.current;
+    if (!id || loading || error) return;
+    const found = items.find((i) => i.id === id);
+    if (found) {
+      deepId.current = null;
+      setTab(tabOf(found));
+      setSelectedId(found.id);
+    } else if (hasMore && items.length < DEEP_LINK_MAX_ROWS) {
+      void load(page + 1);
+    } else {
+      deepId.current = null;
+    }
+  }, [items, loading, error, hasMore, page, load]);
 
   const visible = items.filter((i) => inTab(i, tab));
   const selected = items.find((i) => i.id === selectedId) ?? null;
@@ -87,13 +117,10 @@ function InboxBody() {
   }
 
   return (
-    <div className="studio-container admin-section">
-      <header className="admin-head">
-        <h1 className="admin-title">Inbox</h1>
-        <p className="page-small">
-          Private contact inquiries and notification delivery status.
-        </p>
-      </header>
+    <div className="admin-section">
+      <p className="page-small">
+        Private contact inquiries and notification delivery status.
+      </p>
 
       <div className={`admin-inbox${selected ? " admin-inbox--detail" : ""}`}>
         <section className="admin-inbox-list" aria-label="Messages">
@@ -109,7 +136,16 @@ function InboxBody() {
                   setSelectedId(null);
                 }}
               >
-                {t.label} <span className="admin-mono">{count(t.id)}</span>
+                {t.label}{" "}
+                <span
+                  className="admin-mono"
+                  title={
+                    hasMore ? "Counts cover loaded messages only" : undefined
+                  }
+                >
+                  {count(t.id)}
+                  {hasMore ? "+" : ""}
+                </span>
               </button>
             ))}
           </div>
@@ -127,7 +163,7 @@ function InboxBody() {
                 <button
                   type="button"
                   className="studio-button-secondary studio-button--sm"
-                  onClick={() => void load(page)}
+                  onClick={() => void load(failedPage.current)}
                 >
                   Try again
                 </button>

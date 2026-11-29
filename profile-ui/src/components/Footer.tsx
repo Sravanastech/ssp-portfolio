@@ -1,4 +1,6 @@
 import { SiteText } from "@/content/SiteContent";
+import { trackEvent } from "@/lib/analytics";
+import { pagePath } from "@/lib/pagePath";
 import { useSiteContent } from "@/content/siteContentContext";
 import PrefetchLink from "@/components/PrefetchLink";
 import { ArrowUpRight } from "lucide-react";
@@ -27,6 +29,9 @@ export default function Footer() {
             </p>
             <a
               href={profile.linkedin}
+              onClick={() =>
+                trackEvent("outbound_linkedin", { placement: "footer" })
+              }
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -46,10 +51,10 @@ export default function Footer() {
           </span>
           <span>{profile.location}</span>
           <nav aria-label="Legal">
-            <PrefetchLink to="/privacy">
+            <PrefetchLink to={pagePath("/privacy")}>
               <SiteText id="components.Footer.text.14" />
             </PrefetchLink>
-            <PrefetchLink to="/termsconditions">
+            <PrefetchLink to={pagePath("/termsconditions")}>
               <SiteText id="components.Footer.text.15" />
             </PrefetchLink>
             {isAnalyticsEnabled() && (
