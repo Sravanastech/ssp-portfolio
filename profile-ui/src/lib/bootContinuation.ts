@@ -12,8 +12,12 @@ const CONTINUE_WINDOW_MS = 1500;
 let capture: { start: number; at: number } | null = null;
 const adjusted = new WeakSet<Animation>();
 
+// Only time-based animations: scroll/view-driven ones (Studio's reveals) have no
+// absolute currentTime and throw when it is set.
 const isCssAnimation = (a: Animation): a is CSSAnimation =>
-  typeof CSSAnimation !== "undefined" && a instanceof CSSAnimation;
+  typeof CSSAnimation !== "undefined" &&
+  a instanceof CSSAnimation &&
+  a.timeline === document.timeline;
 
 const timelineNow = (): number | null => {
   const now = document.timeline?.currentTime;

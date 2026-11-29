@@ -80,7 +80,7 @@ describe("LayoutRoute", () => {
     await waitFor(() => expect(document.activeElement).toBe(main));
   });
 
-  it.each(["studio", "kinetic"])(
+  it.each(["studio", "aether"])(
     "keeps header and footer nodes across navigation in %s paradigm",
     async (paradigm) => {
       localStorage.setItem("portfolio-paradigm", paradigm);

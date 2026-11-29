@@ -10,18 +10,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "./theme/ThemeContext";
 import ErrorBoundary from "./components/ErrorBoundary";
-import {
-  prefetchAetherStyles,
-  prefetchKineticStyles,
-} from "./theme/paradigmStyles";
+import { prefetchAetherStyles } from "./theme/paradigmStyles";
 import { startMonitoring } from "./lib/monitoring";
 import { applyPerfTier } from "./lib/perfTier";
 import { prefetchRoute } from "./lib/routePrefetch";
-import {
-  LazyAetherHomeStage,
-  LazyAetherStage,
-  LazyKineticStage,
-} from "./lib/stageChunks";
+import { LazyAetherHomeStage, LazyAetherStage } from "./lib/stageChunks";
 import { captureBootElapsed } from "./lib/bootContinuation";
 import { parseStoredTheme, resolveTheme } from "./theme/themeConfig";
 import {
@@ -29,7 +22,7 @@ import {
   readStoredMotionReduced,
 } from "./lib/motionPreference";
 
-// Low-end tier flag read by the lazy Kinetic stylesheet (no eager CSS depends on it).
+// Low-end tier flag read by the lazy Aether stylesheet (no eager CSS depends on it).
 applyPerfTier();
 
 // Web-vitals observers are not needed for first render; start them when idle.
@@ -63,30 +56,25 @@ try {
   /* Storage can be disabled; motion follows the OS. */
 }
 
-// Apply the stored paradigm (default Aether) before first paint of React and warm its
-// CSS chunk. Prerendered pages already run an equivalent external head script; this
-// covers dev and client navigations. Module code only: the CSP forbids inline scripts.
+// Apply the stored paradigm (default Studio) before first paint of React and warm
+// Aether's CSS chunk when the visitor opted into Experience mode. Prerendered pages
+// already run an equivalent external head script; this covers dev and client
+// navigations. Module code only: the CSP forbids inline scripts.
 let warmAetherChunks = false;
-let warmKineticChunks = false;
 try {
   const savedParadigm = localStorage.getItem("portfolio-paradigm");
   const root = document.documentElement;
-  if (savedParadigm === "kinetic") {
-    root.dataset.paradigm = "kinetic";
-    delete root.dataset.fuiTheme;
-    void prefetchKineticStyles();
-    warmKineticChunks = true;
-  } else if (savedParadigm === "studio") {
-    root.dataset.paradigm = "studio";
-    delete root.dataset.fuiTheme;
-  } else {
+  if (savedParadigm === "aether") {
     root.dataset.paradigm = "aether";
     root.dataset.fuiTheme = prePaintFuiTheme();
     void prefetchAetherStyles();
     warmAetherChunks = true;
+  } else {
+    root.dataset.paradigm = "studio";
+    delete root.dataset.fuiTheme;
   }
 } catch {
-  /* Storage can be disabled; Aether stays the default. */
+  /* Storage can be disabled; Studio stays the default. */
 }
 
 const queryClient = new QueryClient({
@@ -141,14 +129,12 @@ const mountApp = () => {
 // Aether's lazy stage chunks too: otherwise their Suspense fallbacks would blank the
 // prerendered HUD and hero for a tick when the DOM is replaced.
 const warmAether = () =>
-  warmKineticChunks
-    ? LazyKineticStage.preload().catch(() => undefined)
-    : warmAetherChunks
-      ? Promise.all([
-          LazyAetherStage.preload(),
-          LazyAetherHomeStage.preload(),
-        ]).catch(() => undefined)
-      : Promise.resolve();
+  warmAetherChunks
+    ? Promise.all([
+        LazyAetherStage.preload(),
+        LazyAetherHomeStage.preload(),
+      ]).catch(() => undefined)
+    : Promise.resolve();
 
 void Promise.all([prefetchRoute(window.location.pathname), warmAether()]).then(
   () => {

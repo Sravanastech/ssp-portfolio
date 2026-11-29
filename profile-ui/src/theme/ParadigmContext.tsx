@@ -11,9 +11,9 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { prefersReducedMotion } from "@/lib/motion";
-import { prefetchAetherStyles, prefetchKineticStyles } from "./paradigmStyles";
+import { prefetchAetherStyles } from "./paradigmStyles";
 
-export type Paradigm = "studio" | "kinetic" | "aether";
+export type Paradigm = "studio" | "aether";
 
 export interface ParadigmOrigin {
   x: number;
@@ -22,11 +22,9 @@ export interface ParadigmOrigin {
 
 export interface ParadigmContextValue {
   paradigm: Paradigm;
-  isKinetic: boolean;
   isAether: boolean;
   setParadigm: (next: Paradigm, origin?: ParadigmOrigin) => void;
   toggleParadigm: (origin?: ParadigmOrigin) => void;
-  prefetchKinetic: () => void;
   prefetchAether: () => void;
 }
 
@@ -43,25 +41,22 @@ const SHOCKWAVE_MS = 680;
 const SHOCKWAVE_EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 /** Paradigm for visitors with no (or an invalid) stored choice, and for SSR/prerender. */
-const DEFAULT_PARADIGM: Paradigm = "aether";
+const DEFAULT_PARADIGM: Paradigm = "studio";
 
 // Default value keeps components usable outside a provider (no-op controls, default design).
 const noop = () => undefined;
 const ParadigmContext = createContext<ParadigmContextValue>({
   paradigm: DEFAULT_PARADIGM,
-  isKinetic: false,
-  isAether: true,
+  isAether: false,
   setParadigm: noop,
   toggleParadigm: noop,
-  prefetchKinetic: noop,
   prefetchAether: noop,
 });
 
 function readStoredParadigm(): Paradigm {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "studio" || stored === "kinetic" || stored === "aether")
-      return stored;
+    if (stored === "studio" || stored === "aether") return stored;
     return DEFAULT_PARADIGM;
   } catch {
     return DEFAULT_PARADIGM; // Storage can be disabled.
@@ -85,9 +80,8 @@ function getStartViewTransition(): StartViewTransition | null {
 }
 
 const PARADIGM_ANNOUNCEMENTS: Record<Paradigm, string> = {
-  studio: "Switched to Studio minimalist design",
-  kinetic: "Switched to Kinetic maximalist design",
-  aether: "Switched to Aether cinematic design",
+  studio: "Experience mode off",
+  aether: "Experience mode on: cinematic version of this site",
 };
 
 // Never hold the toggle hostage to a slow stylesheet chunk: after this, snapshot anyway.
@@ -139,12 +133,7 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const stored = readStoredParadigm();
-    if (stored === "kinetic") void prefetchKineticStyles();
-    else if (stored === "aether") void prefetchAetherStyles();
-  }, []);
-
-  const prefetchKinetic = useCallback(() => {
-    void prefetchKineticStyles();
+    if (stored === "aether") void prefetchAetherStyles();
   }, []);
 
   const prefetchAether = useCallback(() => {
@@ -154,8 +143,7 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
   const setParadigm = useCallback(
     (next: Paradigm, origin?: ParadigmOrigin) => {
       if (typeof window === "undefined") return;
-      if (next === "kinetic") void prefetchKineticStyles();
-      else if (next === "aether") void prefetchAetherStyles();
+      if (next === "aether") void prefetchAetherStyles();
 
       targetRef.current = next;
       writeStoredParadigm(next);
@@ -179,9 +167,7 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
       root.dataset.paradigmTransition = "portal";
       // Snapshot only after the target CSS is in, so the portal never reveals unstyled content.
       const vt = startViewTransition(async () => {
-        if (targetRef.current === "kinetic") {
-          await boundedWait(prefetchKineticStyles(), STYLE_READY_TIMEOUT_MS);
-        } else if (targetRef.current === "aether") {
+        if (targetRef.current === "aether") {
           await boundedWait(prefetchAetherStyles(), STYLE_READY_TIMEOUT_MS);
         }
         apply(targetRef.current);
@@ -223,10 +209,7 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
 
   const toggleParadigm = useCallback(
     (origin?: ParadigmOrigin) => {
-      setParadigm(
-        targetRef.current === "studio" ? "kinetic" : "studio",
-        origin,
-      );
+      setParadigm(targetRef.current === "studio" ? "aether" : "studio", origin);
     },
     [setParadigm],
   );
@@ -234,14 +217,12 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ParadigmContextValue>(
     () => ({
       paradigm,
-      isKinetic: paradigm === "kinetic",
       isAether: paradigm === "aether",
       setParadigm,
       toggleParadigm,
-      prefetchKinetic,
       prefetchAether,
     }),
-    [paradigm, setParadigm, toggleParadigm, prefetchKinetic, prefetchAether],
+    [paradigm, setParadigm, toggleParadigm, prefetchAether],
   );
 
   return (

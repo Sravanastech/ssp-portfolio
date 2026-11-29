@@ -137,7 +137,7 @@ export default function AetherHomeStage(): React.ReactElement {
   const animate = phase === "full";
   const bootMode = skipped ? "skipped" : phase === "quick" ? "quick" : "full";
 
-  const bootEyebrowText = `SYS.BOOT // ${profile.name.toUpperCase()} // SINCE ${profile.careerStartYear}`;
+  const bootEyebrowText = `${profile.name} · building software since ${profile.careerStartYear}`;
   // Headline deciphers on every home visit (full and quick), but never after
   // a skip; useAsciiScramble itself bails out under reduced motion.
   const animateHeadline =
@@ -192,7 +192,7 @@ export default function AetherHomeStage(): React.ReactElement {
                 onClick={replay}
               >
                 <RotateCcw size={12} aria-hidden="true" />
-                <span>Replay boot</span>
+                <span>Replay intro</span>
               </button>
             </div>
 
@@ -212,9 +212,9 @@ export default function AetherHomeStage(): React.ReactElement {
 
             <p className="fui-hero-sub">
               <span>{profile.role}</span>
-              <span aria-hidden="true"> // </span>
+              <span aria-hidden="true"> · </span>
               <span>{profile.employer}</span>
-              <span aria-hidden="true"> // </span>
+              <span aria-hidden="true"> · </span>
               <span>{profile.location}</span>
             </p>
 
@@ -222,14 +222,14 @@ export default function AetherHomeStage(): React.ReactElement {
 
             <div className="fui-hero-actions">
               <PrefetchLink to={pagePath("/work")} className="fui-btn-primary">
-                Inspect mission archive
+                See the case studies
                 <ArrowUpRight size={16} aria-hidden="true" />
               </PrefetchLink>
               <PrefetchLink
                 to={pagePath("/contact")}
                 className="fui-btn-secondary"
               >
-                Initiate contact
+                Get in touch
                 <ArrowRight size={15} aria-hidden="true" />
               </PrefetchLink>
               <button
@@ -238,14 +238,14 @@ export default function AetherHomeStage(): React.ReactElement {
                 onClick={openCommandPalette}
               >
                 <Command size={14} aria-hidden="true" />
-                <span>Press ⌘K for System Menu</span>
+                <span>Press ⌘K for the menu</span>
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. ASYMMETRIC BENTO GRID: MISSION MODULES */}
+      {/* 2. ASYMMETRIC BENTO GRID: SELECTED WORK */}
       <section
         id="fui-missions"
         className="fui-section"
@@ -254,14 +254,12 @@ export default function AetherHomeStage(): React.ReactElement {
         <div className="fui-container">
           <header className="fui-section-head">
             <div>
-              <p className="fui-kicker">MISSION MODULES // 01–05</p>
+              <p className="fui-kicker">Selected work</p>
               <h2 id="fui-missions-heading" className="fui-section-title">
                 Selected production systems
               </h2>
             </div>
-            <span className="fui-section-code">
-              CLICK MODULE TO INSPECT DOSSIER
-            </span>
+            <span className="fui-section-code">Open a case study</span>
           </header>
 
           <div className="fui-bento">
@@ -273,7 +271,7 @@ export default function AetherHomeStage(): React.ReactElement {
               >
                 <div className="fui-module-top">
                   <span className="fui-module-id">
-                    PRJ // {String(index + 1).padStart(2, "0")}
+                    {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="fui-module-org">
                     {study.organization} · {study.role}
@@ -292,7 +290,7 @@ export default function AetherHomeStage(): React.ReactElement {
                 <ul
                   className="fui-tags"
                   role="list"
-                  aria-label={`${study.name} architecture stack`}
+                  aria-label={`${study.name} technologies`}
                 >
                   {study.technologies.slice(0, 5).map((tech) => (
                     <li key={tech}>{tech}</li>
@@ -305,7 +303,7 @@ export default function AetherHomeStage(): React.ReactElement {
                     className="fui-module-cta"
                     onClick={() => setDossierIndex(index)}
                   >
-                    Open technical dossier
+                    Quick view
                     <ArrowUpRight size={15} aria-hidden="true" />
                   </button>
                   <PrefetchLink
@@ -322,11 +320,11 @@ export default function AetherHomeStage(): React.ReactElement {
         </div>
       </section>
 
-      {/* 3. CAREER TELEMETRY TIMELINE */}
+      {/* 3. CAREER TIMELINE */}
       <section className="fui-section" aria-labelledby="fui-career-heading">
         <div className="fui-container">
           <header className="fui-section-head">
-            <p className="fui-kicker">SERVICE LOG // 2016–PRESENT</p>
+            <p className="fui-kicker">Career</p>
             <h2 id="fui-career-heading" className="fui-section-title">
               Engineering leadership &amp; delivery
             </h2>
@@ -355,7 +353,7 @@ export default function AetherHomeStage(): React.ReactElement {
         <div className="fui-container">
           <div className="fui-closing">
             <div>
-              <p className="fui-kicker">COMMS CHANNEL // OPEN</p>
+              <p className="fui-kicker">Contact</p>
               <h2 id="fui-closing-heading" className="fui-section-title">
                 Hiring for a senior engineering role?
               </h2>
@@ -373,7 +371,7 @@ export default function AetherHomeStage(): React.ReactElement {
                 <ArrowUpRight size={16} aria-hidden="true" />
               </PrefetchLink>
               <PrefetchLink to="/resume" className="fui-btn-secondary">
-                View resume
+                Request résumé
                 <ArrowRight size={15} aria-hidden="true" />
               </PrefetchLink>
             </div>

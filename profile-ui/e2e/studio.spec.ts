@@ -78,7 +78,7 @@ test("mobile navigation supports keyboard dismissal and real links", async ({
     .click();
   await expect(page).toHaveURL(/\/work\/?$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Work that connects",
+    "Projects I've worked on",
   );
 });
 

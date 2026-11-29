@@ -65,7 +65,7 @@ describe("HomePage Integration Tests", () => {
     renderWithProviders(<HomePage />);
 
     expect(
-      screen.getByText("Hiring for a senior engineering role?"),
+      screen.getByText("Hiring for an engineering role?"),
     ).toBeInTheDocument();
     expect(screen.getByText(/Tell me about the role/i)).toBeInTheDocument();
   });
@@ -90,26 +90,20 @@ describe("HomePage Integration Tests", () => {
 });
 
 describe("HomePage paradigm toggle", () => {
-  it("switches to kinetic, mounts ticker, returns to studio, keeps focus", async () => {
+  it("turns Experience mode on, mounts the cinematic frame, turns it off, keeps focus", async () => {
     localStorage.clear();
     renderWithProviders(<HomePage />);
     fireEvent.click(screen.getAllByRole("button", { name: "Appearance" })[0]);
-    const toggle = screen.getByRole("radio", { name: "Kinetic" });
+    const toggle = screen.getByRole("switch", { name: "Experience mode" });
     toggle.focus();
     fireEvent.click(toggle);
-    expect(document.documentElement.dataset.paradigm).toBe("kinetic");
-    expect(
-      await screen.findByRole("region", { name: /kinetic telemetry ticker/i }),
-    ).toBeInTheDocument();
+    expect(document.documentElement.dataset.paradigm).toBe("aether");
+    expect(toggle).toHaveAttribute("aria-checked", "true");
     expect(toggle).toHaveFocus();
-    const back = screen.getByRole("radio", { name: "Studio" });
-    back.focus();
-    fireEvent.click(back);
+    fireEvent.click(toggle);
     expect(document.documentElement.dataset.paradigm).toBe("studio");
-    expect(
-      screen.queryByRole("region", { name: /kinetic telemetry ticker/i }),
-    ).not.toBeInTheDocument();
-    expect(back).toHaveFocus();
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    expect(toggle).toHaveFocus();
     localStorage.clear();
   });
 });

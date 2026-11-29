@@ -41,7 +41,7 @@ describe("AetherStage (FUI HUD Frame + ⌘K Command Palette)", () => {
     expect(container.querySelector(".fui-hud-frame")).toBeNull();
   });
 
-  it("mounts the FUI HUD frame, toggles VOID/CLEANROOM, and opens ⌘K Command Palette", () => {
+  it("mounts the FUI HUD frame, toggles Dark/Light, and opens ⌘K Command Palette", () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
@@ -54,7 +54,10 @@ describe("AetherStage (FUI HUD Frame + ⌘K Command Palette)", () => {
     );
     fireEvent.click(screen.getByText("Activate Aether"));
 
-    expect(screen.getByText(/SYS\.NOMINAL \/\/ 60FPS/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Page frame and site controls" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/SYS\.NOMINAL/i)).toBeNull();
     expect(document.documentElement.dataset.fuiTheme).toBe("void");
 
     // The HUD theme control now opens the shared Appearance panel.
@@ -69,7 +72,7 @@ describe("AetherStage (FUI HUD Frame + ⌘K Command Palette)", () => {
     // Open ⌘K Command Palette via keyboard shortcut
     fireEvent.keyDown(window, { key: "k", metaKey: true });
     expect(
-      screen.getByRole("dialog", { name: /system command palette/i }),
+      screen.getByRole("dialog", { name: /command menu/i }),
     ).toBeInTheDocument();
   });
 

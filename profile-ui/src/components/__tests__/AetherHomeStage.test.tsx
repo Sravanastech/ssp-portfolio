@@ -25,7 +25,7 @@ describe("AetherHomeStage (FUI Minimalism Boot Sequence & Bento Grid)", () => {
 
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     const cmdBtn = screen.getByRole("button", {
-      name: /press ⌘k for system menu/i,
+      name: /press ⌘k for the menu/i,
     });
     fireEvent.click(cmdBtn);
     expect(listener).toHaveBeenCalledTimes(1);
@@ -41,7 +41,7 @@ describe("AetherHomeStage (FUI Minimalism Boot Sequence & Bento Grid)", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /replay boot/i }),
+      screen.getByRole("button", { name: /replay intro/i }),
     ).toBeInTheDocument();
   });
 
@@ -49,12 +49,12 @@ describe("AetherHomeStage (FUI Minimalism Boot Sequence & Bento Grid)", () => {
     renderStage();
     for (let i = 0; i < staticContent.caseStudies.length; i++) {
       expect(
-        screen.getByText(`PRJ // ${String(i + 1).padStart(2, "0")}`),
-      ).toBeInTheDocument();
+        screen.getAllByText(String(i + 1).padStart(2, "0")).length,
+      ).toBeGreaterThan(0);
     }
 
     const dossierButtons = screen.getAllByRole("button", {
-      name: /open technical dossier/i,
+      name: /quick view/i,
     });
     expect(dossierButtons).toHaveLength(staticContent.caseStudies.length);
 
@@ -93,7 +93,7 @@ describe("AetherHomeStage (FUI Minimalism Boot Sequence & Bento Grid)", () => {
         screen.queryByRole("button", { name: /skip intro/i }),
       ).not.toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: /replay boot/i }),
+        screen.getByRole("button", { name: /replay intro/i }),
       ).toBeInTheDocument();
     });
 
@@ -138,20 +138,20 @@ describe("AetherHomeStage (FUI Minimalism Boot Sequence & Bento Grid)", () => {
     it("does not steal focus or skip when Escape closes a dialog during boot", () => {
       const { container } = renderStage();
       fireEvent.click(
-        screen.getAllByRole("button", { name: /open technical dossier/i })[0],
+        screen.getAllByRole("button", { name: /quick view/i })[0],
       );
       // Opening the dossier ends the boot without moving focus.
       expect(container.querySelector(".fui-page")).toHaveAttribute(
         "data-boot",
         "skipped",
       );
-      expect(screen.getByRole("button", { name: /replay boot/i })).not.toBe(
+      expect(screen.getByRole("button", { name: /replay intro/i })).not.toBe(
         document.activeElement,
       );
       act(() => {
         fireEvent.keyDown(window, { key: "Escape" });
       });
-      expect(screen.getByRole("button", { name: /replay boot/i })).not.toBe(
+      expect(screen.getByRole("button", { name: /replay intro/i })).not.toBe(
         document.activeElement,
       );
     });
@@ -187,7 +187,7 @@ describe("AetherHomeStage (FUI Minimalism Boot Sequence & Bento Grid)", () => {
     it("replay restarts the full sequence", () => {
       const { container } = renderStage();
       fireEvent.click(screen.getByRole("button", { name: /skip intro/i }));
-      fireEvent.click(screen.getByRole("button", { name: /replay boot/i }));
+      fireEvent.click(screen.getByRole("button", { name: /replay intro/i }));
       expect(container.querySelector(".fui-page")).toHaveAttribute(
         "data-boot",
         "full",
@@ -265,7 +265,7 @@ describe("AetherHomeStage (FUI Minimalism Boot Sequence & Bento Grid)", () => {
       window.sessionStorage.setItem("aether:boot-seen", "1");
       const { container } = renderStage();
       fireEvent.click(
-        screen.getAllByRole("button", { name: /open technical dossier/i })[0],
+        screen.getAllByRole("button", { name: /quick view/i })[0],
       );
       expect(container.querySelector(".fui-page")).toHaveAttribute(
         "data-boot",

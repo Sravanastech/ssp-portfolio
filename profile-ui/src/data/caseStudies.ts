@@ -1,7 +1,9 @@
 import { workProjects } from "./workProjects";
 
 // Contributions are owner/resume-reported; public sources verify context only.
-const stories = [
+const stories: (Omit<CaseStudy, "technologies"> & {
+  technologies?: string[];
+})[] = [
   {
     id: "application-modernization",
     slug: "enterprise-application-modernization",
@@ -108,6 +110,98 @@ const stories = [
     flowNote:
       "Conceptual development workflow; no client system details are shown.",
   },
+  {
+    id: "this-site",
+    slug: "this-site",
+    name: "This portfolio: an admin, CMS and publishing pipeline on a $0 budget",
+    preview:
+      "How this site is built: a static front end, a small Cloud Run API, a block CMS, and a publishing pipeline that runs for $0 a month.",
+    organization: "Personal project",
+    role: "Designer and developer",
+    summary:
+      "The portfolio you are reading, and the admin console and publishing pipeline behind it.",
+    problem:
+      "A portfolio should load fast and stay cheap, yet I wanted to edit its content without touching code, keep the editor private, and know that a change is safe before it goes live.",
+    contribution:
+      "Built the static front end, a Java/Spring Boot API on Cloud Run, a block-based content editor on a schema registry, and the admin console. Publishing runs through a GitHub dispatch so every release uses the same build and checks. Sign-in uses Auth0 with MFA and role-based access, data sits in Supabase behind row-level security, and public forms are protected by Turnstile.",
+    outcome:
+      "Content changes go from the editor to the live site through one pipeline, with infrastructure costing nothing per month. Several hundred automated backend, UI and end-to-end tests run on every change, and Lighthouse CI gates the build.",
+    flow: ["Block editor", "Publish via GitHub", "Static site"],
+    flowNote: "Conceptual publishing flow; not a full architecture diagram.",
+    technologies: [
+      "React",
+      "TypeScript",
+      "Java",
+      "Spring Boot",
+      "Supabase",
+      "Auth0",
+      "Cloud Run",
+      "GitHub Actions",
+      "Playwright",
+    ],
+    decisions: [
+      {
+        context:
+          "Most pages are the same for every visitor and are read on first load.",
+        options:
+          "Render every page on the server, or prebuild the pages and keep a small API for the rest.",
+        choice: "Static site, with an API only where state is needed",
+        tradeoff:
+          "Publishing needs a build step. The API only handles résumé access, the signed-in account and the admin console.",
+      },
+      {
+        context:
+          "Page copy and case studies needed to be editable without a code change.",
+        options:
+          "Keep content in code, use a hosted CMS, or build a block editor on my own schema registry.",
+        choice: "A block CMS with a schema registry",
+        tradeoff:
+          "I maintain the schemas and the editor myself, but content stays in one validated shape.",
+      },
+      {
+        context:
+          "An edit should reach the live site without giving the console deploy credentials.",
+        options:
+          "Deploy straight from the API, or have the API ask GitHub to run the existing build.",
+        choice: "Publish through a GitHub dispatch",
+        tradeoff:
+          "A release takes as long as the pipeline, but every one passes the same checks.",
+      },
+      {
+        context:
+          "The admin console and the résumé area need real sign-in, and I did not want to store passwords.",
+        options: "Write my own authentication, or use Auth0.",
+        choice: "Auth0 with MFA and role-based access",
+        tradeoff:
+          "Sign-in depends on a third party, in exchange for never holding credentials.",
+      },
+      {
+        context:
+          "Stored content and messages should be protected even if an API check is missed.",
+        options: "Enforce access only in the API, or also in the database.",
+        choice: "Supabase with row-level security",
+        tradeoff:
+          "Access rules live in the database, so they have to be tested rather than assumed.",
+      },
+      {
+        context: "Public forms attract automated submissions.",
+        options: "A visible CAPTCHA, or an invisible challenge.",
+        choice: "Turnstile on public forms",
+        tradeoff: "It adds a third-party script to those pages.",
+      },
+    ],
+    metrics: [
+      { label: "Infrastructure cost", after: "$0 per month" },
+      {
+        label: "Automated tests",
+        after: "Backend, UI and end-to-end suites on every change",
+      },
+      {
+        label: "Performance and accessibility",
+        after: "Gated by Lighthouse CI",
+      },
+    ],
+  },
 ];
 
 export interface CaseStudy {
@@ -140,5 +234,7 @@ export interface CaseStudy {
 export const caseStudies: CaseStudy[] = stories.map((story) => ({
   ...story,
   technologies:
-    workProjects.find((project) => project.id === story.id)?.technologies ?? [],
+    story.technologies ??
+    workProjects.find((project) => project.id === story.id)?.technologies ??
+    [],
 }));

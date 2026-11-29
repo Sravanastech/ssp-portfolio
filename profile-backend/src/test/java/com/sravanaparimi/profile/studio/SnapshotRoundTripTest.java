@@ -52,7 +52,7 @@ class SnapshotRoundTripTest {
     assertEquals(1L, byType.get("profile"));
     assertEquals(6L, byType.get("seo_page"));
     assertEquals(6L, byType.get("experience"));
-    assertEquals(5L, byType.get("case_study"));
+    assertEquals(6L, byType.get("case_study"));
     assertEquals(6L, byType.get("work_project"));
     assertEquals(8L, byType.get("expertise_group"));
     assertEquals(4L, byType.get("navigation_item"));

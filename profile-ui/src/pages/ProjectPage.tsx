@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { trackEvent } from "@/lib/analytics";
-import { pagePath } from "@/lib/pagePath";
 import { projectPath, projectSlug } from "@/data/siteSettings";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import CtaBand from "@/components/CtaBand";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProjectArtwork from "@/components/ProjectArtwork";
 import { useSiteContent } from "@/content/siteContentContext";
@@ -157,22 +157,8 @@ export default function ProjectPage() {
             ))}
           </ul>
         </section>
-        <section className="studio-section studio-closing">
-          <div>
-            <h2>Hiring for an engineering role?</h2>
-            <p>Send an inquiry, or review the resume.</p>
-          </div>
-          <div className="project-cta">
-            <Link to={pagePath("/contact")} className="studio-button">
-              Get in touch
-              <ArrowUpRight size={20} aria-hidden="true" />
-            </Link>
-            <Link to="/resume" className="studio-button-secondary">
-              View resume
-            </Link>
-          </div>
-        </section>
       </div>
+      <CtaBand placement="case_study" />
     </div>
   );
 }

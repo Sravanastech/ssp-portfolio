@@ -1,13 +1,11 @@
 import { test, expect, type Page, type ConsoleMessage } from "./fixtures";
-import { mkdir, writeFile } from "node:fs/promises";
 import {
   appearanceDialog,
-  closeAppearance,
   openAppearance,
   pickStyle,
 } from "./appearance-helpers";
 
-/** Studio/Kinetic gate (starts pinned to Studio; Aether is the default design). */
+/** Studio / Experience mode (Aether) gate: starts pinned to Studio, the default design. */
 test.use({ paradigm: "studio" });
 
 const ROUTES = [
@@ -19,7 +17,6 @@ const ROUTES = [
   "/privacy",
   "/termsconditions",
 ];
-const OLD_SWITCHERS = [".theme-switcher", ".composition-switcher"];
 
 function trackConsole(page: Page): string[] {
   const errors: string[] = [];
@@ -30,21 +27,13 @@ function trackConsole(page: Page): string[] {
   return errors;
 }
 
-const radio = (page: Page, mode: "studio" | "kinetic") =>
-  appearanceDialog(page).getByRole("radio", {
-    name: mode === "studio" ? "Studio" : "Kinetic",
-    exact: true,
-  });
+const experience = (page: Page) =>
+  appearanceDialog(page).getByRole("switch", { name: "Experience mode" });
 
 async function paradigmState(page: Page) {
   return page.evaluate(() => ({
     attr: document.documentElement.dataset.paradigm ?? null,
     stored: localStorage.getItem("portfolio-paradigm"),
-    checked: Array.from(
-      document.querySelectorAll<HTMLInputElement>(
-        'input[name="appearance-style"][value="kinetic"]',
-      ),
-    ).map((input) => String(input.checked)),
   }));
 }
 
@@ -59,67 +48,39 @@ async function settle(page: Page) {
   );
 }
 
-async function expectSwitchersHidden(page: Page) {
-  for (const sel of OLD_SWITCHERS) {
-    const shown = await page
-      .locator(sel)
-      .evaluateAll((els) =>
-        els.some((el) => getComputedStyle(el).display !== "none"),
-      );
-    expect(shown, `${sel} should be hidden in kinetic`).toBe(false);
-  }
-}
-
-test.describe("paradigm toggle (desktop)", () => {
+test.describe("Experience mode toggle (desktop)", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("toggle, persistence, focus, switchers", async ({ page }) => {
+  test("toggle, persistence, focus", async ({ page }) => {
     const errors = trackConsole(page);
     await page.goto("/");
-    await expect(page.locator("html")).not.toHaveAttribute(
+    await expect(page.locator("html")).toHaveAttribute(
       "data-paradigm",
-      "kinetic",
+      "studio",
     );
     await expect(
       page.locator("[data-appearance-trigger]:visible").first(),
     ).toBeVisible();
 
     await openAppearance(page);
-    await radio(page, "kinetic").focus();
-    await radio(page, "kinetic").click();
+    await experience(page).focus();
+    await experience(page).click();
     await expect(page.locator("html")).toHaveAttribute(
       "data-paradigm",
-      "kinetic",
+      "aether",
     );
     await settle(page);
     await expect(
-      page.getByRole("region", { name: "Kinetic telemetry ticker" }),
+      page.getByRole("region", { name: "Page frame and site controls" }),
     ).toBeVisible();
-    await expectSwitchersHidden(page);
-    expect(
-      await page.evaluate(() =>
-        document.activeElement?.matches(
-          'input[name="appearance-style"][value="kinetic"]',
-        ),
-      ),
-    ).toBe(true);
-    await expect(radio(page, "kinetic")).toBeChecked();
-    expect(await page.locator("body").innerText()).not.toMatch(/return/i);
-    // Clicking the active style is a no-op.
-    await radio(page, "kinetic").click();
-    await expect(page.locator("html")).toHaveAttribute(
-      "data-paradigm",
-      "kinetic",
-    );
+    await expect(experience(page)).toHaveAttribute("aria-checked", "true");
+    await expect(experience(page)).toBeFocused();
 
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute(
       "data-paradigm",
-      "kinetic",
+      "aether",
     );
-    await expect(
-      page.getByRole("region", { name: "Kinetic telemetry ticker" }),
-    ).toBeVisible();
 
     await pickStyle(page, "studio");
     await expect(page.locator("html")).toHaveAttribute(
@@ -131,7 +92,7 @@ test.describe("paradigm toggle (desktop)", () => {
       page.locator("[data-appearance-trigger]:visible").first(),
     ).toBeVisible();
     await expect(
-      page.getByRole("region", { name: "Kinetic telemetry ticker" }),
+      page.getByRole("region", { name: "Page frame and site controls" }),
     ).toHaveCount(0);
     expect(errors).toEqual([]);
   });
@@ -141,24 +102,24 @@ test.describe("paradigm toggle (desktop)", () => {
     await page.goto("/");
     await openAppearance(page);
     for (let i = 0; i < 10; i++) {
-      await radio(page, i % 2 === 0 ? "kinetic" : "studio").click({ delay: 0 });
+      await experience(page).click({ delay: 0 });
     }
     await settle(page);
     await page.waitForTimeout(200);
     let s = await paradigmState(page);
     expect(s.attr).toBe("studio"); // even number of toggles
     expect(s.stored).toBe(s.attr);
-    expect(new Set(s.checked)).toEqual(new Set(["false"]));
-    await radio(page, "kinetic").click();
+    await expect(experience(page)).toHaveAttribute("aria-checked", "false");
+    await experience(page).click();
     await settle(page);
     s = await paradigmState(page);
-    expect(s.attr).toBe("kinetic");
-    expect(s.stored).toBe("kinetic");
-    expect(new Set(s.checked)).toEqual(new Set(["true"]));
+    expect(s.attr).toBe("aether");
+    expect(s.stored).toBe("aether");
+    await expect(experience(page)).toHaveAttribute("aria-checked", "true");
     expect(errors).toEqual([]);
   });
 
-  for (const paradigm of ["studio", "kinetic"] as const) {
+  for (const paradigm of ["studio", "aether"] as const) {
     test(`all public routes in ${paradigm}: no errors, header persists`, async ({
       page,
     }) => {
@@ -226,16 +187,14 @@ test.describe("reduced motion", () => {
     const errors = trackConsole(page);
     await page.goto("/");
     await openAppearance(page);
-    await radio(page, "kinetic").click();
+    await experience(page).click();
     // Synchronous path: attribute present immediately, no portal marker.
     const s = await page.evaluate(() => ({
       p: document.documentElement.dataset.paradigm,
       vt: document.documentElement.hasAttribute("data-paradigm-transition"),
     }));
-    expect(s).toEqual({ p: "kinetic", vt: false });
-    const ticker = page.locator(".kinetic-ticker");
-    await expect(ticker).toHaveAttribute("data-paused", "true");
-    await radio(page, "studio").click();
+    expect(s).toEqual({ p: "aether", vt: false });
+    await experience(page).click();
     await expect(page.locator("html")).toHaveAttribute(
       "data-paradigm",
       "studio",
@@ -251,7 +210,7 @@ test.describe("mobile 390x844", () => {
     isMobile: true,
   });
 
-  test("appearance trigger reachable and usable; kinetic usable", async ({
+  test("appearance trigger reachable and Experience mode usable", async ({
     page,
   }) => {
     const errors = trackConsole(page);
@@ -262,10 +221,10 @@ test.describe("mobile 390x844", () => {
     expect(box!.width).toBeGreaterThanOrEqual(44);
     expect(box!.height).toBeGreaterThanOrEqual(44);
     await trigger.tap();
-    await radio(page, "kinetic").tap();
+    await experience(page).tap();
     await expect(page.locator("html")).toHaveAttribute(
       "data-paradigm",
-      "kinetic",
+      "aether",
     );
     await settle(page);
     expect(
@@ -273,11 +232,7 @@ test.describe("mobile 390x844", () => {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await mkdir("test-results/paradigm", { recursive: true });
-    await page.screenshot({
-      path: "test-results/paradigm/mobile-kinetic-home.png",
-    });
-    await radio(page, "studio").tap();
+    await experience(page).tap();
     await expect(page.locator("html")).toHaveAttribute(
       "data-paradigm",
       "studio",
@@ -290,266 +245,3 @@ test.describe("mobile 390x844", () => {
     expect(errors).toEqual([]);
   });
 });
-
-/* ------------------------------------------------------------ ticker strip */
-
-for (const width of [1440, 1920, 3440]) {
-  test.describe(`ticker strip ${width}`, () => {
-    test.use({ viewport: { width, height: 800 } });
-
-    test("pause fixed, seamless loop, inside viewport", async ({ page }) => {
-      const errors = trackConsole(page);
-      await page.addInitScript(() =>
-        localStorage.setItem("portfolio-paradigm", "kinetic"),
-      );
-      await page.goto("/");
-      const pause = page.locator(".kinetic-pause");
-      await expect(pause).toBeVisible();
-      const box = async () => (await pause.boundingBox())!;
-      const before = await box();
-      expect(before.x).toBeGreaterThanOrEqual(0);
-      expect(before.x + before.width).toBeLessThanOrEqual(width);
-      await pause.click();
-      await page.mouse.move(5, 400);
-      await expect(pause).toHaveText("Play");
-      const paused = await box();
-      expect(paused.x).toBe(before.x);
-      expect(paused.width).toBe(before.width);
-      // frozen while paused
-      const t1 = await page.evaluate(
-        () =>
-          getComputedStyle(document.querySelector(".kinetic-ticker-track")!)
-            .translate,
-      );
-      await page.waitForTimeout(300);
-      const t2 = await page.evaluate(
-        () =>
-          getComputedStyle(document.querySelector(".kinetic-ticker-track")!)
-            .translate,
-      );
-      expect(t2).toBe(t1);
-      await pause.click();
-      await page.mouse.move(5, 400);
-      await expect(pause).toHaveText("Pause");
-      const resumed = await box();
-      expect(resumed.x).toBe(before.x);
-      expect(resumed.width).toBe(before.width);
-
-      // never overlaps the ticker viewport and stays inside the screen
-      const rects = await page.evaluate(() => {
-        const r = (s: string) =>
-          document.querySelector(s)!.getBoundingClientRect();
-        const v = r(".kinetic-ticker-viewport");
-        const p = r(".kinetic-pause");
-        return {
-          vRight: v.right,
-          pLeft: p.left,
-          pRight: p.right,
-          vw: window.innerWidth,
-        };
-      });
-      expect(rects.vRight).toBeLessThanOrEqual(rects.pLeft + 0.5);
-      expect(rects.pRight).toBeLessThanOrEqual(rects.vw + 0.5);
-
-      // seam: copy width == half the track and translate never exceeds it
-      const seam = await page.evaluate(
-        () =>
-          new Promise<{ copy: number; track: number; max: number; vw: number }>(
-            (resolve) => {
-              const t = document.querySelector(
-                ".kinetic-ticker-track",
-              ) as HTMLElement;
-              const c = document.querySelector("[data-copy=primary]")!;
-              const vw = document
-                .querySelector(".kinetic-ticker-viewport")!
-                .getBoundingClientRect().width;
-              let max = 0;
-              const start = performance.now();
-              const tick = () => {
-                const tr = new DOMMatrix(getComputedStyle(t).transform);
-                max = Math.max(max, Math.abs(tr.m41));
-                if (performance.now() - start < 1500)
-                  requestAnimationFrame(tick);
-                else
-                  resolve({
-                    copy: c.getBoundingClientRect().width,
-                    track: t.getBoundingClientRect().width,
-                    max,
-                    vw,
-                  });
-              };
-              tick();
-            },
-          ),
-      );
-      expect(seam.copy * 2).toBeCloseTo(seam.track, 0); // -50% is one whole copy incl. gap
-      expect(seam.copy).toBeGreaterThanOrEqual(seam.vw); // never blank at the right edge
-      expect(seam.max).toBeLessThanOrEqual(seam.copy);
-      expect(errors).toEqual([]);
-    });
-  });
-}
-
-test.describe("ticker strip 390", () => {
-  test.use({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  test("ticker hidden, header trigger intact, no overflow", async ({
-    page,
-  }) => {
-    await page.addInitScript(() =>
-      localStorage.setItem("portfolio-paradigm", "kinetic"),
-    );
-    await page.goto("/");
-    await expect(
-      page.locator("[data-appearance-trigger]:visible").first(),
-    ).toBeVisible();
-    await expect(page.locator(".kinetic-pause")).toBeHidden();
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
-  });
-});
-
-/* ------------------------------------------------------------------ perf */
-
-async function installObservers(page: Page) {
-  await page.addInitScript(() => {
-    const w = window as unknown as {
-      __lt: { start: number; dur: number }[];
-      __cls: { start: number; value: number }[];
-    };
-    w.__lt = [];
-    w.__cls = [];
-    new PerformanceObserver((l) => {
-      for (const e of l.getEntries())
-        w.__lt.push({ start: e.startTime, dur: e.duration });
-    }).observe({ type: "longtask", buffered: true });
-    new PerformanceObserver((l) => {
-      for (const e of l.getEntries() as unknown as {
-        startTime: number;
-        value: number;
-        hadRecentInput: boolean;
-      }[])
-        if (!e.hadRecentInput)
-          w.__cls.push({ start: e.startTime, value: e.value });
-    }).observe({ type: "layout-shift", buffered: true });
-  });
-}
-
-async function measure(page: Page, label: string, action: () => Promise<void>) {
-  const t0 = await page.evaluate(() => performance.now());
-  await action();
-  await settle(page);
-  await page.waitForTimeout(800);
-  return page.evaluate(
-    ({ t0, label }) => {
-      const w = window as unknown as {
-        __lt: { start: number; dur: number }[];
-        __cls: { start: number; value: number }[];
-      };
-      const lts = w.__lt.filter((e) => e.start >= t0);
-      const cls = w.__cls
-        .filter((e) => e.start >= t0)
-        .reduce((a, e) => a + e.value, 0);
-      performance.measure(label, { start: t0 });
-      return {
-        label,
-        longest: Math.round(Math.max(0, ...lts.map((e) => e.dur))),
-        count: lts.length,
-        cls: Number(cls.toFixed(4)),
-      };
-    },
-    { t0, label },
-  );
-}
-
-for (const rate of [1, 4]) {
-  test(`perf at ${rate}x CPU`, async ({ page, context }) => {
-    test.setTimeout(90_000);
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await installObservers(page);
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    const cdp = await context.newCDPSession(page);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate });
-    await page.waitForTimeout(500);
-    const results = [];
-    // Hover-prefetch is part of the real flow, but measure cold: click directly.
-    results.push(
-      await measure(page, "studio->kinetic (cold)", async () => {
-        await openAppearance(page);
-        await radio(page, "kinetic").dispatchEvent("click");
-        await expect(page.locator("html")).toHaveAttribute(
-          "data-paradigm",
-          "kinetic",
-        );
-        await closeAppearance(page); // the popover would cover the nav
-      }),
-    );
-    results.push(
-      await measure(page, "kinetic->studio", async () => {
-        await openAppearance(page);
-        await radio(page, "studio").dispatchEvent("click");
-        await expect(page.locator("html")).toHaveAttribute(
-          "data-paradigm",
-          "studio",
-        );
-        await closeAppearance(page); // the popover would cover the nav
-      }),
-    );
-    results.push(
-      await measure(page, "route / -> /work (studio)", async () => {
-        await page
-          .locator('.studio-desktop-nav a[href="/work/"]')
-          .first()
-          .click();
-        await expect(page).toHaveURL(/\/work\/?$/);
-      }),
-    );
-    results.push(
-      await measure(page, "route /work -> /about (studio)", async () => {
-        await page
-          .locator('.studio-desktop-nav a[href="/about/"]')
-          .first()
-          .click();
-        await expect(page).toHaveURL(/\/about\/?$/);
-      }),
-    );
-    results.push(
-      await measure(page, "studio->kinetic (warm)", async () => {
-        await openAppearance(page);
-        await radio(page, "kinetic").dispatchEvent("click");
-        await expect(page.locator("html")).toHaveAttribute(
-          "data-paradigm",
-          "kinetic",
-        );
-        await closeAppearance(page); // the popover would cover the nav
-      }),
-    );
-    results.push(
-      await measure(page, "route /about -> /contact (kinetic)", async () => {
-        await page
-          .locator('.studio-desktop-nav a[href="/contact/"]')
-          .first()
-          .click();
-        await expect(page).toHaveURL(/\/contact\/?$/);
-      }),
-    );
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-    await mkdir("test-results/paradigm", { recursive: true });
-    await writeFile(
-      `test-results/paradigm/perf-${rate}x.json`,
-      JSON.stringify(results, null, 2),
-    );
-    console.log(`PERF ${rate}x`, JSON.stringify(results));
-    if (rate === 1) {
-      for (const r of results)
-        expect(r.cls, `${r.label} CLS`).toBeLessThan(0.1);
-    }
-  });
-}

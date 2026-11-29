@@ -50,7 +50,7 @@
    *   overlay 100  Aether dossier backdrop
    *   skip   100  skip link (ties with overlay, as before)
    *   palette 110 / toast 120  Aether command palette / copied toast
-   *   fx-*   8000-9100  Kinetic grain, reticle, scroll progress
+   *   fx-*   8000-9100  Aether grain, reticle, scroll progress
    *   transition 9999  paradigm view-transition snapshot
    * Local -1/0/1/2/3 literals inside isolated stacking contexts (pseudo-element
    * art, hero layers) are intentionally not tokenised.

@@ -55,35 +55,9 @@
   font-size: 0.9375rem;
 }
 
-:root[data-paradigm="aether"] .appearance-card,
 :root[data-paradigm="aether"] .appearance-segmented,
 :root[data-paradigm="aether"] .appearance-close {
   border-radius: 0;
-}
-
-:root[data-paradigm="aether"] .appearance-card {
-  background: var(--bg-primary);
-  border-color: var(--border-hairline);
-  transition:
-    border-color var(--motion-base) var(--ease-out),
-    background-color var(--motion-base) var(--ease-out);
-}
-
-:root[data-paradigm="aether"] .appearance-card:hover {
-  border-color: var(--accent-primary);
-  background: var(--fui-hover-surface);
-}
-
-:root[data-paradigm="aether"] .appearance-card:has(input:checked) {
-  border-color: var(--accent-primary);
-  background: var(--fui-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--accent-primary);
-}
-
-:root[data-paradigm="aether"] .appearance-card-title {
-  font-size: 0.8125rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 :root[data-paradigm="aether"] .appearance-segmented {

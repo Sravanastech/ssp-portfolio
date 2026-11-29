@@ -44,7 +44,7 @@ describe("ProjectPage", () => {
         "href",
         "/work/",
       );
-      expect(screen.getByText("View resume")).toHaveAttribute(
+      expect(screen.getByText("Request résumé")).toHaveAttribute(
         "href",
         "/resume",
       );

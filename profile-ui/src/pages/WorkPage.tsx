@@ -1,10 +1,10 @@
 import { SiteText } from "@/content/SiteContent";
-import { pagePath } from "@/lib/pagePath";
 import { projectPath } from "@/data/siteSettings";
 import { useSiteContent } from "@/content/siteContentContext";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import CtaBand from "@/components/CtaBand";
 import ProjectArtwork from "@/components/ProjectArtwork";
 import CaseNav from "@/components/CaseNav";
 import "@/styles/project-page.css";
@@ -103,21 +103,8 @@ export default function WorkPage() {
             </figure>
           </article>
         ))}
-        <section className="studio-section studio-closing">
-          <div>
-            <h2>
-              <SiteText id="pages.WorkPage.text.9" />
-            </h2>
-            <p>
-              <SiteText id="pages.WorkPage.text.10" />
-            </p>
-          </div>
-          <Link to={pagePath("/contact")} className="studio-button">
-            <SiteText id="pages.WorkPage.text.11" />
-            <ArrowUpRight size={20} aria-hidden="true" />
-          </Link>
-        </section>
       </div>
+      <CtaBand placement="work" />
     </div>
   );
 }

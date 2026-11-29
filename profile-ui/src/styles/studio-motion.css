@@ -1,28 +1,28 @@
 /* Studio motion: restrained, compositor-only (opacity/translate/scale). */
-:root:not([data-paradigm="kinetic"]) {
+:root:not([data-paradigm="aether"]) {
   --sm-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Route enter/exit (main carries view-transition-name: page). */
-  :root:not([data-paradigm="kinetic"])::view-transition-old(page) {
+  :root:not([data-paradigm="aether"])::view-transition-old(page) {
     animation: sm-page-out 160ms ease-in both;
   }
-  :root:not([data-paradigm="kinetic"])::view-transition-new(page) {
+  :root:not([data-paradigm="aether"])::view-transition-new(page) {
     animation: sm-page-in 220ms var(--sm-ease) both;
   }
 
   /* Hero text stagger; --i set here since markup has no index. */
-  :root:not([data-paradigm="kinetic"]) .studio-hero-name {
+  :root:not([data-paradigm="aether"]) .studio-hero-name {
     --i: 1;
   }
-  :root:not([data-paradigm="kinetic"]) .studio-hero-description {
+  :root:not([data-paradigm="aether"]) .studio-hero-description {
     --i: 2;
   }
-  :root:not([data-paradigm="kinetic"]) .studio-hero .studio-actions {
+  :root:not([data-paradigm="aether"]) .studio-hero .studio-actions {
     --i: 3;
   }
-  :root:not([data-paradigm="kinetic"])
+  :root:not([data-paradigm="aether"])
     :is(
       .studio-hero-name,
       .studio-hero-description,
@@ -32,32 +32,32 @@
   }
 
   /* Hover/press: translate/scale only. */
-  :root:not([data-paradigm="kinetic"])
+  :root:not([data-paradigm="aether"])
     :is(.studio-button, .studio-button-secondary, .studio-hero-link) {
     transition:
       transform 160ms var(--sm-ease),
       translate 160ms var(--sm-ease),
       scale 160ms var(--sm-ease);
   }
-  :root:not([data-paradigm="kinetic"])
+  :root:not([data-paradigm="aether"])
     :is(.studio-button, .studio-button-secondary):active {
     scale: 0.98;
   }
-  :root:not([data-paradigm="kinetic"]) .studio-navigation a {
+  :root:not([data-paradigm="aether"]) .studio-navigation a {
     transition: translate 160ms var(--sm-ease);
   }
-  :root:not([data-paradigm="kinetic"]) .studio-navigation a:hover {
+  :root:not([data-paradigm="aether"]) .studio-navigation a:hover {
     translate: 0 -1px;
   }
-  :root:not([data-paradigm="kinetic"]) .studio-project {
+  :root:not([data-paradigm="aether"]) .studio-project {
     transition:
       translate 240ms var(--sm-ease),
       scale 240ms var(--sm-ease);
   }
-  :root:not([data-paradigm="kinetic"]) .studio-project:hover {
+  :root:not([data-paradigm="aether"]) .studio-project:hover {
     translate: 0 -4px;
   }
-  :root:not([data-paradigm="kinetic"]) .studio-project:active {
+  :root:not([data-paradigm="aether"]) .studio-project:active {
     scale: 0.99;
   }
 }
@@ -65,7 +65,7 @@
 /* Scroll reveal: only where supported; otherwise content is simply visible. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-paradigm="kinetic"]) :is(.studio-section-heading, .studio-project) {
+    :root:not([data-paradigm="aether"]) :is(.studio-section-heading, .studio-project) {
       animation: sm-reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 35%;

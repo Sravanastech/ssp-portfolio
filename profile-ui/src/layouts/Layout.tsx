@@ -2,7 +2,6 @@ import { Suspense, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import KineticTickerBar from "@/components/KineticTickerBar";
 import AppearancePanel from "@/components/appearance/AppearancePanel";
 import PageMetadata from "@/components/PageMetadata";
 import OfflineBanner from "@/components/OfflineBanner";
@@ -14,19 +13,9 @@ import {
 } from "@/theme/CompositionContext";
 
 import { ParadigmProvider, useParadigm } from "@/theme/ParadigmContext";
-import { LazyAetherStage, LazyKineticStage } from "@/lib/stageChunks";
+import { LazyAetherStage } from "@/lib/stageChunks";
 
-// Kinetic-only and Aether-only code: Studio visitors never download these chunks.
-
-function KineticStageSlot() {
-  const { isKinetic } = useParadigm();
-  if (!isKinetic) return null;
-  return (
-    <Suspense fallback={null}>
-      <LazyKineticStage />
-    </Suspense>
-  );
-}
+// Aether-only code: Studio visitors never download this chunk.
 
 function AetherStageSlot() {
   const { isAether } = useParadigm();
@@ -81,8 +70,6 @@ export default function Layout({ children }: Props) {
           <a className="skip-link" href="#main-content">
             Skip to content
           </a>
-          <KineticTickerBar />
-          <KineticStageSlot />
           <AetherStageSlot />
           <Header />
           <AppearancePanel />

@@ -205,10 +205,7 @@
     max-width: 580px;
   }
   .studio-hero-name {
-    font-size: 1rem;
-  }
-  .studio-hero-name span {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
   }
   .studio-hero-description {
     font-size: 0.9375rem;
