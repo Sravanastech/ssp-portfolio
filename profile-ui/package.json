@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "dev:backend": "VITE_CONTENT_MODE=api vite",
+    "dev:all": "../scripts/dev.sh",
     "test": "vitest",
     "test:run": "vitest run --maxWorkers=2",
     "format:check": "prettier --check 'src/**/*.{js,jsx,ts,tsx}'",
