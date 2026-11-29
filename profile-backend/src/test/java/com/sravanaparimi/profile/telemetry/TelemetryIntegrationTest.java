@@ -279,6 +279,7 @@ class TelemetryIntegrationTest {
     } finally {
       sql.execute("ALTER TABLE accounts_x RENAME TO accounts");
     }
+    awaitServerErrors();
     var row = sql.queryForMap("SELECT * FROM telemetry_event WHERE kind='server_error'");
     assertEquals("/api/admin/health", row.get("path"));
     assertNotNull(row.get("name"));
@@ -304,25 +305,32 @@ class TelemetryIntegrationTest {
         "SELECT name || ' ' || path FROM telemetry_event WHERE kind='server_error'", String.class);
   }
 
+  /** The filter records after the response is flushed, so poll briefly for the expected row. */
+  private static List<String> awaitServerErrors() throws InterruptedException {
+    for (int i = 0; i < 40 && serverErrors().isEmpty(); i++) Thread.sleep(50);
+    Thread.sleep(100); // leave room for an (unwanted) duplicate
+    return serverErrors();
+  }
+
   @Test
   @Order(10)
   void unknownRuntimeExceptionIsRecordedExactlyOnce() throws Exception {
     get("/api/_fault/odd?q=1", "owner");
-    assertEquals(List.of("OddFailure /api/_fault/odd"), serverErrors());
+    assertEquals(List.of("OddFailure /api/_fault/odd"), awaitServerErrors());
   }
 
   @Test
   @Order(10)
   void apiErrorsHandledFiveHundredIsRecordedOnceWithRealClassName() throws Exception {
     assertEquals(500, get("/api/_fault/handled", "owner").statusCode());
-    assertEquals(List.of("IllegalStateException /api/_fault/handled"), serverErrors());
+    assertEquals(List.of("IllegalStateException /api/_fault/handled"), awaitServerErrors());
   }
 
   @Test
   @Order(10)
   void plainFiveHundredWithoutExceptionIsRecordedAsHttpStatus() throws Exception {
     assertEquals(502, get("/api/_fault/status", "owner").statusCode());
-    assertEquals(List.of("HTTP_502 /api/_fault/status"), serverErrors());
+    assertEquals(List.of("HTTP_502 /api/_fault/status"), awaitServerErrors());
   }
 
   @Test
@@ -353,6 +361,20 @@ class TelemetryIntegrationTest {
   }
 
   @Test
+  @Order(11)
+  void pruneAlsoCapsRowCountKeepingNewest() {
+    var svc = new TelemetryService(sql, () -> 3_600_001L, 3);
+    for (int i = 0; i < 5; i++) insertVital("LCP", i, "good", "/", 0);
+    // clock starts at 3_600_001 inside the ctor, so advance by constructing with a lagging clock
+    long[] now = {0};
+    svc = new TelemetryService(sql, () -> now[0], 3);
+    now[0] = 3_600_001L;
+    svc.pruneIfDue();
+    var kept = sql.queryForList("SELECT value FROM telemetry_event ORDER BY id", Double.class);
+    assertEquals(List.of(2.0, 3.0, 4.0), kept);
+  }
+
+  @Test
   @Order(12)
   void lockdownPolicyExists() {
     assertEquals(
@@ -367,7 +389,7 @@ class TelemetryIntegrationTest {
 
   @Test
   @Order(99)
-  void rateLimitReturns429AfterSixtyRequests() throws Exception {
+  void rateLimitReturns429AfterTenRequests() throws Exception {
     int limited = 0;
     for (int i = 0; i < 80 && limited == 0; i++) {
       var r = post(batch(vital("LCP", 1, "good", "/")));
@@ -376,6 +398,6 @@ class TelemetryIntegrationTest {
         assertTrue(r.headers().firstValue("Retry-After").isPresent());
       }
     }
-    assertTrue(limited > 0 && limited <= 60, "limited at " + limited);
+    assertTrue(limited > 0 && limited <= 10, "limited at " + limited);
   }
 }

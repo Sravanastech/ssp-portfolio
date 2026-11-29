@@ -20,16 +20,31 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 public class TelemetryController {
   static final int MAX_BODY_BYTES = 16 * 1024;
-  static final int PER_MINUTE = 60;
+  static final int PER_MINUTE = 10;
+  /** Events (not requests) stored per minute across all clients; protects the free DB quota. */
+  static final int GLOBAL_EVENTS_PER_MINUTE = 600;
+  private static final String GLOBAL_KEY = "all";
 
   private final TelemetryService service;
   private final ClientIp clientIp;
-  private final RequestThrottle throttle =
-      new RequestThrottle(PER_MINUTE, 10_000, System::nanoTime);
+  private final RequestThrottle throttle;
+  private final RequestThrottle global;
   /** Random per process, never persisted: client keys cannot be recomputed or linked later. */
   private final byte[] salt = new byte[16];
 
+  @org.springframework.beans.factory.annotation.Autowired
   public TelemetryController(TelemetryService service, ClientIp clientIp) {
+    this(service, clientIp, PER_MINUTE, GLOBAL_EVENTS_PER_MINUTE, System::nanoTime);
+  }
+
+  TelemetryController(
+      TelemetryService service,
+      ClientIp clientIp,
+      int perClientPerMinute,
+      int globalEventsPerMinute,
+      java.util.function.LongSupplier nanos) {
+    this.throttle = new RequestThrottle(perClientPerMinute, 10_000, nanos);
+    this.global = new RequestThrottle(globalEventsPerMinute, 1, nanos);
     this.service = service;
     this.clientIp = clientIp;
     new SecureRandom().nextBytes(salt);
@@ -52,8 +67,18 @@ public class TelemetryController {
     } catch (IllegalArgumentException e) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Check the submitted fields");
     }
-    service.ingest(batch);
+    service.ingest(withinGlobalBudget(batch));
     return ResponseEntity.accepted().cacheControl(CacheControl.noStore()).build();
+  }
+
+  /** Over budget: silently drop the remaining events (the caller still gets 202). */
+  private TelemetryParser.Batch withinGlobalBudget(TelemetryParser.Batch batch) {
+    var kept = new java.util.ArrayList<TelemetryParser.Event>();
+    for (var e : batch.events()) {
+      if (global.tryAcquire(GLOBAL_KEY) != 0) break;
+      kept.add(e);
+    }
+    return new TelemetryParser.Batch(batch.release(), batch.device(), kept);
   }
 
   private String key(HttpServletRequest request) {

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 public class TelemetryService {
   private static final Logger LOG = LoggerFactory.getLogger(TelemetryService.class);
   static final int RETENTION_DAYS = 30;
+  static final int MAX_ROWS = 50_000;
   private static final long PRUNE_EVERY_MILLIS = Duration.ofHours(1).toMillis();
   private static final String INSERT =
       "INSERT INTO telemetry_event(kind,name,value,rating,path,message,source,line,col,stack,"
@@ -21,16 +22,22 @@ public class TelemetryService {
 
   private final JdbcTemplate db;
   private final LongSupplier clock;
+  private final int maxRows;
   private final AtomicLong lastPrune;
 
   @org.springframework.beans.factory.annotation.Autowired
   public TelemetryService(JdbcTemplate db) {
-    this(db, System::currentTimeMillis);
+    this(db, System::currentTimeMillis, MAX_ROWS);
   }
 
   TelemetryService(JdbcTemplate db, LongSupplier clock) {
+    this(db, clock, MAX_ROWS);
+  }
+
+  TelemetryService(JdbcTemplate db, LongSupplier clock, int maxRows) {
     this.db = db;
     this.clock = clock;
+    this.maxRows = maxRows;
     this.lastPrune = new AtomicLong(clock.getAsLong());
   }
 
@@ -72,15 +79,17 @@ public class TelemetryService {
     }
   }
 
-  /** At most once per hour per process, on ingest. Failures are swallowed. */
+  /** At most once per hour per process, on ingest: 30-day retention plus a hard row cap. */
   void pruneIfDue() {
     long now = clock.getAsLong();
     long last = lastPrune.get();
     if (now - last < PRUNE_EVERY_MILLIS || !lastPrune.compareAndSet(last, now)) return;
     try {
       db.update(
-          "DELETE FROM telemetry_event WHERE created_at < now() - make_interval(days => ?)",
-          RETENTION_DAYS);
+          "DELETE FROM telemetry_event WHERE created_at < now() - make_interval(days => ?)"
+              + " OR id <= (SELECT id FROM telemetry_event ORDER BY id DESC OFFSET ? LIMIT 1)",
+          RETENTION_DAYS,
+          maxRows);
     } catch (RuntimeException e) {
       LOG.warn("telemetry prune failed: {}", e.getClass().getSimpleName());
     }

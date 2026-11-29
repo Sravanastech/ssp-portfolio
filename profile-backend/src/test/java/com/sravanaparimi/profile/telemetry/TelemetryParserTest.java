@@ -119,4 +119,22 @@ class TelemetryParserTest {
   void twentyEventsAreAccepted() {
     assertEquals(20, parse(batch(java.util.Collections.nCopies(20, vital("")).toArray(String[]::new))).events().size());
   }
+
+  @Test
+  void urlQueriesAndFragmentsAreStrippedFromMessageAndStack() {
+    String json =
+        "{\"kind\":\"error\",\"message\":\"fail https://x.com/a/b?token=abc&u=1 then http://y.org/p#frag end\","
+            + "\"stack\":\"at https://x.com/app.js?v=9:1:2\\n at (https://x.com/z#q)\",\"path\":\"/\"}";
+    var e = parse(batch(json)).events().getFirst();
+    assertEquals("fail https://x.com/a/b then http://y.org/p end", e.message());
+    assertFalse(e.stack().contains("v=9"));
+    assertFalse(e.stack().contains("#q"));
+    assertTrue(e.stack().contains("https://x.com/app.js"));
+  }
+
+  @Test
+  void pathIsRedactedToo() {
+    var e = parse(batch(vital("").replace("\"/\"", "\"/u/a@b.com/1234567/ok\""))).events().getFirst();
+    assertEquals("/u/[redacted]/[redacted]/ok", e.path());
+  }
 }
