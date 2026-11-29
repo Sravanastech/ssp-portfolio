@@ -8,6 +8,7 @@ const ids = [
   "workforce-modernization",
   "ecommerce-shopify-vue",
   "business-web-applications",
+  "this-site",
 ];
 
 describe("ProjectArtwork", () => {

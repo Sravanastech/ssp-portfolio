@@ -315,6 +315,65 @@ const diagrams: Record<string, Diagram> = {
       </>
     ),
   },
+  "this-site": {
+    kicker: "EDITOR TO LIVE SITE",
+    label:
+      "Diagram: a block editor publishes through GitHub to the static site, which calls a small API backed by Supabase.",
+    body: (
+      <>
+        <rect
+          className="pa-card"
+          x="20"
+          y="56"
+          width="320"
+          height="48"
+          rx="8"
+        />
+        <text className="pa-text" x="36" y="85">
+          Block editor
+        </text>
+        <path className="pa-flow pa-route" d="M180 104V124" />
+        <Chevron x={180} y={124} dir="down" />
+        <rect
+          className="pa-card"
+          x="20"
+          y="132"
+          width="320"
+          height="48"
+          rx="8"
+        />
+        <text className="pa-text" x="36" y="161">
+          Publish via GitHub
+        </text>
+        <path className="pa-flow pa-route" d="M180 180V200" />
+        <Chevron x={180} y={200} dir="down" />
+        <rect
+          className="pa-blue"
+          x="20"
+          y="208"
+          width="150"
+          height="48"
+          rx="8"
+        />
+        <text className="pa-on-blue" x="95" y="237" textAnchor="middle">
+          Static site
+        </text>
+        <path className="pa-flow pa-route" d="M170 232H190" />
+        <Chevron x={190} y={232} />
+        <rect
+          className="pa-lime"
+          x="198"
+          y="208"
+          width="142"
+          height="48"
+          rx="8"
+        />
+        <text className="pa-on-lime" x="269" y="237" textAnchor="middle">
+          API + Supabase
+        </text>
+      </>
+    ),
+  },
   "business-web-applications": {
     kicker: "INTERFACE, API AND TESTS",
     label:

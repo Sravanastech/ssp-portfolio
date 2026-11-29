@@ -13,6 +13,7 @@
 - [Employee timekeeping and leave](https://sravanasparimi.com/work/employee-timekeeping-leave/): FISA-OPA. React redesign of timekeeping and leave interfaces.
 - [Retail eCommerce storefront](https://sravanasparimi.com/work/retail-ecommerce-storefront/): ICF Next Global. Storefront from discovery to checkout with Vue and Shopify Liquid.
 - [Business and commerce web applications](https://sravanasparimi.com/work/business-commerce-web-applications/): Earth7 Consulting LLC. Interfaces and Java API integration with automated tests.
+- [This portfolio](https://sravanasparimi.com/work/this-site/): Personal project. How this site is built: static front end, Cloud Run API, block CMS and a GitHub publishing pipeline.
 
 ## Notes
 - The resume is available only to signed-in visitors at https://sravanasparimi.com/resume.

@@ -109,8 +109,8 @@ export default function SystemStudio() {
       aria-label="My engineering workflow"
     >
       <div className="workflow-intro">
-        <h2>From idea to production.</h2>
-        <p>Architecture. Execution. Ownership.</p>
+        <h2>How I work</h2>
+        <p>Five stages, from first requirements to a release the team can maintain.</p>
       </div>
       <div className="system-model workflow-model" data-layer={active}>
         <svg
@@ -238,7 +238,7 @@ export default function SystemStudio() {
           </div>
         </div>
       </div>
-      <p className="workflow-caption">Select a stage to explore my approach.</p>
+      <p className="workflow-caption">Select a stage to read more about it.</p>
     </section>
   );
 }
