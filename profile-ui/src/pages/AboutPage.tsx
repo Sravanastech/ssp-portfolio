@@ -105,7 +105,6 @@ const AboutPage = () => {
             </div>
             <ExperienceTimeline items={experiences} />
           </section>
-
         </div>
         <CtaBand placement="about" />
       </div>

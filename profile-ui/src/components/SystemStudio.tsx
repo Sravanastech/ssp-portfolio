@@ -110,7 +110,10 @@ export default function SystemStudio() {
     >
       <div className="workflow-intro">
         <h2>How I work</h2>
-        <p>Five stages, from first requirements to a release the team can maintain.</p>
+        <p>
+          Five stages, from first requirements to a release the team can
+          maintain.
+        </p>
       </div>
       <div className="system-model workflow-model" data-layer={active}>
         <svg

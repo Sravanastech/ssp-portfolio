@@ -127,8 +127,7 @@ const stories: (Omit<CaseStudy, "technologies"> & {
     outcome:
       "Content changes go from the editor to the live site through one pipeline, with infrastructure costing nothing per month. The suite has 282 backend, 542 UI and 172 end-to-end tests, and Lighthouse CI gates the build.",
     flow: ["Block editor", "Publish via GitHub", "Static site"],
-    flowNote:
-      "Conceptual publishing flow; not a full architecture diagram.",
+    flowNote: "Conceptual publishing flow; not a full architecture diagram.",
     technologies: [
       "React",
       "TypeScript",
@@ -196,7 +195,10 @@ const stories: (Omit<CaseStudy, "technologies"> & {
       { label: "Backend tests", after: "282" },
       { label: "UI tests", after: "542" },
       { label: "End-to-end tests", after: "172" },
-      { label: "Performance and accessibility", after: "Gated by Lighthouse CI" },
+      {
+        label: "Performance and accessibility",
+        after: "Gated by Lighthouse CI",
+      },
     ],
   },
 ];
