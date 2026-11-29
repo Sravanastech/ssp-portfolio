@@ -11,6 +11,7 @@ describe("routeMeta", () => {
     ["/admin/people", "People"],
     ["/admin/settings/team", "Team"],
     ["/admin/settings/audit", "Audit log"],
+    ["/admin/health", "Site health"],
   ])("%s -> %s", (path, title) => {
     const m = routeMeta(path);
     expect(m.title).toBe(title);

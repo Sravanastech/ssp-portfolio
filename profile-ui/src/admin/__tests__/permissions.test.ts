@@ -28,6 +28,7 @@ describe("visibleNav", () => {
       "People",
       "Team",
       "Audit log",
+      "Site health",
     ]);
   });
   it("drops groups with no permitted items", () => {

@@ -25,6 +25,13 @@ const META: { test: RegExp; meta: RouteMeta }[] = [
     },
   },
   {
+    test: /^\/admin\/health\/?$/,
+    meta: {
+      title: "Site health",
+      breadcrumb: ["Admin", "Settings", "Site health"],
+    },
+  },
+  {
     test: /^\/admin\/?$/,
     meta: { title: "Home", breadcrumb: ["Admin", "Home"] },
   },

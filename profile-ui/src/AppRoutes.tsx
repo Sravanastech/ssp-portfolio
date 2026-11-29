@@ -16,6 +16,7 @@ const AccountPage = lazy(() => import("./pages/AccountPage"));
 const AdminShell = lazy(() => import("./admin/AdminShell"));
 const TeamPage = lazy(() => import("./admin/TeamPage"));
 const AuditPage = lazy(() => import("./admin/AuditPage"));
+const SiteHealthPage = lazy(() => import("./admin/health/SiteHealthPage"));
 const InviteAcceptPage = lazy(() => import("./admin/InviteAcceptPage"));
 const AdminHomePage = lazy(() => import("./admin/AdminHomePage"));
 const ContentPage = lazy(() => import("./admin/ContentPage"));
@@ -49,6 +50,7 @@ const AppRoutes = () => {
           <Route path="people" element={<PeoplePage />} />
           <Route path="settings/team" element={<TeamPage />} />
           <Route path="settings/audit" element={<AuditPage />} />
+          <Route path="health" element={<SiteHealthPage />} />
           <Route
             path="team"
             element={<Navigate to={DEFINED_ROUTES.ADMIN_TEAM} replace />}
