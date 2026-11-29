@@ -47,7 +47,8 @@ public class SecurityConfiguration {
                         "/api/site",
                         "/api/contact",
                         "/api/media/public/**",
-                        "/api/public/releases/**")
+                        "/api/public/releases/**",
+                        "/api/public/telemetry")
                     .permitAll()
                     .requestMatchers("/api/**")
                     .authenticated()

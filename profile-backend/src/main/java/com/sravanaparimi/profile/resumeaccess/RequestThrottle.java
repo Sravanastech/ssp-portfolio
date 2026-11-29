@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.function.LongSupplier;
 
 /** Cheap in-memory token bucket per key. The map is bounded; least recently used keys are evicted. */
-final class RequestThrottle {
+public final class RequestThrottle {
   private static final long NANOS_PER_MINUTE = 60_000_000_000L;
 
   private static final class Bucket {
@@ -18,7 +18,7 @@ final class RequestThrottle {
   private final LongSupplier nanos;
   private final Map<String, Bucket> buckets;
 
-  RequestThrottle(int perMinute, int maxKeys, LongSupplier nanos) {
+  public RequestThrottle(int perMinute, int maxKeys, LongSupplier nanos) {
     this.perMinute = perMinute;
     this.nanos = nanos;
     this.buckets =
@@ -31,7 +31,7 @@ final class RequestThrottle {
   }
 
   /** Returns 0 when allowed, otherwise the number of seconds until a token is available. */
-  synchronized long tryAcquire(String key) {
+  public synchronized long tryAcquire(String key) {
     long now = nanos.getAsLong();
     Bucket b = buckets.get(key);
     if (b == null) {
