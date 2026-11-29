@@ -82,12 +82,12 @@ function FuiCommandPaletteDialog({
   }, [caseStudies, selectedTech, tokens]);
 
   const commands = useMemo<PaletteCommand[]>(() => {
-    const nextThemeLabel = fuiTheme === "void" ? "CLEANROOM" : "VOID";
+    const nextThemeLabel = fuiTheme === "void" ? "Light" : "Dark";
     const allCommands: PaletteCommand[] = [
       {
         id: "toggle-fui-theme",
-        label: `Switch FUI Theme (${nextThemeLabel})`,
-        category: "THEME",
+        label: `Switch to ${nextThemeLabel} theme`,
+        category: "Theme",
         keywords: `theme void cleanroom light dark ${nextThemeLabel}`,
         run: () => {
           setTheme(fuiTheme === "void" ? "sunrise" : "midnight");
@@ -95,8 +95,8 @@ function FuiCommandPaletteDialog({
       },
       {
         id: "open-appearance",
-        label: "Appearance…",
-        category: "THEME",
+        label: "Appearance settings…",
+        category: "Theme",
         keywords: "appearance style theme motion settings customize",
         run: () => {
           onClose();
@@ -106,8 +106,8 @@ function FuiCommandPaletteDialog({
       },
       {
         id: "copy-email",
-        label: `Copy Contact Email (${profile.email})`,
-        category: "COMMS",
+        label: `Copy email address (${profile.email})`,
+        category: "Contact",
         keywords: `copy contact email mail ${profile.email}`,
         badge: copied ? "COPIED_TO_CLIPBOARD" : undefined,
         run: () => {
@@ -124,8 +124,8 @@ function FuiCommandPaletteDialog({
       },
       {
         id: "open-work",
-        label: "Open Work & Case Studies",
-        category: "ROUTE",
+        label: "Work and case studies",
+        category: "Go to",
         keywords: "work projects portfolio case studies",
         run: () => {
           void navigate("/work");
@@ -134,8 +134,8 @@ function FuiCommandPaletteDialog({
       },
       {
         id: "open-about",
-        label: "Open About & Career Log",
-        category: "ROUTE",
+        label: "About and career",
+        category: "Go to",
         keywords: "about bio background experience career",
         run: () => {
           void navigate("/about");
@@ -144,8 +144,8 @@ function FuiCommandPaletteDialog({
       },
       {
         id: "open-resume",
-        label: "Open Resume",
-        category: "ROUTE",
+        label: "Résumé",
+        category: "Go to",
         keywords: "resume cv pdf experience career",
         run: () => {
           void navigate("/resume");
@@ -154,8 +154,8 @@ function FuiCommandPaletteDialog({
       },
       {
         id: "open-contact",
-        label: "Contact / Inquiry",
-        category: "ROUTE",
+        label: "Get in touch",
+        category: "Go to",
         keywords: "contact inquiry message hire reach out",
         run: () => {
           void navigate("/contact");
@@ -164,21 +164,11 @@ function FuiCommandPaletteDialog({
       },
       {
         id: "paradigm-studio",
-        label: "Switch Paradigm: Studio",
-        category: "MODE",
-        keywords: "paradigm mode studio editorial",
+        label: "Turn off Experience mode",
+        category: "Display",
+        keywords: "experience mode cinematic studio simple",
         run: () => {
           setParadigm("studio");
-          onClose();
-        },
-      },
-      {
-        id: "paradigm-kinetic",
-        label: "Switch Paradigm: Kinetic",
-        category: "MODE",
-        keywords: "paradigm mode kinetic maximalist",
-        run: () => {
-          setParadigm("kinetic");
           onClose();
         },
       },
@@ -277,7 +267,7 @@ function FuiCommandPaletteDialog({
         className="fui-palette"
         role="dialog"
         aria-modal="true"
-        aria-label="System command palette"
+        aria-label="Command menu"
       >
         <div className="fui-palette-search">
           <span className="fui-palette-prompt" aria-hidden="true">
@@ -346,9 +336,9 @@ function FuiCommandPaletteDialog({
 
         <div className="fui-palette-results">
           {filteredStudies.length > 0 ? (
-            <section className="fui-palette-group" aria-label="Mission Modules">
+            <section className="fui-palette-group" aria-label="Case studies">
               <div className="fui-palette-group-label">
-                <span>Mission Modules</span>
+                <span>Case studies</span>
                 <span>
                   {String(filteredStudies.length).padStart(2, "0")} /{" "}
                   {String(caseStudies.length).padStart(2, "0")}
@@ -388,9 +378,9 @@ function FuiCommandPaletteDialog({
           ) : null}
 
           {commands.length > 0 ? (
-            <section className="fui-palette-group" aria-label="System Commands">
+            <section className="fui-palette-group" aria-label="Commands">
               <div className="fui-palette-group-label">
-                <span>System Commands</span>
+                <span>Commands</span>
                 <span>{String(commands.length).padStart(2, "0")}</span>
               </div>
               <ul className="fui-palette-list">
@@ -433,15 +423,15 @@ function FuiCommandPaletteDialog({
 
           {!hasResults ? (
             <p className="fui-palette-empty" role="status">
-              NO_MATCHING_RECORDS
+              No matches
             </p>
           ) : null}
         </div>
 
         <div className="fui-palette-footer" aria-hidden="true">
-          <span>↑↓ NAVIGATE</span>
-          <span>↵ EXECUTE</span>
-          <span>ESC CLOSE</span>
+          <span>↑↓ Move</span>
+          <span>↵ Select</span>
+          <span>Esc Close</span>
         </div>
       </div>
     </div>

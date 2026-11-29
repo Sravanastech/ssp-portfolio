@@ -28,7 +28,7 @@ function SystemArchitectureFlow({ study }: { study: CaseStudy }) {
 
   return (
     <div className="fui-dossier-arch">
-      <div className="fui-section-label">SYSTEM_ARCHITECTURE // FLOW</div>
+      <div className="fui-section-label">How it fits together</div>
       <svg
         className="fui-arch-svg"
         viewBox={`0 0 ${svgWidth} ${svgHeight}`}
@@ -68,7 +68,7 @@ function SystemArchitectureFlow({ study }: { study: CaseStudy }) {
                 fontFamily="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
                 letterSpacing="0.12em"
               >
-                {`NODE // 0${i + 1}`}
+                {`Step ${i + 1}`}
               </text>
               <text
                 x={x + NODE_WIDTH / 2}
@@ -130,7 +130,7 @@ export function FuiDossierModal({
 
   if (!study) return null;
 
-  const projectCode = `PRJ // ${String(index + 1).padStart(2, "0")}`;
+  const projectCode = `Case study ${String(index + 1).padStart(2, "0")}`;
 
   return (
     <div

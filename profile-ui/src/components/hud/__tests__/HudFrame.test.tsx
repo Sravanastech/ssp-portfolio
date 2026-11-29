@@ -43,7 +43,7 @@ describe("HudFrame", () => {
     vi.useRealTimers();
   });
 
-  it("renders the perimeter frame with all 4 corner brackets, crosshairs, status, and scroll telemetry", () => {
+  it("renders the perimeter frame with all 4 corner brackets, and crosshairs without fake telemetry", () => {
     const { container } = render(
       <HudFrame
         fuiTheme="void"
@@ -79,11 +79,15 @@ describe("HudFrame", () => {
     }
 
     expect(screen.getByText("SAN FRANCISCO // 37.7749N")).toBeInTheDocument();
-    expect(screen.getByText("SYS.NOMINAL // 60FPS")).toBeInTheDocument();
-    expect(screen.getByText("SCROLL // 000%")).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Page frame and site controls" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/SYS\.NOMINAL|60FPS|SCROLL \/\//)).toBeNull();
+    expect(screen.queryByLabelText("Live UTC clock")).toBeNull();
+    expect(container.querySelector(".fui-hud-clock")).toBeNull();
   });
 
-  it("shows the VOID / CLEANROOM state and opens the appearance panel on click", () => {
+  it("shows the Dark / Light state and opens the appearance panel on click", () => {
     const onOpenAppearance = vi.fn();
     render(
       <HudFrame
@@ -99,8 +103,8 @@ describe("HudFrame", () => {
     });
     expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
     expect(trigger).toHaveAttribute("data-state", "void");
-    expect(trigger).toHaveTextContent("VOID");
-    expect(trigger).toHaveTextContent("CLEANROOM");
+    expect(trigger).toHaveTextContent("Dark");
+    expect(trigger).toHaveTextContent("Light");
 
     fireEvent.click(trigger);
     expect(onOpenAppearance).toHaveBeenCalledTimes(1);
@@ -121,68 +125,12 @@ describe("HudFrame", () => {
     expect(dock).toHaveStyle({ pointerEvents: "auto" });
 
     const cmdBtn = screen.getByRole("button", {
-      name: "Open system command palette",
+      name: "Open the command menu",
     });
     expect(cmdBtn).toHaveTextContent("⌘K");
 
     fireEvent.click(cmdBtn);
     expect(onOpenCommand).toHaveBeenCalledTimes(1);
-  });
-
-  it("updates live UTC clock every 1s via ref and scroll telemetry via passive RAF", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-01-01T12:34:56.000Z"));
-
-    const frames: FrameRequestCallback[] = [];
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
-      frames.push(cb);
-      return frames.length;
-    });
-
-    Object.defineProperty(document.documentElement, "scrollHeight", {
-      configurable: true,
-      value: 2000,
-    });
-    Object.defineProperty(window, "innerHeight", {
-      configurable: true,
-      value: 1000,
-    });
-    Object.defineProperty(window, "scrollY", {
-      configurable: true,
-      value: 0,
-    });
-
-    render(
-      <HudFrame
-        fuiTheme="void"
-        onOpenAppearance={vi.fn()}
-        onOpenCommand={vi.fn()}
-        locationLabel="NYC"
-      />,
-    );
-
-    expect(screen.getByLabelText("Live UTC clock")).toHaveTextContent(
-      "12:34:56 UTC",
-    );
-
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
-    expect(screen.getByLabelText("Live UTC clock")).toHaveTextContent(
-      "12:34:57 UTC",
-    );
-
-    Object.defineProperty(window, "scrollY", {
-      configurable: true,
-      value: 500,
-    });
-    act(() => {
-      window.dispatchEvent(new Event("scroll"));
-      window.dispatchEvent(new Event("scroll"));
-    });
-    expect(frames).toHaveLength(1);
-    act(() => frames[0](0));
-    expect(screen.getByText("SCROLL // 050%")).toBeInTheDocument();
   });
 });
 

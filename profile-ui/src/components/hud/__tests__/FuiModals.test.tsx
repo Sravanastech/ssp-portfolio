@@ -33,7 +33,7 @@ describe("FuiDossierModal", () => {
 
     const dialog = screen.getByRole("dialog", { name: study.name });
     expect(dialog).toHaveAttribute("aria-modal", "true");
-    expect(screen.getByText("PRJ // 01")).toBeInTheDocument();
+    expect(screen.getByText("Case study 01")).toBeInTheDocument();
     expect(
       screen.getByText(`${study.organization} · ${study.role}`),
     ).toBeInTheDocument();
@@ -172,17 +172,17 @@ describe("FuiCommandPalette", () => {
     const { rerender } = render(ui("void"));
 
     fireEvent.click(
-      screen.getByRole("button", { name: /Switch FUI Theme \(CLEANROOM\)/i }),
+      screen.getByRole("button", { name: /Switch to Light theme/i }),
     );
     expect(setTheme).toHaveBeenLastCalledWith("sunrise");
 
     rerender(ui("cleanroom"));
     fireEvent.click(
-      screen.getByRole("button", { name: /Switch FUI Theme \(VOID\)/i }),
+      screen.getByRole("button", { name: /Switch to Dark theme/i }),
     );
     expect(setTheme).toHaveBeenLastCalledWith("midnight");
 
-    fireEvent.click(screen.getByRole("button", { name: /Appearance…/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Appearance settings…/ }));
     expect(onClose).toHaveBeenCalled();
     vi.runAllTimers();
     expect(onOpenAppearance).toHaveBeenCalledTimes(1);
@@ -190,7 +190,7 @@ describe("FuiCommandPalette", () => {
 
     const copyBtn = screen.getByRole("button", {
       name: new RegExp(
-        `Copy Contact Email \\(${staticContent.profile.email}\\)`,
+        `Copy email address \\(${staticContent.profile.email}\\)`,
         "i",
       ),
     });
