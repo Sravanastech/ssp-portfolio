@@ -273,14 +273,14 @@ class TelemetryIntegrationTest {
   @Test
   @Order(9)
   void serverErrorIsRecordedOnForced500() throws Exception {
-    sql.execute("ALTER TABLE site_state RENAME TO site_state_x");
+    sql.execute("ALTER TABLE accounts RENAME TO accounts_x");
     try {
-      assertEquals(500, get("/api/site?x=1", null).statusCode());
+      assertEquals(500, get("/api/admin/health?days=7", "owner").statusCode());
     } finally {
-      sql.execute("ALTER TABLE site_state_x RENAME TO site_state");
+      sql.execute("ALTER TABLE accounts_x RENAME TO accounts");
     }
     var row = sql.queryForMap("SELECT * FROM telemetry_event WHERE kind='server_error'");
-    assertEquals("/api/site", row.get("path"));
+    assertEquals("/api/admin/health", row.get("path"));
     assertNotNull(row.get("name"));
     assertNull(row.get("message"));
     assertNull(row.get("stack"));
@@ -289,13 +289,13 @@ class TelemetryIntegrationTest {
   @Test
   @Order(10)
   void serverErrorInsertFailureNeverBreaksResponse() throws Exception {
-    sql.execute("ALTER TABLE site_state RENAME TO site_state_x");
+    sql.execute("ALTER TABLE accounts RENAME TO accounts_x");
     sql.execute("ALTER TABLE telemetry_event RENAME TO telemetry_event_x");
     try {
-      assertEquals(500, get("/api/site", null).statusCode());
+      assertEquals(500, get("/api/admin/health", "owner").statusCode());
     } finally {
       sql.execute("ALTER TABLE telemetry_event_x RENAME TO telemetry_event");
-      sql.execute("ALTER TABLE site_state_x RENAME TO site_state");
+      sql.execute("ALTER TABLE accounts_x RENAME TO accounts");
     }
   }
 

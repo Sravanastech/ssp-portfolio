@@ -27,13 +27,17 @@ public class ApiErrors {
     }
   }
 
-  /** Any other unhandled application exception: a 500 that is recorded, with no detail leaked. */
-  @ExceptionHandler(RuntimeException.class)
+  /**
+   * Server faults that previously fell through to the container's 500: recorded for the Site health
+   * page, no detail leaked. Client-error exceptions keep Spring's own mapping.
+   */
+  @ExceptionHandler({
+    org.springframework.dao.DataAccessException.class,
+    IllegalStateException.class,
+    NullPointerException.class,
+    java.io.UncheckedIOException.class
+  })
   ResponseEntity<ProblemDetail> unexpected(RuntimeException ex, HttpServletRequest request) {
-    if (ex instanceof org.springframework.security.access.AccessDeniedException
-        || ex instanceof org.springframework.security.core.AuthenticationException
-        || org.springframework.core.annotation.AnnotatedElementUtils.hasAnnotation(
-            ex.getClass(), ResponseStatus.class)) throw ex;
     record(request, ex);
     return ResponseEntity.status(500)
         .cacheControl(CacheControl.noStore())
