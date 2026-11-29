@@ -4,6 +4,7 @@ import {
   initTelemetry,
   rateVital,
   resetTelemetryForTests,
+  scrubUrls,
   telemetryAllowed,
 } from "../telemetry";
 
@@ -71,6 +72,18 @@ describe("telemetryAllowed", () => {
     expect(telemetryAllowed()).toBe(false);
     vi.stubGlobal("navigator", { doNotTrack: "0" });
     expect(telemetryAllowed()).toBe(true);
+  });
+});
+
+describe("scrubUrls", () => {
+  it("drops query strings and fragments from URLs in free text", () => {
+    expect(
+      scrubUrls(
+        "Failed https://x.auth0.com/authorize?code=abc&state=1 at https://a.b/c.js#L2 (https://a.b/d?t=9)",
+      ),
+    ).toBe(
+      "Failed https://x.auth0.com/authorize at https://a.b/c.js (https://a.b/d)",
+    );
   });
 });
 

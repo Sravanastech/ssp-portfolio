@@ -46,6 +46,9 @@ export type ErrorSample = {
 };
 
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n) : s);
+/** Drops query strings and fragments from URLs inside free text (tokens often live there). */
+export const scrubUrls = (s: string) =>
+  s.replace(/(https?:\/\/[^\s?#]+)[?#][^\s)]*/g, "$1");
 
 function toPath(source: string): string {
   try {
@@ -71,13 +74,13 @@ export function buildEvents(vitals: VitalSample[], errors: ErrorSample[]) {
   for (const e of errors) {
     const event: Record<string, unknown> = {
       kind: "error",
-      message: clip(e.message, 300),
+      message: clip(scrubUrls(e.message), 300),
       path: clip(e.path, 200),
     };
     if (e.source) event.source = clip(toPath(e.source), 200);
     if (Number.isFinite(e.line)) event.line = e.line;
     if (Number.isFinite(e.col)) event.col = e.col;
-    if (e.stack) event.stack = clip(e.stack, 2000);
+    if (e.stack) event.stack = clip(scrubUrls(e.stack), 2000);
     events.push(event);
   }
   return events.slice(0, MAX_EVENTS);
