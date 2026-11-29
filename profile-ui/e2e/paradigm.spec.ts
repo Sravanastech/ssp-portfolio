@@ -15,6 +15,7 @@ const ROUTES = [
   "/work/retail-ecommerce-storefront",
   "/contact",
   "/privacy",
+  "/accessibility",
   "/termsconditions",
 ];
 

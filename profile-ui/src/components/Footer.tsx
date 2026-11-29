@@ -54,6 +54,9 @@ export default function Footer() {
             <PrefetchLink to={pagePath("/privacy")}>
               <SiteText id="components.Footer.text.14" />
             </PrefetchLink>
+            <PrefetchLink to={pagePath("/accessibility")}>
+              Accessibility
+            </PrefetchLink>
             <PrefetchLink to={pagePath("/termsconditions")}>
               <SiteText id="components.Footer.text.15" />
             </PrefetchLink>

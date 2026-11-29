@@ -11,6 +11,7 @@ import AboutPage from "./pages/AboutPage";
 import WorkPage from "./pages/WorkPage";
 import ContactPage from "./pages/ContactPage";
 import PrivacyPage from "./pages/PrivacyPage";
+import AccessibilityPage from "./pages/AccessibilityPage";
 import TermsAndConditions from "./pages/TermsAndConditions";
 import ProjectPage from "./pages/ProjectPage";
 import ErrorPage from "./pages/ErrorPage";
@@ -36,6 +37,7 @@ const pages: Record<string, React.ComponentType> = {
   "/work": WorkPage,
   "/contact": ContactPage,
   "/privacy": PrivacyPage,
+  "/accessibility": AccessibilityPage,
   "/termsconditions": TermsAndConditions,
 };
 /** Indexable routes (static pages and project pages). The 404 page is written separately. */

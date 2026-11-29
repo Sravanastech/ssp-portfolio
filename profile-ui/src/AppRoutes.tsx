@@ -9,6 +9,7 @@ const AboutPage = routeComponent("/about");
 const WorkPage = routeComponent("/work");
 const ProjectPage = routeComponent("/work/:slug");
 const PrivacyPage = routeComponent("/privacy");
+const AccessibilityPage = routeComponent("/accessibility");
 const TermsAndConditionsPage = routeComponent("/termsconditions");
 const ContactPage = routeComponent("/contact");
 const ResumePage = routeComponent("/resume");
@@ -71,6 +72,10 @@ const AppRoutes = () => {
           <Route path={DEFINED_ROUTES.WORK_PROJECT} element={<ProjectPage />} />
           <Route path={DEFINED_ROUTES.CONTACT} element={<ContactPage />} />
           <Route path={DEFINED_ROUTES.PRIVACY} element={<PrivacyPage />} />
+          <Route
+            path={DEFINED_ROUTES.ACCESSIBILITY}
+            element={<AccessibilityPage />}
+          />
           <Route
             path={DEFINED_ROUTES.TERMS}
             element={<TermsAndConditionsPage />}

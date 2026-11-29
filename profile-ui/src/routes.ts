@@ -8,6 +8,7 @@ export const DEFINED_ROUTES = {
   WORK_PROJECT: "/work/:slug",
   CONTACT: "/contact",
   PRIVACY: "/privacy",
+  ACCESSIBILITY: "/accessibility",
   TERMS: "/termsconditions",
   ACCOUNT: "/account",
   ADMIN: "/admin",

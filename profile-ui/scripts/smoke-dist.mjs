@@ -31,7 +31,7 @@ async function workSlugs() {
   return [...slugs];
 }
 
-const routes = ["/", "/about/", "/work/", ...(await workSlugs()).map((s) => `/work/${s}/`)];
+const routes = ["/", "/about/", "/work/", "/accessibility/", ...(await workSlugs()).map((s) => `/work/${s}/`)];
 const failures = [];
 for (const route of routes) {
   const file = resolve(dist, `.${route}`, "index.html");
