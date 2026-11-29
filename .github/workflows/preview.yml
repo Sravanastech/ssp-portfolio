@@ -1,0 +1,85 @@
+name: Preview
+
+# Firebase Hosting preview channel pr-<n> (expires in 7 days) for same-repo pull requests only.
+# Fork PRs never get secrets or cloud credentials, so they are skipped. Content is the bundled
+# content (no release snapshot). If workload identity refuses this ref, the job warns and passes.
+on:
+  pull_request:
+    branches: [main]
+    paths: ["profile-ui/**", ".github/workflows/preview.yml"]
+
+permissions: {}
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    permissions:
+      contents: read
+      id-token: write # keyless Google auth (Workload Identity Federation)
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: profile-ui/package-lock.json
+      - run: npm ci
+        working-directory: profile-ui
+      - run: npm run build
+        working-directory: profile-ui
+        env:
+          VITE_AUTH0_DOMAIN: ${{ secrets.VITE_AUTH0_DOMAIN }}
+          VITE_AUTH0_CLIENT_ID: ${{ secrets.VITE_AUTH0_CLIENT_ID }}
+          VITE_AUTH0_CALLBACK_URL: ${{ secrets.VITE_AUTH0_CALLBACK_URL }}
+          VITE_AUTH0_AUDIENCE: ${{ secrets.VITE_AUTH0_AUDIENCE }}
+          VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
+          VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
+          VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID || secrets.VITE_GA_MEASUREMENT_ID }}
+          VITE_GOOGLE_SITE_VERIFICATION: ${{ secrets.VITE_GOOGLE_SITE_VERIFICATION }}
+          VITE_BING_SITE_VERIFICATION: ${{ secrets.VITE_BING_SITE_VERIFICATION }}
+          VITE_TELEMETRY_ENABLED: "true"
+          VITE_BUILD_ID: ${{ github.sha }}
+      - name: Smoke gate on built output
+        run: node scripts/smoke-dist.mjs dist
+        working-directory: profile-ui
+      - name: Authenticate to Google Cloud
+        id: auth
+        continue-on-error: true
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/132779291429/locations/global/workloadIdentityPools/github/providers/github-repo
+          service_account: github-hosting@ssp-profile.iam.gserviceaccount.com
+      - name: Explain refused auth
+        if: steps.auth.outcome == 'failure'
+        run: echo "::warning title=Preview skipped::Google workload identity refused this pull request ref, so no preview channel was deployed. This is expected until the identity provider allows pull_request refs; the PR is not blocked."
+      - name: Deploy preview channel
+        if: steps.auth.outcome == 'success'
+        id: deploy
+        working-directory: profile-ui
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          npx --yes firebase-tools@15.37.0 hosting:channel:deploy "pr-${PR_NUMBER}" --expires 7d --project ssp-profile --non-interactive --json > "$RUNNER_TEMP/preview.json"
+          URL=$(jq -r '.result | to_entries[0].value.url // empty' "$RUNNER_TEMP/preview.json")
+          test -n "$URL" || { echo "::error::No preview URL in firebase output"; exit 1; }
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+      - name: Comment preview URL
+        if: steps.deploy.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          gh pr comment "$PR_NUMBER" --body "Preview (bundled content, expires in 7 days): ${PREVIEW_URL} (commit ${GITHUB_SHA::7})"
