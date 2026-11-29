@@ -24,6 +24,7 @@ final class TelemetryParser {
   private static final Pattern RELEASE = Pattern.compile("[A-Za-z0-9._-]{1,40}");
   private static final Pattern EMAIL =
       Pattern.compile("[^\\s@<>\"']+@[^\\s@<>\"']+\\.[^\\s@<>\"']+");
+  private static final Pattern URL_QUERY = Pattern.compile("(https?://[^\\s?#]+)[?#]\\S*");
   private static final Pattern DIGITS = Pattern.compile("\\d{6,}");
   private static final Pattern ANY_DIGITS = Pattern.compile("\\d+");
   private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -118,9 +119,10 @@ final class TelemetryParser {
         fingerprint(message, source, line));
   }
 
-  /** Strips emails and digit runs of 6 or more. */
+  /** Strips URL queries and fragments, emails and digit runs of 6 or more. */
   static String redact(String s) {
-    return DIGITS.matcher(EMAIL.matcher(s).replaceAll("[redacted]")).replaceAll("[redacted]");
+    String noQuery = URL_QUERY.matcher(s).replaceAll("$1");
+    return DIGITS.matcher(EMAIL.matcher(noQuery).replaceAll("[redacted]")).replaceAll("[redacted]");
   }
 
   static String fingerprint(String message, String source, Integer line) {
@@ -139,7 +141,9 @@ final class TelemetryParser {
   /** Must start with '/', at most 200 chars as sent; query and hash are removed. */
   static String path(String raw) {
     if (raw == null || raw.length() > MAX_PATH || !raw.startsWith("/")) return null;
-    return stripQuery(raw);
+    var segments = stripQuery(raw).split("/", -1);
+    for (int i = 0; i < segments.length; i++) segments[i] = redact(segments[i]);
+    return String.join("/", segments);
   }
 
   static String stripQuery(String s) {

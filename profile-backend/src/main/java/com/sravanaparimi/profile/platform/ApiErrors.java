@@ -10,6 +10,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class ApiErrors {
+  private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(ApiErrors.class);
+
   /** Handled exception name for the telemetry filter, which records every 5xx exactly once. */
   public static final String ERROR_ATTRIBUTE = "profile.telemetry.error-name";
 
@@ -28,6 +30,7 @@ public class ApiErrors {
   })
   ResponseEntity<ProblemDetail> unexpected(RuntimeException ex, HttpServletRequest request) {
     note(request, ex);
+    LOG.error("Unhandled {} {}", request.getMethod(), request.getRequestURI(), ex);
     return ResponseEntity.status(500)
         .cacheControl(CacheControl.noStore())
         .body(ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Server error"));
