@@ -17,6 +17,7 @@ import ProjectPage from "./pages/ProjectPage";
 import ErrorPage from "./pages/ErrorPage";
 import { NOT_FOUND_ROUTE } from "./components/PageMetadata";
 import { findStudyBySlug, projectSlug } from "./data/siteSettings";
+import { ogCard } from "./data/ogCards";
 import { SnapshotProvider } from "./content/SiteContent";
 import { staticContent, type SiteContent } from "./content/siteContentContext";
 
@@ -43,6 +44,11 @@ const pages: Record<string, React.ComponentType> = {
 /** Indexable routes (static pages and project pages). The 404 page is written separately. */
 export const routes = [...Object.keys(staticContent.seo), ...projectRoutes];
 export const notFoundRoute = NOT_FOUND_ROUTE;
+/** Open Graph card text per indexable route (rendered to PNG by scripts/og-images.mjs). */
+export const ogCards = routes.map((route) => ({
+  route,
+  ...ogCard(route, staticContent),
+}));
 
 export async function render(
   path: string,
