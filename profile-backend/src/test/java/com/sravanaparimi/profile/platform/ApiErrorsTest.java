@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class ApiErrorsTest {
   @Test
   void integrityViolationsAreAConflictProblem() {
-    var response = new ApiErrors(null).conflict();
+    var response = new ApiErrors().conflict();
     assertEquals(409, response.getStatusCode().value());
     var properties = Objects.requireNonNull(Objects.requireNonNull(response.getBody()).getProperties());
     assertEquals("conflict", properties.get("code"));

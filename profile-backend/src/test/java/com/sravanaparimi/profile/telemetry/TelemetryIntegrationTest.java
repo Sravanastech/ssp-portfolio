@@ -299,6 +299,41 @@ class TelemetryIntegrationTest {
     }
   }
 
+  private static List<String> serverErrors() {
+    return sql.queryForList(
+        "SELECT name || ' ' || path FROM telemetry_event WHERE kind='server_error'", String.class);
+  }
+
+  @Test
+  @Order(10)
+  void unknownRuntimeExceptionIsRecordedExactlyOnce() throws Exception {
+    get("/api/_fault/odd?q=1", "owner");
+    assertEquals(List.of("OddFailure /api/_fault/odd"), serverErrors());
+  }
+
+  @Test
+  @Order(10)
+  void apiErrorsHandledFiveHundredIsRecordedOnceWithRealClassName() throws Exception {
+    assertEquals(500, get("/api/_fault/handled", "owner").statusCode());
+    assertEquals(List.of("IllegalStateException /api/_fault/handled"), serverErrors());
+  }
+
+  @Test
+  @Order(10)
+  void plainFiveHundredWithoutExceptionIsRecordedAsHttpStatus() throws Exception {
+    assertEquals(502, get("/api/_fault/status", "owner").statusCode());
+    assertEquals(List.of("HTTP_502 /api/_fault/status"), serverErrors());
+  }
+
+  @Test
+  @Order(10)
+  void clientErrorsAreNotRecorded() throws Exception {
+    assertEquals(400, get("/api/_fault/client", "owner").statusCode());
+    assertEquals(401, get("/api/_fault/client", null).statusCode());
+    assertEquals(400, get("/api/admin/health?days=3", "owner").statusCode());
+    assertEquals(List.of(), serverErrors());
+  }
+
   @Test
   @Order(11)
   void pruneDeletesOldRowsAtMostHourly() {

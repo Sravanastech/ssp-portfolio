@@ -1,6 +1,5 @@
 package com.sravanaparimi.profile.platform;
 
-import com.sravanaparimi.profile.telemetry.TelemetryService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -11,25 +10,15 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class ApiErrors {
-  private final TelemetryService telemetry;
+  /** Handled exception name for the telemetry filter, which records every 5xx exactly once. */
+  public static final String ERROR_ATTRIBUTE = "profile.telemetry.error-name";
 
-  public ApiErrors(TelemetryService telemetry) {
-    this.telemetry = telemetry;
-  }
-
-  /** Records a 5xx for the admin Site health page. Never throws; never affects the response. */
-  private void record(HttpServletRequest request, Exception ex) {
-    try {
-      if (telemetry != null)
-        telemetry.recordServerError(ex.getClass().getSimpleName(), request.getRequestURI());
-    } catch (RuntimeException ignored) {
-      // telemetry is best effort
-    }
+  private static void note(HttpServletRequest request, Exception ex) {
+    request.setAttribute(ERROR_ATTRIBUTE, ex.getClass().getSimpleName());
   }
 
   /**
-   * Server faults that previously fell through to the container's 500: recorded for the Site health
-   * page, no detail leaked. Client-error exceptions keep Spring's own mapping.
+   * Server faults that previously fell through to the container's 500: no detail leaked. Client-error exceptions keep Spring's own mapping.
    */
   @ExceptionHandler({
     org.springframework.dao.DataAccessException.class,
@@ -38,7 +27,7 @@ public class ApiErrors {
     java.io.UncheckedIOException.class
   })
   ResponseEntity<ProblemDetail> unexpected(RuntimeException ex, HttpServletRequest request) {
-    record(request, ex);
+    note(request, ex);
     return ResponseEntity.status(500)
         .cacheControl(CacheControl.noStore())
         .body(ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Server error"));
@@ -46,7 +35,7 @@ public class ApiErrors {
 
   @ExceptionHandler(ResponseStatusException.class)
   ResponseEntity<ProblemDetail> status(ResponseStatusException ex, HttpServletRequest request) {
-    if (ex.getStatusCode().is5xxServerError()) record(request, ex);
+    if (ex.getStatusCode().is5xxServerError()) note(request, ex);
     var p =
         ProblemDetail.forStatusAndDetail(
             ex.getStatusCode(), ex.getReason() == null ? "Request rejected" : ex.getReason());
