@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-export type Style = "studio" | "kinetic" | "aether";
+/** studio = Experience mode off (default); aether = Experience mode on. */
+export type Style = "studio" | "aether";
 export type ThemeChoice = "Light" | "Dark" | "System";
 
 /** The Appearance dialog (popover on desktop, bottom sheet on small screens). */
@@ -26,25 +27,18 @@ export async function closeAppearance(page: Page): Promise<void> {
   }
 }
 
-const STYLE_NAME: Record<Style, string> = {
-  studio: "Studio",
-  kinetic: "Kinetic",
-  aether: "Aether",
-};
-
-/** Picks a style radio in the panel; leaves the panel open when `keepOpen` is set. */
+/** Flips the "Experience mode" switch to match `style`; leaves the panel open when `keepOpen` is set. */
 export async function pickStyle(
   page: Page,
   style: Style,
   { keepOpen = false }: { keepOpen?: boolean } = {},
 ): Promise<void> {
   const dialog = await openAppearance(page);
-  await dialog
-    .getByRole("radio", { name: STYLE_NAME[style], exact: true })
-    .click();
-  await expect(
-    dialog.getByRole("radio", { name: STYLE_NAME[style], exact: true }),
-  ).toBeChecked();
+  const experience = dialog.getByRole("switch", { name: "Experience mode" });
+  const want = style === "aether";
+  if ((await experience.getAttribute("aria-checked")) !== String(want))
+    await experience.click();
+  await expect(experience).toHaveAttribute("aria-checked", String(want));
   if (!keepOpen) await closeAppearance(page);
 }
 

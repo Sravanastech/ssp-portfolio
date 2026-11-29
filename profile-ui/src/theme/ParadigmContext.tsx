@@ -209,10 +209,7 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
 
   const toggleParadigm = useCallback(
     (origin?: ParadigmOrigin) => {
-      setParadigm(
-        targetRef.current === "studio" ? "aether" : "studio",
-        origin,
-      );
+      setParadigm(targetRef.current === "studio" ? "aether" : "studio", origin);
     },
     [setParadigm],
   );

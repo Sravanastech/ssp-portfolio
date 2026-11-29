@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "./fixtures";
 
-/** Responsive gate: both paradigms across 720p..7680x2160 + small-screen regressions. */
+/** Responsive gate: Studio across 720p..7680x2160 + small-screen regressions. */
 const SIZES: Array<[number, number]> = [
   [1280, 720],
   [1366, 768],
@@ -34,9 +34,8 @@ async function measure(page: Page) {
     document.querySelectorAll("header *, main *, footer *").forEach((el) => {
       const cs = getComputedStyle(el);
       if (cs.position === "fixed" || cs.display === "none") return;
-      if (el.closest("[aria-hidden='true'], .kinetic-stage, svg")) return;
-      if (el.closest("[style*='overflow'], .project-tabs, [class*='ticker']"))
-        return;
+      if (el.closest("[aria-hidden='true'], svg")) return;
+      if (el.closest("[style*='overflow'], .project-tabs")) return;
       const r = el.getBoundingClientRect();
       if (r.width && r.right > vw + 1 && !el.closest("[data-scroll-x]")) {
         let p = el.parentElement;
@@ -66,7 +65,7 @@ async function measure(page: Page) {
   });
 }
 
-for (const paradigm of ["studio", "kinetic"] as const) {
+for (const paradigm of ["studio"] as const) {
   for (const [w, h] of SIZES) {
     test(`${paradigm} ${w}x${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
@@ -77,16 +76,13 @@ for (const paradigm of ["studio", "kinetic"] as const) {
       for (const route of ROUTES) {
         await page.goto(route);
         await expect(page.locator("main")).toBeVisible();
-        // Measure only once the app is hydrated in the requested paradigm, the
-        // lazy Kinetic chunk (ticker) has mounted and fonts/layout have settled;
+        // Measure only once the app is hydrated in the requested paradigm and
+        // fonts/layout have settled;
         // measuring mid-hydration on wide viewports was the source of flakes.
         await expect(page.locator("html")).toHaveAttribute(
           "data-paradigm",
           paradigm,
         );
-        if (paradigm === "kinetic") {
-          await expect(page.locator(".kinetic-ticker").first()).toBeAttached();
-        }
         await page.waitForLoadState("networkidle");
         await page.evaluate(async () => {
           await document.fonts.ready;

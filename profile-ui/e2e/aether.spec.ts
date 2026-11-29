@@ -37,7 +37,7 @@ async function settle(page: Page) {
 test.describe("Aether FUI Minimalism (desktop)", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("switches Studio -> Aether (VOID & CLEANROOM) -> Dossier -> ⌘K -> Kinetic -> Studio", async ({
+  test("switches Studio -> Aether (Dark & Light) -> quick view -> ⌘K -> Studio", async ({
     page,
   }) => {
     const errors = trackConsole(page);
@@ -54,8 +54,13 @@ test.describe("Aether FUI Minimalism (desktop)", () => {
       await page.evaluate(() => document.documentElement.dataset.fuiTheme),
     ).toBe("cleanroom");
 
-    // HUD frame visible & hardware CLEANROOM -> VOID switch works (shared theme -> midnight)
-    await expect(page.getByText(/SYS\.NOMINAL \/\/ 60FPS/i)).toBeVisible();
+    // HUD frame visible, with no fake telemetry
+    await expect(
+      page.getByRole("region", { name: "Page frame and site controls" }),
+    ).toBeVisible();
+    await expect(page.getByText(/SYS\.NOMINAL|60FPS|SCROLL \/\//i)).toHaveCount(
+      0,
+    );
     // The HUD theme control opens the shared Appearance panel; Dark there drives the theme.
     await page
       .getByRole("button", { name: /open appearance settings/i })
@@ -77,9 +82,9 @@ test.describe("Aether FUI Minimalism (desktop)", () => {
     await page.keyboard.press("Escape");
     await expect(panel).toHaveCount(0);
 
-    // Open Technical Dossier modal from first Mission Module
+    // Open the quick view modal from the first selected-work card
     await page
-      .getByRole("button", { name: /open technical dossier/i })
+      .getByRole("button", { name: /quick view/i })
       .first()
       .click();
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -87,11 +92,9 @@ test.describe("Aether FUI Minimalism (desktop)", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
     // Open ⌘K Command Palette via hero button
-    await page
-      .getByRole("button", { name: /press ⌘k for system menu/i })
-      .click();
+    await page.getByRole("button", { name: /press ⌘k for the menu/i }).click();
     await expect(
-      page.getByRole("dialog", { name: /system command palette/i }),
+      page.getByRole("dialog", { name: /command menu/i }),
     ).toBeVisible();
     await page.keyboard.press("Escape");
 
@@ -104,13 +107,7 @@ test.describe("Aether FUI Minimalism (desktop)", () => {
       await page.evaluate(() => document.documentElement.dataset.fuiTheme),
     ).toBe("void");
 
-    // Switch Aether -> Kinetic -> Studio
-    await choose(page, "kinetic");
-    await settle(page);
-    expect(
-      await page.evaluate(() => document.documentElement.dataset.paradigm),
-    ).toBe("kinetic");
-
+    // Switch Aether -> Studio
     await choose(page, "studio");
     await settle(page);
     expect(

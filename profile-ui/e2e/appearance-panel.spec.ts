@@ -20,7 +20,7 @@ async function settle(page: import("@playwright/test").Page) {
 test.describe("Appearance panel (desktop)", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("opens by keyboard, switches style and theme, closes with focus return", async ({
+  test("opens by keyboard, switches Experience mode and theme, closes with focus return", async ({
     page,
   }) => {
     await page.goto("/");
@@ -33,26 +33,24 @@ test.describe("Appearance panel (desktop)", () => {
     const dialog = appearanceDialog(page);
     await expect(dialog).toBeVisible();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    // Focus lands inside the panel, on the current style.
-    await expect(dialog.getByRole("radio", { name: "Studio" })).toBeFocused();
+    // Focus lands inside the panel, on the current theme.
+    await expect(dialog.getByRole("radio", { name: "System" })).toBeFocused();
     // Discovery dot is gone after the first open.
     await expect(page.getByTestId("appearance-hint")).toHaveCount(0);
     expect(
       await page.evaluate(() => localStorage.getItem("appearance-seen")),
     ).toBe("1");
 
-    // Arrow keys move through the style radios and apply immediately.
-    await page.keyboard.press("ArrowRight");
-    await expect(page.locator("html")).toHaveAttribute(
-      "data-paradigm",
-      "kinetic",
-    );
-    await settle(page);
-    await dialog.getByRole("radio", { name: "Aether" }).click();
+    // The Experience mode switch applies immediately and is keyboard operable.
+    const experience = dialog.getByRole("switch", { name: "Experience mode" });
+    await expect(experience).toHaveAttribute("aria-checked", "false");
+    await experience.focus();
+    await page.keyboard.press("Space");
     await expect(page.locator("html")).toHaveAttribute(
       "data-paradigm",
       "aether",
     );
+    await expect(experience).toHaveAttribute("aria-checked", "true");
     await settle(page);
 
     await dialog.getByRole("radio", { name: "Dark", exact: true }).click();
@@ -101,18 +99,18 @@ test.describe("Appearance panel (desktop)", () => {
     await expect(appearanceDialog(page)).toHaveCount(0);
   });
 
-  test("reset to defaults restores aether, system theme and motion", async ({
+  test("reset to defaults restores Studio, system theme and motion", async ({
     page,
   }) => {
     await page.goto("/");
-    await pickStyle(page, "kinetic", { keepOpen: true });
+    await pickStyle(page, "aether", { keepOpen: true });
     await pickTheme(page, "Dark", { keepOpen: true });
     const dialog = appearanceDialog(page);
     await dialog.getByRole("switch", { name: "Reduce motion" }).click();
     await dialog.getByRole("button", { name: "Reset to defaults" }).click();
     await expect(page.locator("html")).toHaveAttribute(
       "data-paradigm",
-      "aether",
+      "studio",
     );
     await expect(dialog.getByRole("radio", { name: "System" })).toBeChecked();
     await expect(page.locator("html")).not.toHaveAttribute(
@@ -175,10 +173,10 @@ test.describe("Appearance panel (mobile 390px)", () => {
       ).toBe(true);
     }
 
-    await dialog.getByRole("radio", { name: "Kinetic" }).click();
+    await dialog.getByRole("switch", { name: "Experience mode" }).click();
     await expect(page.locator("html")).toHaveAttribute(
       "data-paradigm",
-      "kinetic",
+      "aether",
     );
     await settle(page);
     expect(

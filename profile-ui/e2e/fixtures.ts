@@ -8,11 +8,11 @@ import { test as base, expect } from "@playwright/test";
 const lowEnd = !!process.env.E2E_LOW_END || !!process.env.CI;
 
 /**
- * Aether is the default design. A spec about another design opts in with
- * `test.use({ paradigm: "studio" })`: its stored choice is seeded once per tab, so
+ * Studio is the default design. A spec about Aether (Experience mode) opts in with
+ * `test.use({ paradigm: "aether" })`: its stored choice is seeded once per tab, so
  * reloads and in-test style changes still behave like a real visitor's.
  */
-type ParadigmOption = { paradigm: "studio" | "kinetic" | "aether" | undefined };
+type ParadigmOption = { paradigm: "studio" | "aether" | undefined };
 
 export const test = base.extend<ParadigmOption>({
   paradigm: [undefined, { option: true }],

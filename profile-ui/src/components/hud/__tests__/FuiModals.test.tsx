@@ -182,7 +182,9 @@ describe("FuiCommandPalette", () => {
     );
     expect(setTheme).toHaveBeenLastCalledWith("midnight");
 
-    fireEvent.click(screen.getByRole("button", { name: /Appearance settings…/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /Appearance settings…/ }),
+    );
     expect(onClose).toHaveBeenCalled();
     vi.runAllTimers();
     expect(onOpenAppearance).toHaveBeenCalledTimes(1);

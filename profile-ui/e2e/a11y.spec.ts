@@ -2,11 +2,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Page } from "./fixtures";
 import { appearanceTrigger, appearanceDialog } from "./appearance-helpers";
 
-type Paradigm = "studio" | "kinetic" | "aether";
+type Paradigm = "studio" | "aether";
 type Theme = "sunrise" | "midnight";
 
 const PARADIGMS: Paradigm[] = ["studio", "aether"];
-const PANEL_PARADIGMS: Paradigm[] = ["studio", "kinetic", "aether"];
+const PANEL_PARADIGMS: Paradigm[] = ["studio", "aether"];
 const THEMES: Theme[] = ["sunrise", "midnight"];
 const VIEWPORTS = [
   { name: "mobile", width: 375, height: 812 },
