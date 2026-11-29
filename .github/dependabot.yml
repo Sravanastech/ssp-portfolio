@@ -2,7 +2,8 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /profile-ui
-    schedule: { interval: monthly }
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 10
     groups:
       # vitest and its @vitest/* companions must move together (peer-dependency lockstep).
       vitest:
@@ -12,12 +13,15 @@ updates:
         exclude-patterns: ["vitest", "@vitest/*"]
   - package-ecosystem: maven
     directory: /profile-backend
-    schedule: { interval: monthly }
+    schedule: { interval: weekly, day: monday }
     groups:
       minor-and-patch: { update-types: [minor, patch] }
   - package-ecosystem: docker
     directory: /profile-backend
-    schedule: { interval: monthly }
+    schedule: { interval: weekly, day: monday }
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: monthly }
+    schedule: { interval: weekly, day: monday }
+    groups:
+      actions:
+        patterns: ["*"]
