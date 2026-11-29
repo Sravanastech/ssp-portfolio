@@ -2,8 +2,9 @@
 # Restore drill: decrypt a downloaded backup and restore it into a throwaway local postgres:17
 # container, print row counts for key tables, then remove the container.
 #
-# Usage: BACKUP_PASSPHRASE=... scripts/restore-drill.sh backup-YYYYMMDDTHHMMSSZ.dump.gpg
-#   (without BACKUP_PASSPHRASE the passphrase is read from the terminal; it is never put in argv)
+# Usage: scripts/restore-drill.sh backup-YYYYMMDDTHHMMSSZ.dump.gpg
+#   Backups are encrypted to the owner's gpg public key; decryption uses the private key in your local
+#   keyring and gpg prompts for its passphrase itself (nothing secret passes through this script or argv).
 set -euo pipefail
 
 if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
@@ -16,11 +17,6 @@ for tool in docker gpg; do
   command -v "$tool" >/dev/null || { echo "missing required tool: $tool" >&2; exit 2; }
 done
 
-if [ -z "${BACKUP_PASSPHRASE:-}" ]; then
-  read -r -s -p "Backup passphrase: " BACKUP_PASSPHRASE
-  echo >&2
-fi
-
 WORK=$(mktemp -d)
 NAME="restore-drill-$$"
 cleanup() {
@@ -30,8 +26,7 @@ cleanup() {
 trap cleanup EXIT
 
 echo "Decrypting..."
-gpg --batch --yes --pinentry-mode loopback --decrypt --passphrase-fd 3 \
-  --output "$WORK/db.dump" "$BACKUP" 3< <(printf '%s' "$BACKUP_PASSPHRASE")
+gpg --yes --decrypt --output "$WORK/db.dump" "$BACKUP"
 
 echo "Starting throwaway postgres:17 container..."
 # No published ports and a random password: the container is reachable only through docker exec.

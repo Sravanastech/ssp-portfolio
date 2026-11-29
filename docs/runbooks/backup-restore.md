@@ -3,40 +3,52 @@
 All of this runs on free tiers: public-repo GitHub Actions, Firebase Spark preview channels, and
 Actions artifacts (30 day retention).
 
-## Secrets (names only)
+## Secrets and variables (names only)
 
 Add under GitHub repository Settings, Secrets and variables, Actions:
 
-- `SUPABASE_DB_URL`: Postgres connection string for the Supabase database (use the direct or session pooler URL).
-- `BACKUP_PASSPHRASE`: long random passphrase used to encrypt backups. Store a copy in your password manager;
-  without it a backup cannot be opened.
+- `SUPABASE_DB_URL` (secret): Postgres connection string for the Supabase database (direct or session pooler URL).
+- `BACKUP_PUBLIC_KEY` (variable preferred, secret also accepted): your armored gpg PUBLIC key. A public key is
+  not sensitive.
 
-Without either secret, `backup.yml` skips with a notice and still succeeds.
+The repo is public, so anyone signed in to GitHub can download artifacts. Backups are therefore encrypted to
+your public key (no shared passphrase to brute force); only your private key can open them. Without either
+value, `backup.yml` skips with a notice and still succeeds.
+
+### One-time key setup (on your own machine)
+
+1. Generate a key: `gpg --quick-generate-key "Profile Backup <you@example.com>" ed25519 encrypt 5y`
+   (gpg prompts for a passphrase to protect the private key; use a strong one).
+2. Export the public key: `gpg --armor --export "Profile Backup" ` and paste the whole output into a repository
+   variable named `BACKUP_PUBLIC_KEY`.
+3. Back up the private key: `gpg --armor --export-secret-keys "Profile Backup" > backup-private.asc`. Store it
+   offline (encrypted USB, or paper print) and in your password manager together with its passphrase, then
+   delete the loose file. Never add the private key to GitHub. Losing it means losing every backup.
 
 ## Weekly backup
 
 `backup.yml` runs Sundays 03:17 UTC and on manual dispatch. It detects the server major version, installs the
 matching `postgresql-client` from the PGDG apt repo, runs `pg_dump --format=custom`, and encrypts the stream with
-`gpg` AES256 (passphrase passed on a file descriptor). The result is the `db-backup` artifact, kept 30 days.
+`gpg --encrypt --recipient-file` (public key). The result is the `db-backup` artifact, kept 30 days.
 The connection string is masked and never printed.
 
 ## Run the restore drill
 
 1. Download the `db-backup` artifact from the workflow run and unzip it.
-2. Needs Docker and gpg locally. Run:
+2. Needs Docker and gpg locally, with your private key imported (`gpg --import backup-private.asc`). Run:
 
    ```bash
-   BACKUP_PASSPHRASE='...' scripts/restore-drill.sh backup-<timestamp>.dump.gpg
+   scripts/restore-drill.sh backup-<timestamp>.dump.gpg
    ```
 
-   Omit `BACKUP_PASSPHRASE` to be prompted instead. The script restores into a throwaway `postgres:17`
+   gpg prompts for your private key passphrase itself. The script restores into a throwaway `postgres:17`
    container, prints row counts for `accounts`, `content_block`, `site_release`, `inquiries` and
    `telemetry_event` (if present), then removes the container.
 3. Counts that look plausible mean the backup is restorable. Do this drill after the first backup and then quarterly.
 
 ## Restore to Supabase
 
-1. Decrypt: `gpg --output db.dump --decrypt backup-<timestamp>.dump.gpg`
+1. Decrypt: `gpg --output db.dump --decrypt backup-<timestamp>.dump.gpg` (gpg prompts for your key passphrase)
 2. Restore into the target database (client major must be at least the server major):
 
    ```bash
