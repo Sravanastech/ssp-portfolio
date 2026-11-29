@@ -9,6 +9,7 @@ import PrefetchLink from "@/components/PrefetchLink";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
 import ProjectArtwork from "@/components/ProjectArtwork";
+import CtaBand from "@/components/CtaBand";
 import EmployerTimeline from "@/components/EmployerTimeline";
 
 export default function HomePage() {
@@ -203,20 +204,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className="studio-container studio-section studio-closing">
-        <div>
-          <h2>
-            <SiteText id="pages.HomePage.text.20" />
-          </h2>
-          <p>
-            <SiteText id="pages.HomePage.text.21" />
-          </p>
-        </div>
-        <PrefetchLink className="studio-button" to={pagePath("/contact")}>
-          <SiteText id="pages.HomePage.text.22" />
-          <ArrowUpRight size={20} aria-hidden="true" />
-        </PrefetchLink>
-      </section>
+      <CtaBand placement="home" />
     </>
   );
 }

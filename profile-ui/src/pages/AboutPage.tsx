@@ -1,9 +1,9 @@
 import { SiteText } from "@/content/SiteContent";
-import { trackEvent } from "@/lib/analytics";
 import { pagePath } from "@/lib/pagePath";
 import { useSiteContent } from "@/content/siteContentContext";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
+import CtaBand from "@/components/CtaBand";
 import ExperienceTimeline from "@/components/ExperienceTimeline";
 import "@/styles/pages.css";
 
@@ -106,33 +106,8 @@ const AboutPage = () => {
             <ExperienceTimeline items={experiences} />
           </section>
 
-          <section className="studio-section studio-split studio-rule">
-            <h2 className="page-title-2">
-              <SiteText id="pages.AboutPage.text.15" />
-            </h2>
-            <div>
-              <p className="studio-lede page-lede-gap">
-                <SiteText id="pages.AboutPage.text.16" />
-              </p>
-              <div className="page-actions">
-                <Link to={pagePath("/contact")} className="studio-button">
-                  <SiteText id="pages.AboutPage.text.17" />
-                </Link>
-                <a
-                  href={profile.linkedin}
-                  onClick={() =>
-                    trackEvent("outbound_linkedin", { placement: "about" })
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="studio-link"
-                >
-                  <SiteText id="pages.AboutPage.text.18" />
-                </a>
-              </div>
-            </div>
-          </section>
         </div>
+        <CtaBand placement="about" />
       </div>
     </>
   );

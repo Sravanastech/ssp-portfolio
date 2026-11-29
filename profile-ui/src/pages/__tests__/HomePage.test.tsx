@@ -65,7 +65,7 @@ describe("HomePage Integration Tests", () => {
     renderWithProviders(<HomePage />);
 
     expect(
-      screen.getByText("Hiring for a senior engineering role?"),
+      screen.getByText("Hiring for an engineering role?"),
     ).toBeInTheDocument();
     expect(screen.getByText(/Tell me about the role/i)).toBeInTheDocument();
   });
