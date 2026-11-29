@@ -23,7 +23,9 @@ describe("withRelease", () => {
       seo: { "/": { ...home, title: "Released title" } },
     });
     expect(merged.seo["/"].title).toBe("Released title");
-    expect(merged.seo["/accessibility"]).toBe(staticContent.seo["/accessibility"]);
+    expect(merged.seo["/accessibility"]).toBe(
+      staticContent.seo["/accessibility"],
+    );
     expect(Object.keys(merged.seo)).toEqual(
       expect.arrayContaining(Object.keys(staticContent.seo)),
     );
