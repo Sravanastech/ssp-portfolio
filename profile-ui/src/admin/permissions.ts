@@ -39,6 +39,7 @@ export const NAV: NavGroup[] = [
         label: "Audit log",
         needs: "audit.read",
       },
+      { to: "/admin/health", label: "Site health", needs: "audit.read" },
     ],
   },
 ];

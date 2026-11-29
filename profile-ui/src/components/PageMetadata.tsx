@@ -23,6 +23,7 @@ const NON_INDEXED_APP_ROUTES = new Set<string>([
   "/admin/people",
   "/admin/settings/team",
   "/admin/settings/audit",
+  "/admin/health",
   "/admin/inquiries",
   "/admin/team",
   "/admin/audit",

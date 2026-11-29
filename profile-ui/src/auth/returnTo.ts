@@ -16,6 +16,7 @@ const ALLOWED_RETURN_PATHS = new Set([
   "/admin/people",
   "/admin/settings/team",
   "/admin/settings/audit",
+  "/admin/health",
   "/admin/inquiries",
   "/admin/team",
   "/admin/audit",
