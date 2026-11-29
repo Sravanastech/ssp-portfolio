@@ -12,6 +12,7 @@ import { ThemeProvider } from "./theme/ThemeContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { prefetchAetherStyles } from "./theme/paradigmStyles";
 import { startMonitoring } from "./lib/monitoring";
+import { initTelemetry } from "./lib/telemetry";
 import { applyPerfTier } from "./lib/perfTier";
 import { prefetchRoute } from "./lib/routePrefetch";
 import { LazyAetherHomeStage, LazyAetherStage } from "./lib/stageChunks";
@@ -24,6 +25,7 @@ import {
 
 // Low-end tier flag read by the lazy Aether stylesheet (no eager CSS depends on it).
 applyPerfTier();
+initTelemetry();
 
 // Web-vitals observers are not needed for first render; start them when idle.
 if (typeof window.requestIdleCallback === "function")
