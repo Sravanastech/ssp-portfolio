@@ -16,6 +16,20 @@ describe("withRelease", () => {
     expect(merged.experiences).toBe(staticContent.experiences);
     expect(merged.copy).toBe(staticContent.copy);
   });
+
+  it("merges seo per page so pages missing from an older release keep their entry", () => {
+    const home = staticContent.seo["/"];
+    const merged = withRelease(staticContent, {
+      seo: { "/": { ...home, title: "Released title" } },
+    });
+    expect(merged.seo["/"].title).toBe("Released title");
+    expect(merged.seo["/accessibility"]).toBe(
+      staticContent.seo["/accessibility"],
+    );
+    expect(Object.keys(merged.seo)).toEqual(
+      expect.arrayContaining(Object.keys(staticContent.seo)),
+    );
+  });
 });
 
 describe("staticContent", () => {

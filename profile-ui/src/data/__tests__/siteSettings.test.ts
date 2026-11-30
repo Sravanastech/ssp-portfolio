@@ -16,6 +16,18 @@ import {
 const content = { seo: publicMetadata, caseStudies };
 
 describe("site SEO metadata", () => {
+  it("describes the accessibility statement as an indexable page", () => {
+    expect(resolveMetadata("/accessibility/", content)?.title).toMatch(
+      /^Accessibility Statement/,
+    );
+    const graph = buildJsonLd(
+      "/accessibility",
+      publicMetadata["/accessibility"],
+      { profile, caseStudies },
+    )["@graph"] as { "@type": string; itemListElement?: { name: string }[] }[];
+    const crumbs = graph.find((n) => n["@type"] === "BreadcrumbList");
+    expect(crumbs?.itemListElement?.[1].name).toBe("Accessibility");
+  });
   it("uses trailing-slash canonicals except the root", () => {
     expect(canonicalUrl("/")).toBe("https://sravanasparimi.com/");
     expect(canonicalUrl("/work")).toBe("https://sravanasparimi.com/work/");

@@ -139,3 +139,4 @@
 .project-metrics dd { margin: 0; font-weight: 600; }
 .project-decisions { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
 .project-artifact img { max-width: 100%; height: auto; }
+.project-lessons { padding-left: 1.25rem; display: grid; gap: 0.75rem; }

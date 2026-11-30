@@ -26,6 +26,11 @@ export const publicMetadata: Record<string, PageMetadataEntry> = {
     description:
       "Read how Sravana S Parimi's portfolio handles contact inquiries, sign-in, and shared information, including retention and the service providers involved.",
   },
+  "/accessibility": {
+    title: `Accessibility Statement | ${profile.name}`,
+    description:
+      "How Sravana S Parimi's portfolio aims for WCAG 2.2 AA, how it is tested, its known limits, and how to report an accessibility barrier.",
+  },
   "/termsconditions": {
     title: `Terms and Conditions | ${profile.name}`,
     description:
@@ -154,6 +159,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   "/about": "About",
   "/contact": "Contact",
   "/privacy": "Privacy Policy",
+  "/accessibility": "Accessibility",
   "/termsconditions": "Terms and Conditions",
 };
 

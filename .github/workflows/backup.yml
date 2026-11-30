@@ -1,0 +1,70 @@
+name: Database backup
+
+# Weekly pg_dump of the Supabase database, encrypted to the owner's gpg PUBLIC key (the repo is public, so
+# artifacts are downloadable by anyone; only the offline private key can open them). Kept 30 days.
+# Skips with a notice (and succeeds) when SUPABASE_DB_URL or BACKUP_PUBLIC_KEY is not configured.
+# Restore steps: docs/runbooks/backup-restore.md
+on:
+  schedule:
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: true
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PUBLIC_KEY: ${{ vars.BACKUP_PUBLIC_KEY || secrets.BACKUP_PUBLIC_KEY }}
+    steps:
+      - name: Check secrets
+        id: gate
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PUBLIC_KEY" ]; then
+            echo "::notice title=Backup skipped::The SUPABASE_DB_URL secret and the BACKUP_PUBLIC_KEY variable (or secret) are not both set."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::add-mask::$SUPABASE_DB_URL"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install matching postgresql-client
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          # Ask the server for its major version using the runner's preinstalled psql (any client can do this).
+          NUM=$(psql "$SUPABASE_DB_URL" -X -A -t -c "SELECT current_setting('server_version_num')" 2>/dev/null) \
+            || { echo "::error::Cannot connect to the database (check SUPABASE_DB_URL)."; exit 1; }
+          MAJOR=$((NUM / 10000))
+          echo "Server major version: $MAJOR"
+          sudo install -d /usr/share/keyrings
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /usr/share/keyrings/pgdg.gpg
+          echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq "postgresql-client-$MAJOR"
+          echo "PG_BIN=/usr/lib/postgresql/$MAJOR/bin" >> "$GITHUB_ENV"
+      - name: Dump and encrypt
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          OUT="backup-$(date -u +%Y%m%dT%H%M%SZ).dump.gpg"
+          printf '%s\n' "$BACKUP_PUBLIC_KEY" > "$RUNNER_TEMP/backup-public.asc"
+          "$PG_BIN/pg_dump" --format=custom --no-owner --no-privileges --dbname="$SUPABASE_DB_URL" \
+            | gpg --batch --yes --trust-model always --encrypt \
+                --recipient-file "$RUNNER_TEMP/backup-public.asc" --output "$OUT"
+          test -s "$OUT"
+          echo "Encrypted backup: $(stat -c %s "$OUT") bytes"
+          echo "BACKUP_FILE=$OUT" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.gate.outputs.run == 'true'
+        with:
+          name: db-backup
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error

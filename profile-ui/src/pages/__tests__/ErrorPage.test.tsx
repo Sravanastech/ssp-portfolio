@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, act } from "@testing-library/react";
+import { render, screen, act, within } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { ThemeProvider } from "@/theme/ThemeContext";
 import ErrorPage from "../ErrorPage";
@@ -53,6 +53,29 @@ describe("ErrorPage", () => {
   it("should display error code", () => {
     renderWithProviders(<ErrorPage message="Not Found" code="404" />);
     expect(screen.getByText(/404/)).toBeInTheDocument();
+  });
+
+  it("shows a human 404 with links to Home, Work and Contact", () => {
+    renderWithProviders(<ErrorPage message="Page not found" code="404" />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "That page isn't here." }),
+    ).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Where to go next" });
+    const hrefs = within(nav)
+      .getAllByRole("link")
+      .map((link) => [link.textContent, link.getAttribute("href")]);
+    expect(hrefs).toEqual([
+      ["Home", "/"],
+      ["Work", "/work/"],
+      ["Contact", "/contact/"],
+    ]);
+  });
+
+  it("keeps the Go Home button for non-404 errors", () => {
+    renderWithProviders(<ErrorPage message="Nope" code="403" />);
+    expect(
+      screen.queryByRole("navigation", { name: "Where to go next" }),
+    ).not.toBeInTheDocument();
   });
 
   it("should show SVG error icon", () => {

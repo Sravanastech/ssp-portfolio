@@ -6,6 +6,7 @@ describe("safeReturnPath", () => {
     "/admin",
     "/admin/",
     "/admin/inquiries",
+    "/admin/health",
     "/account",
     "/work/",
     "/work/retail-ecommerce-storefront",

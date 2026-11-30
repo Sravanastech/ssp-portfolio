@@ -120,6 +120,8 @@ jobs:
           VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID || secrets.VITE_GA_MEASUREMENT_ID }}
           VITE_GOOGLE_SITE_VERIFICATION: ${{ secrets.VITE_GOOGLE_SITE_VERIFICATION }}
           VITE_BING_SITE_VERIFICATION: ${{ secrets.VITE_BING_SITE_VERIFICATION }}
+          VITE_TELEMETRY_ENABLED: "true"
+          VITE_BUILD_ID: ${{ github.sha }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
       - name: Smoke gate on built output
         run: node scripts/smoke-dist.mjs dist
@@ -153,6 +155,32 @@ jobs:
         working-directory: profile-ui
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+      # Runs after "Report live": a live-site problem fails this run (owner is emailed) without
+      # flipping a release that is already deployed.
+      - name: Live smoke (assets match the deployed build)
+        working-directory: profile-ui
+        env:
+          SMOKE_BASE: ${{ vars.RELEASE_CALLBACK_BASE || 'https://sravanasparimi.com' }}
+        run: |
+          set -u
+          BASE="${SMOKE_BASE%/}"
+          EXPECTED=$(grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' dist/index.html | head -1)
+          test -n "$EXPECTED" || { echo "no /assets/index-*.js in dist/index.html"; exit 1; }
+          echo "expected entry: $EXPECTED"
+          for attempt in 1 2 3 4 5 6; do
+            LIVE=$(curl -sS --max-time 20 -H 'Cache-Control: no-cache' "$BASE/?smoke=$GITHUB_RUN_ID" | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -1 || true)
+            if [ "$LIVE" = "$EXPECTED" ]; then echo "live entry matches (attempt $attempt)"; break; fi
+            echo "attempt $attempt: live entry is '${LIVE:-none}', waiting for CDN"
+            if [ "$attempt" = 6 ]; then echo "live site never served the deployed build"; exit 1; fi
+            sleep 10
+          done
+          FAILED=0
+          for path in / /work/ /about/ /contact/ /accessibility/ /.well-known/security.txt /humans.txt /api/health; do
+            CODE=$(curl -sS -o /dev/null --max-time 30 --retry 3 --retry-delay 5 -w '%{http_code}' "$BASE$path" || echo 000)
+            echo "$path -> HTTP $CODE"
+            [ "$CODE" = 200 ] || FAILED=1
+          done
+          exit "$FAILED"
       - name: Report failed (best effort)
         # cancelled() too: a cancelled run would otherwise leave the release stuck in "building".
         # Skipped once the release was reported live, so a late cancel cannot flip it.

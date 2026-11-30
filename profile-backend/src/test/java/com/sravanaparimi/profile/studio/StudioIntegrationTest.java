@@ -182,7 +182,7 @@ class StudioIntegrationTest {
   void overviewListsBlocksSchemasPendingCountAndHonoursEtag() throws Exception {
     var r = call("GET", "/api/admin/studio", "ed", null);
     var body = ok(r, 200);
-    assertEquals(49, body.get("blocks").size());
+    assertEquals(50, body.get("blocks").size());
     assertEquals(8, body.get("schemas").size());
     assertEquals(0, body.get("pendingCount").asInt());
     var first = body.get("blocks").get(0);

@@ -9,6 +9,7 @@ const AboutPage = routeComponent("/about");
 const WorkPage = routeComponent("/work");
 const ProjectPage = routeComponent("/work/:slug");
 const PrivacyPage = routeComponent("/privacy");
+const AccessibilityPage = routeComponent("/accessibility");
 const TermsAndConditionsPage = routeComponent("/termsconditions");
 const ContactPage = routeComponent("/contact");
 const ResumePage = routeComponent("/resume");
@@ -16,6 +17,7 @@ const AccountPage = lazy(() => import("./pages/AccountPage"));
 const AdminShell = lazy(() => import("./admin/AdminShell"));
 const TeamPage = lazy(() => import("./admin/TeamPage"));
 const AuditPage = lazy(() => import("./admin/AuditPage"));
+const SiteHealthPage = lazy(() => import("./admin/health/SiteHealthPage"));
 const InviteAcceptPage = lazy(() => import("./admin/InviteAcceptPage"));
 const AdminHomePage = lazy(() => import("./admin/AdminHomePage"));
 const ContentPage = lazy(() => import("./admin/ContentPage"));
@@ -49,6 +51,7 @@ const AppRoutes = () => {
           <Route path="people" element={<PeoplePage />} />
           <Route path="settings/team" element={<TeamPage />} />
           <Route path="settings/audit" element={<AuditPage />} />
+          <Route path="health" element={<SiteHealthPage />} />
           <Route
             path="team"
             element={<Navigate to={DEFINED_ROUTES.ADMIN_TEAM} replace />}
@@ -71,6 +74,10 @@ const AppRoutes = () => {
           <Route path={DEFINED_ROUTES.WORK_PROJECT} element={<ProjectPage />} />
           <Route path={DEFINED_ROUTES.CONTACT} element={<ContactPage />} />
           <Route path={DEFINED_ROUTES.PRIVACY} element={<PrivacyPage />} />
+          <Route
+            path={DEFINED_ROUTES.ACCESSIBILITY}
+            element={<AccessibilityPage />}
+          />
           <Route
             path={DEFINED_ROUTES.TERMS}
             element={<TermsAndConditionsPage />}

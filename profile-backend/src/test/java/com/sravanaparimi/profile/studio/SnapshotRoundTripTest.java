@@ -50,7 +50,7 @@ class SnapshotRoundTripTest {
     Map<String, Long> byType = new TreeMap<>();
     parts.forEach(p -> byType.merge(p.type(), 1L, Long::sum));
     assertEquals(1L, byType.get("profile"));
-    assertEquals(6L, byType.get("seo_page"));
+    assertEquals(7L, byType.get("seo_page"));
     assertEquals(6L, byType.get("experience"));
     assertEquals(6L, byType.get("case_study"));
     assertEquals(6L, byType.get("work_project"));

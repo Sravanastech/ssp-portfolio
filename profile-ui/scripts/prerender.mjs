@@ -15,6 +15,7 @@ import { build } from "vite";
 import react from "@vitejs/plugin-react";
 import sharp from "sharp";
 import { JSDOM } from "jsdom";
+import { ogImagePath, renderOgImages } from "./og-images.mjs";
 
 const output = resolve("dist");
 const builtTemplate = await readFile(resolve(output, "index.html"), "utf8");
@@ -109,7 +110,9 @@ try {
   await build({
     configFile: false,
     define: {
-      __HAS_HEADSHOT__: existsSync(resolve("public/images/sravana-parimi.webp")),
+      __HAS_HEADSHOT__: existsSync(
+        resolve("public/images/sravana-parimi.webp"),
+      ),
     },
     plugins: [react()],
     resolve: { alias: { "@": resolve("src") } },
@@ -125,7 +128,14 @@ try {
     render,
     routes,
     notFoundRoute: NOT_FOUND_ROUTE,
+    ogCards,
   } = await import(pathToFileURL(resolve(serverBundle, "prerender.mjs")));
+  // One card per public page; social-preview.png stays as the generic fallback.
+  const ogSizes = await renderOgImages(output, ogCards);
+  console.log(
+    `OG images: ${Object.keys(ogSizes).length} (largest ${Math.max(...Object.values(ogSizes))} bytes)`,
+  );
+  const cardByRoute = new Map(ogCards.map((card) => [card.route, card]));
   // Search-engine ownership verification, emitted only when configured.
   const escapeAttribute = (value) =>
     value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -162,6 +172,35 @@ try {
       // Inline SVG <title> elements are accessible names, not document metadata.
       if (metadata.closest("svg")) continue;
       parsedDocument.head.append(metadata);
+    }
+    const card = cardByRoute.get(route);
+    if (card) {
+      const origin = "https://sravanasparimi.com";
+      const set = (selector, attribute, value) => {
+        let element = parsedDocument.head.querySelector(selector);
+        if (!element) {
+          element = parsedDocument.createElement("meta");
+          const [, key, name] = /\[(\w+)="([^"]+)"\]/.exec(selector);
+          element.setAttribute(key, name);
+          parsedDocument.head.append(element);
+        }
+        element.setAttribute(attribute, value);
+      };
+      const alt = `Sravana S Parimi: ${card.title}`;
+      set(
+        'meta[property="og:image"]',
+        "content",
+        `${origin}${ogImagePath(route)}`,
+      );
+      set('meta[property="og:image:width"]', "content", "1200");
+      set('meta[property="og:image:height"]', "content", "630");
+      set('meta[property="og:image:alt"]', "content", alt);
+      set(
+        'meta[name="twitter:image"]',
+        "content",
+        `${origin}${ogImagePath(route)}`,
+      );
+      set('meta[name="twitter:image:alt"]', "content", alt);
     }
     const prerenderedDocument = `<!doctype html>\n${parsedDocument.documentElement.outerHTML}`;
     if (route === NOT_FOUND_ROUTE) {

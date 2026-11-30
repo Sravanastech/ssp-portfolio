@@ -1,0 +1,70 @@
+name: Uptime
+
+# Probes the live site and API every 30 minutes. One rolling issue labelled "uptime" is opened on the
+# first failure, commented on while the outage lasts, and closed automatically on recovery.
+# No checkout: the job only needs curl and the gh CLI preinstalled on the runner.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    env:
+      SITE: ${{ vars.RELEASE_CALLBACK_BASE || 'https://sravanasparimi.com' }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Probe
+        id: probe
+        run: |
+          set -u
+          BASE="${SITE%/}"
+          DOWN=""
+          for path in / /api/health; do
+            CODE=$(curl -sS -o /dev/null --max-time 15 --retry 2 --retry-delay 3 --retry-all-errors -w '%{http_code}' "$BASE$path" || echo 000)
+            echo "$path -> HTTP $CODE"
+            [ "$CODE" = 200 ] || DOWN="$DOWN $path(HTTP $CODE)"
+          done
+          if [ -n "$DOWN" ]; then
+            echo "down=true" >> "$GITHUB_OUTPUT"
+            echo "detail=$DOWN" >> "$GITHUB_OUTPUT"
+          else
+            echo "down=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Ensure uptime label
+        run: gh label create uptime --color B60205 --description "Automated uptime monitor" 2>/dev/null || true
+      - name: Find open uptime issue
+        id: find
+        run: |
+          N=$(gh issue list --label uptime --state open --limit 1 --json number --jq '.[0].number // ""')
+          echo "number=$N" >> "$GITHUB_OUTPUT"
+      - name: Open or update issue on failure
+        if: steps.probe.outputs.down == 'true'
+        env:
+          DETAIL: ${{ steps.probe.outputs.detail }}
+          ISSUE: ${{ steps.find.outputs.number }}
+        run: |
+          MSG="Check failed at $(date -u +%FT%TZ):${DETAIL}. Run: ${RUN_URL}"
+          if [ -z "$ISSUE" ]; then
+            gh issue create --label uptime --title "Site is down" --body "$MSG"
+          else
+            gh issue comment "$ISSUE" --body "Still failing. $MSG"
+          fi
+      - name: Close issue on recovery
+        if: steps.probe.outputs.down == 'false' && steps.find.outputs.number != ''
+        env:
+          ISSUE: ${{ steps.find.outputs.number }}
+        run: |
+          gh issue close "$ISSUE" --comment "Recovered at $(date -u +%FT%TZ). Run: ${RUN_URL}"

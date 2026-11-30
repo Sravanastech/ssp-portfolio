@@ -89,6 +89,40 @@ export default function PrivacyPage() {
             <p>
               <SiteText id="pages.PrivacyPage.text.30" />
             </p>
+            <h2>5. Performance and error reports</h2>
+            <p>
+              Your browser sends this site a small report about how a page
+              performed and about any error it hit. The reports go to this
+              site&apos;s own server, not to a third party.
+            </p>
+            <ul>
+              <li>
+                Sent: page speed measurements (loading, responsiveness and
+                layout shift), the text, file name and line of a JavaScript
+                error with a shortened stack trace, the page path without its
+                query string or fragment, whether the device is a phone or a
+                desktop, and the version of the site that was running. When the
+                server itself fails, it also records the error type and the path
+                that was requested.
+              </li>
+              <li>
+                Not sent or stored: cookies, identifiers of any kind, your IP
+                address, anything you type into a form, or your sign-in
+                identity. Email addresses and long runs of digits are removed
+                from error text before it is saved. To limit abuse, the server
+                briefly counts requests in memory using a salted hash of your
+                address; the hash is never saved.
+              </li>
+              <li>Retention: reports are deleted after 30 days.</li>
+              <li>
+                Your signal: if your browser sends Global Privacy Control or Do
+                Not Track, the site sends no reports at all.
+              </li>
+            </ul>
+            <p>
+              I use these reports only to find and fix slow pages and bugs. They
+              are not used for advertising or profiling.
+            </p>
             <h2>
               <SiteText id="pages.PrivacyPage.text.15" />
             </h2>
