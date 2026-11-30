@@ -164,13 +164,15 @@ jobs:
         run: |
           set -u
           BASE="${SMOKE_BASE%/}"
-          EXPECTED=$(grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' dist/index.html | head -1)
-          test -n "$EXPECTED" || { echo "no /assets/index-*.js in dist/index.html"; exit 1; }
-          echo "expected entry: $EXPECTED"
+          # Every hashed asset the built home page references (prerendered pages load boot/paradigm
+          # scripts and hashed CSS, not a single index-*.js).
+          EXPECTED=$(grep -oE '/assets/[A-Za-z0-9._-]+' dist/index.html | sort -u | tr '\n' ' ')
+          test -n "$EXPECTED" || { echo "no /assets/ references in dist/index.html"; exit 1; }
+          echo "expected assets: $EXPECTED"
           for attempt in 1 2 3 4 5 6; do
-            LIVE=$(curl -sS --max-time 20 -H 'Cache-Control: no-cache' "$BASE/?smoke=$GITHUB_RUN_ID" | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -1 || true)
-            if [ "$LIVE" = "$EXPECTED" ]; then echo "live entry matches (attempt $attempt)"; break; fi
-            echo "attempt $attempt: live entry is '${LIVE:-none}', waiting for CDN"
+            LIVE=$(curl -sS --max-time 20 -H 'Cache-Control: no-cache' "$BASE/?smoke=$GITHUB_RUN_ID" | grep -oE '/assets/[A-Za-z0-9._-]+' | sort -u | tr '\n' ' ' || true)
+            if [ "$LIVE" = "$EXPECTED" ]; then echo "live assets match (attempt $attempt)"; break; fi
+            echo "attempt $attempt: live assets differ, waiting for CDN"
             if [ "$attempt" = 6 ]; then echo "live site never served the deployed build"; exit 1; fi
             sleep 10
           done
