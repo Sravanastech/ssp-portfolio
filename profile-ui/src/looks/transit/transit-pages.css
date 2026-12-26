@@ -1,0 +1,412 @@
+/* Transit Map below the first screen: the project route, inner pages, controls, footer. */
+
+/* Selected work: one route down the page, a station at each project. */
+:root[data-paradigm="transit"] #selected-work {
+  position: relative;
+  z-index: 2;
+  background: var(--tm-ground);
+}
+:root[data-paradigm="transit"] .studio-section-heading::before {
+  content: none;
+}
+:root[data-paradigm="transit"] .studio-section-heading h2 {
+  font-size: clamp(2.4rem, 1rem + 4vw, 4.5rem);
+  line-height: 1;
+}
+:root[data-paradigm="transit"] .studio-project-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-bottom: 24px;
+}
+:root[data-paradigm="transit"] .studio-project:nth-child(n) {
+  --tm-route: var(--tm-ink);
+  position: relative;
+  display: grid;
+  grid-column: auto;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start;
+  width: auto;
+  padding: 0 0 clamp(56px, 7vw, 96px) 68px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+:root[data-paradigm="transit"] .studio-project:has([data-tm-line="1"]) {
+  --tm-route: var(--tm-line-1) !important;
+}
+:root[data-paradigm="transit"] .studio-project:has([data-tm-line="2"]) {
+  --tm-route: var(--tm-line-2) !important;
+}
+:root[data-paradigm="transit"] .studio-project:has([data-tm-line="3"]) {
+  --tm-route: var(--tm-line-3) !important;
+}
+:root[data-paradigm="transit"] .studio-project:has([data-tm-line="4"]) {
+  --tm-route: var(--tm-line-4) !important;
+}
+:root[data-paradigm="transit"] .studio-project:has([data-tm-line="5"]) {
+  --tm-route: var(--tm-line-5) !important;
+}
+:root[data-paradigm="transit"] .studio-project::before {
+  content: "";
+  position: absolute;
+  inset: 26px auto -26px 14px;
+  width: 16px;
+  background: var(--tm-route);
+}
+:root[data-paradigm="transit"] .studio-project:last-child::before {
+  bottom: auto;
+  height: 190px;
+}
+:root[data-paradigm="transit"] .studio-project::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 4px;
+  width: 36px;
+  height: 36px;
+  border: 6px solid var(--tm-ink);
+  border-radius: 50%;
+  background: var(--tm-paper);
+  box-sizing: border-box;
+}
+:root[data-paradigm="transit"] .studio-project-image {
+  display: block;
+  grid-row: auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+}
+:root[data-paradigm="transit"]
+  .studio-project:nth-child(n)
+  .studio-project-copy {
+  width: auto;
+  max-width: 62ch;
+  margin: 0;
+  padding: 0;
+}
+:root[data-paradigm="transit"] .studio-project-copy .studio-project-meta {
+  margin-top: 8px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+:root[data-paradigm="transit"] .studio-project-copy h3 {
+  font-size: clamp(1.75rem, 1rem + 1.8vw, 2.6rem);
+  line-height: 1.04;
+}
+:root[data-paradigm="transit"] .project-art {
+  width: 100%;
+  max-width: none;
+  height: clamp(250px, 24vw, 320px);
+  margin: 0;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--tm-paper);
+}
+:root[data-paradigm="transit"] .tm-strip {
+  --tm-route: var(--tm-ink);
+  overflow: clip;
+}
+:root[data-paradigm="transit"] .tm-strip[data-tm-line="1"] {
+  --tm-route: var(--tm-line-1);
+}
+:root[data-paradigm="transit"] .tm-strip[data-tm-line="2"] {
+  --tm-route: var(--tm-line-2);
+}
+:root[data-paradigm="transit"] .tm-strip[data-tm-line="3"] {
+  --tm-route: var(--tm-line-3);
+}
+:root[data-paradigm="transit"] .tm-strip[data-tm-line="4"] {
+  --tm-route: var(--tm-line-4);
+}
+:root[data-paradigm="transit"] .tm-strip[data-tm-line="5"] {
+  --tm-route: var(--tm-line-5);
+}
+:root[data-paradigm="transit"] .tm-strip svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-paradigm="transit"] .tm-strip-rail {
+  fill: none;
+  stroke: var(--tm-route);
+  stroke-width: 18;
+}
+:root[data-paradigm="transit"] .tm-strip-stop {
+  fill: var(--tm-paper);
+  stroke: var(--tm-ink);
+  stroke-width: 5;
+}
+:root[data-paradigm="transit"] .tm-strip-stop[data-first] {
+  stroke-width: 7;
+}
+:root[data-paradigm="transit"] .tm-strip-name {
+  fill: var(--tm-ink);
+  font-size: 28px;
+  font-weight: 800;
+}
+/* The shared workflow diagram, in map colours. */
+:root[data-paradigm="transit"] .pa-art {
+  --pa-bg: var(--tm-paper);
+  --pa-card: var(--tm-paper);
+  --pa-text: var(--tm-ink);
+  --pa-muted: var(--color-textSecondary);
+  --pa-line: var(--tm-ink);
+  --pa-blue: var(--tm-sign);
+  --pa-flow: var(--tm-line-1);
+  --pa-lime: #ffd23f;
+  --pa-on-lime: #111418;
+  border: 3px solid var(--tm-ink);
+  height: clamp(280px, 30vw, 400px);
+}
+:root[data-paradigm="transit"] :is(.pa, .pa text) {
+  font-family: "Overpass Variable", sans-serif;
+}
+:root[data-paradigm="transit"] .studio-project-open {
+  background: var(--tm-sign);
+  color: var(--tm-on-sign);
+}
+
+/* Home: experience as a short route, tools, principles. */
+:root[data-paradigm="transit"] :is(.studio-proof, .cta-band) {
+  position: relative;
+  z-index: 2;
+  background: var(--tm-ground);
+}
+:root[data-paradigm="transit"] .employer-timeline li {
+  position: relative;
+  padding-left: 48px;
+  border: 0;
+}
+:root[data-paradigm="transit"] .employer-timeline li::before,
+:root[data-paradigm="transit"] #experience .border-b::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 8px;
+  width: 10px;
+  background: var(--tm-line-2);
+}
+:root[data-paradigm="transit"] .employer-timeline li::after,
+:root[data-paradigm="transit"] #experience .border-b::after {
+  content: "";
+  position: absolute;
+  top: 1.6rem;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 5px solid var(--tm-ink);
+  border-radius: 50%;
+  background: var(--tm-paper);
+}
+:root[data-paradigm="transit"] #experience .border-t {
+  border: 0;
+}
+:root[data-paradigm="transit"] #experience .border-b {
+  position: relative;
+  padding-left: 48px;
+}
+:root[data-paradigm="transit"] #experience .border-b::after {
+  top: 2rem;
+}
+:root[data-paradigm="transit"] .studio-proof-tools li {
+  border-radius: 999px;
+  font-weight: 700;
+}
+:root[data-paradigm="transit"] .studio-approach {
+  --color-text: var(--studio-on-ink);
+  --color-textSecondary: var(--studio-on-ink-soft);
+  --color-primary: var(--studio-lime);
+  --color-border: var(--studio-ink-rule);
+  position: relative;
+  z-index: 2;
+  background: var(--studio-ink);
+  color: var(--studio-on-ink);
+}
+
+/* Controls */
+:root[data-paradigm="transit"]
+  :is(.studio-button, .studio-button-secondary, .studio-button-light) {
+  border-radius: 999px;
+  font-weight: 800;
+}
+:root[data-paradigm="transit"] .studio-hero .studio-button-light {
+  background: var(--tm-cta);
+  color: var(--tm-on-cta);
+}
+:root[data-paradigm="transit"] .studio-button-secondary {
+  border: 3px solid currentColor;
+}
+:root[data-paradigm="transit"] :is(.project-stack, .studio-project-stack) li {
+  border-radius: 999px;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* Inner pages: a station sign for a heading, on an opaque platform. */
+:root[data-paradigm="transit"] .studio-page > .studio-container {
+  position: relative;
+  z-index: 2;
+  background: var(--tm-ground);
+}
+:root[data-paradigm="transit"] .studio-page-intro {
+  --color-text: var(--tm-on-sign);
+  --color-textSecondary: var(--tm-on-sign-soft);
+  --color-primary: #ffd23f;
+  --color-border: #4a525c;
+  position: relative;
+  margin-bottom: clamp(28px, 4vw, 56px);
+  padding-block: clamp(36px, 5vw, 68px) calc(clamp(40px, 5vw, 68px) + 14px);
+  /* An outset border image runs the sign to both edges without creating any scroll. */
+  border: 0;
+  /* The flat colour under it is what contrast tools can read. */
+  background: var(--tm-sign);
+  border-image: linear-gradient(
+      var(--tm-sign) calc(100% - 14px),
+      var(--tm-line-1) 0
+    )
+    fill 0 / /0 100vmax;
+  color: var(--tm-on-sign);
+}
+:root[data-paradigm="transit"] .studio-page-intro {
+  --color-error: #ff9aa0;
+}
+/* Breadcrumbs that sit above the heading belong to the same sign. */
+:root[data-paradigm="transit"] .legal-page > .studio-container > nav {
+  --color-text: var(--tm-on-sign);
+  --color-textSecondary: var(--tm-on-sign-soft);
+  --color-primary: #ffd23f;
+  margin: 0;
+  background: var(--tm-sign);
+  border-image: linear-gradient(var(--tm-sign), var(--tm-sign)) fill 0 / /0
+    100vmax;
+  color: var(--tm-on-sign);
+}
+:root[data-paradigm="transit"] .legal-page .studio-page-intro {
+  padding-block: 28px 46px;
+}
+:root[data-paradigm="transit"] .error-page {
+  align-items: flex-start;
+}
+:root[data-paradigm="transit"] .studio-page-intro .studio-button {
+  background: #ffd23f;
+  color: #111418;
+}
+:root[data-paradigm="transit"] .studio-page-intro :focus-visible {
+  outline-color: #ffd23f;
+}
+:root[data-paradigm="transit"] .studio-page-heading {
+  font-size: clamp(2.5rem, 1rem + 4.4vw, 5rem);
+  font-weight: 900;
+  line-height: 1;
+}
+:root[data-paradigm="transit"] .project-intro .studio-page-heading {
+  font-size: clamp(2rem, 1rem + 3vw, 3.75rem);
+}
+/* Case pages: a route down the side, a stop at each section. */
+:root[data-paradigm="transit"] .project-body {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+}
+:root[data-paradigm="transit"] .project-body > section > p {
+  max-width: 70ch;
+}
+:root[data-paradigm="transit"]
+  :is(.project-body > section, .studio-case-body > section) {
+  position: relative;
+  padding-left: 52px;
+}
+:root[data-paradigm="transit"]
+  :is(.project-body > section, .studio-case-body > section)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: -48px;
+  left: 10px;
+  width: 12px;
+  background: var(--tm-line-2);
+}
+:root[data-paradigm="transit"]
+  :is(
+    .project-body > section,
+    .studio-case-body > section
+  ):last-of-type::before {
+  bottom: 0;
+}
+:root[data-paradigm="transit"]
+  :is(.project-body > section, .studio-case-body > section)::after {
+  content: "";
+  position: absolute;
+  top: 0.3rem;
+  left: 2px;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 5px solid var(--tm-ink);
+  border-radius: 50%;
+  background: var(--tm-paper);
+}
+:root[data-paradigm="transit"] .studio-case-body {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+:root[data-paradigm="transit"] .studio-case-body > section::before {
+  bottom: -32px;
+}
+:root[data-paradigm="transit"] .studio-case-body p {
+  max-width: 70ch;
+}
+:root[data-paradigm="transit"] .studio-case-nav {
+  background: var(--tm-ground);
+}
+:root[data-paradigm="transit"] .studio-case-nav a {
+  border-radius: 999px;
+  font-weight: 700;
+}
+:root[data-paradigm="transit"] :is(.page-panel, .otp-gate, .resume-panel) {
+  border: 3px solid var(--tm-ink);
+  border-radius: 12px;
+  background: var(--tm-paper);
+}
+:root[data-paradigm="transit"] .project-related a {
+  border: 3px solid var(--tm-ink);
+  border-radius: 12px;
+  background: var(--tm-paper);
+}
+
+/* Footer: end of the line. */
+:root[data-paradigm="transit"] .studio-footer {
+  position: relative;
+  z-index: 2;
+  padding-top: 112px;
+}
+:root[data-paradigm="transit"] .studio-footer::before {
+  content: "";
+  position: absolute;
+  top: 40px;
+  left: 0;
+  width: calc(100% - max(20px, (100% - 1280px) / 2));
+  height: 16px;
+  background: var(--tm-line-1);
+}
+:root[data-paradigm="transit"] .studio-footer::after {
+  content: "";
+  position: absolute;
+  top: 24px;
+  right: max(20px, (100% - 1280px) / 2);
+  width: 14px;
+  height: 48px;
+  background: var(--tm-on-sign);
+}
+:root[data-paradigm="transit"] .studio-footer-name {
+  font-weight: 900;
+}
+:root[data-paradigm="transit"] .studio-footer :focus-visible {
+  outline-color: #ffd23f;
+}

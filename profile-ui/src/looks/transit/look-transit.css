@@ -1,0 +1,509 @@
+@import "@fontsource-variable/overpass/wght.css";
+@import "./transit-pages.css";
+
+/*
+ * Transit Map. The career is a network: technologies are lines, projects are stations.
+ * Signs are near-black with one stripe of line colour; the map sits on a pale ground by day
+ * and a blue-black one at night. Colour tokens sit on body because ThemeContext writes the
+ * base palette inline on <html>.
+ */
+:root[data-paradigm="transit"] body {
+  --tm-ground: var(--season-ground, #eef0ee);
+  --tm-paper: #fff;
+  --tm-ink: #111418;
+  --tm-sign: #111418;
+  --tm-on-sign: #fff;
+  --tm-on-sign-soft: #c9ced4;
+  --tm-line-1: #c8202a;
+  --tm-line-2: #1250c4;
+  --tm-line-3: #007a3d;
+  --tm-line-4: #e9730c;
+  --tm-line-5: #842a9e;
+  --tm-on-1: #fff;
+  --tm-on-2: #fff;
+  --tm-on-3: #fff;
+  --tm-on-4: #111418;
+  --tm-on-5: #fff;
+  --tm-cta: var(--season-accent, #1250c4);
+  --tm-on-cta: var(--season-on-accent, #fff);
+  --color-background: var(--tm-ground);
+  --color-surface: var(--tm-paper);
+  --color-text: var(--tm-ink);
+  --color-textSecondary: #333a42;
+  --color-primary: var(--season-accent, #0f45ac);
+  --color-accent: var(--season-on-accent, #fff);
+  --color-border: #5a626b;
+  --color-borderLight: #cfd4d3;
+  --color-error: #9c0f17;
+  --color-success: #0a5530;
+  --color-warning: #5f3b00;
+  --color-info: #0f45ac;
+  --color-focus-ring: #0f45ac;
+  --studio-paper: var(--tm-ground);
+  --studio-ink: var(--tm-sign);
+  --studio-on-ink: var(--tm-on-sign);
+  --studio-on-ink-soft: var(--tm-on-sign-soft);
+  --studio-ink-rule: #4a525c;
+  --studio-lime: #ffd23f;
+  --studio-on-blue: var(--tm-ink);
+  --studio-on-blue-muted: var(--color-textSecondary);
+  --studio-on-blue-line: var(--tm-ink);
+  --studio-blue-line: var(--tm-ink);
+  --studio-blue: var(--tm-ground);
+  font-family: "Overpass Variable", "Overpass", sans-serif;
+}
+:root[data-paradigm="transit"][data-theme="midnight"] body {
+  --tm-ground: var(--season-ground, #0a1022);
+  --tm-paper: #131b33;
+  --tm-ink: #eef2ff;
+  --tm-sign: #03060f;
+  --tm-on-sign: #eef2ff;
+  --tm-on-sign-soft: #b6c0dc;
+  --tm-line-1: #ff5d67;
+  --tm-line-2: #5ba4ff;
+  --tm-line-3: #3ddc84;
+  --tm-line-4: #ffab3d;
+  --tm-line-5: #cf8cff;
+  --tm-on-1: #03060f;
+  --tm-on-2: #03060f;
+  --tm-on-3: #03060f;
+  --tm-on-4: #03060f;
+  --tm-on-5: #03060f;
+  --tm-cta: var(--season-accent, #5ba4ff);
+  --tm-on-cta: var(--season-on-accent, #03060f);
+  --color-textSecondary: #c3cce6;
+  --color-primary: var(--season-accent, #8fc0ff);
+  --color-accent: var(--season-on-accent, #03060f);
+  --color-border: #7d89ac;
+  --color-borderLight: #2b3557;
+  --color-error: #ff9aa0;
+  --color-success: #7ddcaa;
+  --color-warning: #ffd23f;
+  --color-info: #8fc0ff;
+  --color-focus-ring: #ffd23f;
+}
+:root[data-paradigm="transit"]
+  :is(h1, h2, h3, .studio-footer-name, .project-related-name) {
+  font-weight: 880;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+:root[data-paradigm="transit"] ::selection {
+  background: #ffd23f;
+  color: #111418;
+}
+
+/* Header: the sign over the platform, with all the lines under it. */
+:root[data-paradigm="transit"] .studio-header {
+  background: var(--tm-sign);
+  border: 0;
+}
+:root[data-paradigm="transit"] .studio-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--tm-line-1) 0 20%,
+    var(--tm-line-2) 0 40%,
+    var(--tm-line-3) 0 60%,
+    var(--tm-line-4) 0 80%,
+    var(--tm-line-5) 0
+  );
+}
+:root[data-paradigm="transit"] .studio-header-inner {
+  min-height: 82px;
+}
+:root[data-paradigm="transit"]
+  .studio-header
+  :is(
+    .studio-brand,
+    .studio-monogram,
+    .studio-monogram span,
+    .studio-navigation a,
+    .studio-brand-caption,
+    .appearance-trigger,
+    .studio-menu-trigger,
+    .auth-ghost-button
+  ) {
+  color: var(--tm-on-sign);
+}
+:root[data-paradigm="transit"] .studio-header :focus-visible {
+  outline-color: #ffd23f;
+}
+:root[data-paradigm="transit"] .studio-navigation {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+:root[data-paradigm="transit"] .studio-navigation a::after {
+  height: 4px;
+  background: #ffd23f;
+}
+
+/* First screen: words on the left, the map takes the rest and runs off three edges. */
+:root[data-paradigm="transit"] .studio-hero {
+  position: relative;
+  isolation: auto; /* A season falls behind the map and the words. */
+  overflow-x: clip;
+  padding-top: 0;
+  background: var(--tm-ground);
+  color: var(--tm-ink);
+}
+:root[data-paradigm="transit"] .studio-hero-grid {
+  --tm-gutter: max(48px, (100vw - var(--studio-container-max, 1280px)) / 2);
+  position: relative;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  align-items: stretch;
+  gap: 0;
+  min-height: clamp(600px, calc(100svh - 130px), 860px);
+}
+:root[data-paradigm="transit"] .studio-hero-copy {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(32px, 6vh, 68px);
+}
+:root[data-paradigm="transit"] .studio-rail-nav {
+  display: none;
+}
+:root[data-paradigm="transit"] .studio-hero h1 {
+  max-width: 8.4em;
+  margin: 0;
+  font-size: clamp(2.75rem, 0.9rem + 4.9vw, 5.6rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+  animation: none;
+}
+:root[data-paradigm="transit"] .studio-hero-h1-name {
+  display: block;
+  margin-bottom: 1rem;
+  font-size: 1.375rem;
+  font-weight: 750;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+:root[data-paradigm="transit"] .studio-hero-name {
+  margin-top: 1.25rem;
+  font-size: 1.0625rem;
+  font-weight: 750;
+}
+:root[data-paradigm="transit"] .studio-hero-description {
+  max-width: 46ch;
+  margin-top: 8px;
+  color: var(--color-textSecondary);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+:root[data-paradigm="transit"] .studio-hero-link {
+  color: inherit;
+  font-weight: 750;
+}
+:root[data-paradigm="transit"] .studio-hero :focus-visible {
+  outline-color: var(--color-focus-ring);
+}
+:root[data-paradigm="transit"] .tm-map {
+  grid-area: 1 / 2 / -1 / -1;
+  align-self: stretch;
+  position: relative;
+  z-index: 2;
+  min-height: 460px;
+  margin-right: calc(var(--tm-gutter) * -1);
+  overflow: clip;
+}
+:root[data-paradigm="transit"] .tm-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+:root[data-paradigm="transit"] .tm-track {
+  fill: none;
+  transition: opacity 220ms var(--ease-out);
+}
+:root[data-paradigm="transit"] .tm-casing {
+  stroke: var(--tm-paper);
+}
+:root[data-paradigm="transit"] .tm-rail {
+  stroke: currentColor;
+}
+:root[data-paradigm="transit"] .tm-track[data-faded] {
+  opacity: 0.13;
+}
+:root[data-paradigm="transit"] .tm-capsule-ring {
+  fill: none;
+  stroke: var(--tm-ink);
+  stroke-linecap: round;
+}
+:root[data-paradigm="transit"] .tm-capsule {
+  fill: none;
+  stroke: var(--tm-paper);
+  stroke-linecap: round;
+  transition: stroke 160ms var(--ease-out);
+}
+:root[data-paradigm="transit"] .tm-stop [data-none] {
+  opacity: 0.55;
+}
+:root[data-paradigm="transit"] .tm-hit {
+  fill: transparent;
+}
+:root[data-paradigm="transit"] .tm-stop {
+  transition: opacity 220ms var(--ease-out);
+}
+:root[data-paradigm="transit"] .tm-stop[data-faded] {
+  opacity: 0.3;
+}
+:root[data-paradigm="transit"] .tm-stop a {
+  outline: none;
+  cursor: pointer;
+}
+:root[data-paradigm="transit"] .tm-stop text {
+  fill: var(--tm-ink);
+  stroke: var(--tm-ground);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+:root[data-paradigm="transit"] .tm-name {
+  font-size: 21px;
+  font-weight: 850;
+}
+:root[data-paradigm="transit"] .tm-years {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-paradigm="transit"]
+  .tm-stop
+  a:is(:hover, :focus-visible)
+  .tm-capsule {
+  stroke: #ffd23f;
+}
+:root[data-paradigm="transit"] .tm-stop a:is(:hover, :focus-visible) .tm-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:root[data-paradigm="transit"] .tm-stop a:focus-visible .tm-hit {
+  stroke: var(--color-focus-ring);
+  stroke-width: 3;
+}
+
+/* The key: line bullets as buttons. */
+:root[data-paradigm="transit"] .tm-legend {
+  grid-area: 2 / 1;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-self: end;
+  gap: 4px 6px;
+  margin: 0;
+  padding: clamp(20px, 3vh, 36px) 0 clamp(16px, 3vh, 32px);
+  list-style: none;
+}
+:root[data-paradigm="transit"] .tm-legend button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tm-paper);
+  color: var(--tm-ink);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+:root[data-paradigm="transit"] .tm-legend button[aria-pressed="true"] {
+  background: var(--tm-sign);
+  color: var(--tm-on-sign);
+}
+:root[data-paradigm="transit"] .tm-legend button[data-dim] .tm-bullet {
+  opacity: 0.3;
+}
+:root[data-paradigm="transit"] .tm-bullet {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-weight: 900;
+  line-height: 1;
+  padding-top: 2px;
+}
+:root[data-paradigm="transit"] .tm-bullet-1 {
+  background: var(--tm-line-1);
+  color: var(--tm-on-1);
+}
+:root[data-paradigm="transit"] .tm-bullet-2 {
+  background: var(--tm-line-2);
+  color: var(--tm-on-2);
+}
+:root[data-paradigm="transit"] .tm-bullet-3 {
+  background: var(--tm-line-3);
+  color: var(--tm-on-3);
+}
+:root[data-paradigm="transit"] .tm-bullet-4 {
+  background: var(--tm-line-4);
+  color: var(--tm-on-4);
+}
+:root[data-paradigm="transit"] .tm-bullet-5 {
+  background: var(--tm-line-5);
+  color: var(--tm-on-5);
+}
+:root[data-paradigm="transit"] .studio-hero-foot {
+  position: relative;
+  z-index: 2;
+  border-color: var(--color-borderLight);
+  color: var(--color-textSecondary);
+}
+:root[data-paradigm="transit"] .system-studio {
+  position: relative;
+  z-index: 2;
+  margin-block: 24px 64px;
+  padding: clamp(20px, 3vw, 40px);
+  border: 3px solid var(--tm-ink);
+  border-radius: 12px;
+  background: var(--tm-paper);
+  color: var(--tm-ink);
+  transform: none;
+}
+
+/* Signature: slots that roll and stop on the real words (rollHeading.ts) */
+.tm-roll {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.tm-slot {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: clip;
+  white-space: nowrap;
+}
+.tm-slot > div,
+.tm-slot span {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Entrance: lines draw from the first job to today; stations arrive with them. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-paradigm="transit"]:not([data-motion="reduced"])
+    .tm-track
+    :is(.tm-casing, .tm-rail) {
+    stroke-dasharray: 1 1;
+    animation: tm-draw calc(var(--tm-span) * 1.4s) linear
+      calc(var(--tm-from) * 1.4s) backwards;
+  }
+  :root[data-paradigm="transit"]:not([data-motion="reduced"]) .tm-stop {
+    animation: tm-pop 0.28s var(--ease-out) calc(var(--tm-at) * 1.4s) backwards;
+  }
+}
+@keyframes tm-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes tm-pop {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (max-width: 1100px) {
+  :root[data-paradigm="transit"] .studio-hero-grid {
+    --tm-gutter: 32px;
+  }
+  :root[data-paradigm="transit"] .studio-hero h1 {
+    font-size: clamp(2.6rem, 0.9rem + 4.9vw, 4.4rem);
+  }
+}
+@media (max-width: 950px) {
+  :root[data-paradigm="transit"] .studio-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    min-height: 0;
+  }
+  :root[data-paradigm="transit"] .tm-map {
+    grid-area: auto;
+    height: min(82vw, 700px);
+    margin-inline: calc(var(--tm-gutter) * -1);
+  }
+  :root[data-paradigm="transit"] .tm-legend {
+    grid-area: auto;
+  }
+  :root[data-paradigm="transit"] .studio-project:nth-child(n) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  :root[data-paradigm="transit"] .studio-hero-grid {
+    --tm-gutter: 20px;
+  }
+  :root[data-paradigm="transit"] .studio-header-inner {
+    min-height: 72px;
+  }
+  :root[data-paradigm="transit"] .studio-hero-copy {
+    padding-top: 24px;
+  }
+  :root[data-paradigm="transit"] .studio-hero .studio-actions {
+    gap: 4px 20px;
+    margin-top: 20px;
+  }
+  :root[data-paradigm="transit"] .studio-hero h1 {
+    font-size: clamp(2.6rem, 0.8rem + 9.5vw, 4rem);
+  }
+  :root[data-paradigm="transit"] .studio-hero-h1-name {
+    margin-bottom: 0.6rem;
+    font-size: 1.125rem;
+  }
+  :root[data-paradigm="transit"] .tm-map {
+    height: 147vw;
+    max-height: 760px;
+    margin-top: 16px;
+  }
+  :root[data-paradigm="transit"] .tm-name {
+    font-size: 17px;
+  }
+  :root[data-paradigm="transit"] .tm-years {
+    font-size: 14px;
+  }
+  :root[data-paradigm="transit"] .studio-project:nth-child(n) {
+    padding-left: 44px;
+  }
+  :root[data-paradigm="transit"] .studio-project::before {
+    left: 7px;
+    width: 10px;
+  }
+  :root[data-paradigm="transit"] .studio-project::after {
+    left: 0;
+    width: 24px;
+    height: 24px;
+    border-width: 5px;
+  }
+  :root[data-paradigm="transit"]
+    :is(.project-body > section, .studio-case-body > section) {
+    padding-left: 40px;
+  }
+  :root[data-paradigm="transit"]
+    :is(.project-body > section, .studio-case-body > section)::before {
+    left: 9px;
+    width: 8px;
+  }
+  :root[data-paradigm="transit"]
+    :is(.project-body > section, .studio-case-body > section)::after {
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-width: 4px;
+  }
+}
