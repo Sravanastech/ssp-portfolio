@@ -15,7 +15,7 @@ const publicRoutes = [
 
 for (const route of publicRoutes) {
   test(`${route} has no serious accessibility violations`, async ({ page }) => {
-    await page.goto(`http://127.0.0.1:5173${route}`);
+    await page.goto(route);
     // Audit the settled page: mid-fade entrance animations blend colors and read as
     // false contrast failures on slow runners. Infinite (ambient) loops are skipped, and
     // the wait is capped for animations that only run once scrolled into view.
