@@ -1,0 +1,263 @@
+/* Inner pages: a black page on the ground, headings on colour bars. */
+:root[data-paradigm="teletext"] .studio-page {
+  background: var(--tt-ground);
+}
+:root[data-paradigm="teletext"] .studio-page > .studio-container {
+  position: relative;
+  z-index: 2;
+  margin-block: var(--tt-row);
+  padding: var(--tt-row) clamp(16px, 4vw, 64px) calc(var(--tt-row) * 2);
+  background: var(--tt-k);
+}
+:root[data-paradigm="teletext"] .studio-page > .studio-container > * {
+  --color-background: var(--tt-k);
+}
+:root[data-paradigm="teletext"] .studio-page .studio-page-heading {
+  position: relative;
+  max-width: none;
+  padding: 48px var(--tt-ch) var(--tt-ch);
+  background: var(--tt-bar);
+  color: var(--tt-y);
+  font-size: clamp(2.75rem, 1rem + 5.5vw, 6rem);
+  font-weight: 700;
+  line-height: 0.92;
+  overflow-wrap: anywhere;
+}
+
+/* Header row of each page: its number, then a run of mosaic blocks. */
+:root[data-paradigm="teletext"]
+  :is(.studio-hero h1, .studio-page-heading)::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  right: var(--tt-ch);
+  left: var(--tt-ch);
+  height: 16px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--tt-c) 0 12px,
+    #0000 12px 16px
+  );
+}
+:root[data-paradigm="teletext"]
+  .studio-page:has(.studio-case, .about-intro-split, .studio-contact)
+  .studio-page-heading::before,
+:root[data-paradigm="teletext"]
+  :is(.resume-page, .error-page)
+  .studio-page-heading::before {
+  left: 112px;
+}
+:root[data-paradigm="teletext"] .studio-hero h1 {
+  position: relative;
+  padding-top: 48px;
+}
+:root[data-paradigm="teletext"] .studio-hero h1::before {
+  top: 8px;
+  left: 96px;
+  right: 0;
+}
+:root[data-paradigm="teletext"]
+  :is(.studio-hero h1, .studio-page-heading)::after,
+.tt-hunt .tt-counter {
+  position: absolute;
+  top: 8px;
+  left: var(--tt-ch);
+  min-width: 72px;
+  background: var(--tt-k);
+  color: var(--tt-w);
+  font:
+    500 2rem / 32px "Handjet Variable",
+    sans-serif;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+:root[data-paradigm="teletext"] .studio-hero h1::after,
+:root[data-paradigm="teletext"] .studio-hero .tt-hunt .tt-counter {
+  top: 0;
+  left: 0;
+}
+:root[data-paradigm="teletext"] .studio-hero h1::after {
+  content: "P100" / "";
+}
+:root[data-paradigm="teletext"]
+  .studio-page:has(.studio-case)
+  .studio-page-heading::after {
+  content: "P200" / "";
+}
+:root[data-paradigm="teletext"]
+  .studio-page:has(.about-intro-split)
+  .studio-page-heading::after {
+  content: "P300" / "";
+}
+:root[data-paradigm="teletext"]
+  .studio-page:has(.studio-contact)
+  .studio-page-heading::after {
+  content: "P400" / "";
+}
+:root[data-paradigm="teletext"] .resume-page .studio-page-heading::after {
+  content: "P500" / "";
+}
+:root[data-paradigm="teletext"] .error-page .studio-page-heading::after {
+  content: "P404" / "";
+}
+
+:root[data-paradigm="teletext"] .studio-page .studio-page-intro {
+  padding-top: var(--tt-row);
+  padding-bottom: calc(var(--tt-row) * 1.5);
+}
+:root[data-paradigm="teletext"] .pa rect {
+  rx: 0;
+}
+
+:root[data-paradigm="teletext"] .page-title-2,
+:root[data-paradigm="teletext"]
+  :is(.studio-case h2, .project-body h2, .project-related h2, .legal-prose h2) {
+  margin-bottom: var(--tt-ch);
+  padding: 4px var(--tt-ch);
+  background: var(--tt-c);
+  color: var(--tt-k);
+  font-size: clamp(1.75rem, 1rem + 1.6vw, 2.5rem);
+}
+:root[data-paradigm="teletext"] .studio-case h2 {
+  background: var(--tt-y);
+}
+:root[data-paradigm="teletext"] .project-body h2,
+:root[data-paradigm="teletext"] .legal-prose h2 {
+  background: var(--tt-g);
+}
+:root[data-paradigm="teletext"] .project-body h2 {
+  font-size: 2rem;
+}
+:root[data-paradigm="teletext"]
+  :is(.studio-rule, .studio-case, .studio-case-body, .project-body) {
+  border-color: var(--tt-bar);
+  border-top-width: 4px;
+}
+:root[data-paradigm="teletext"] .studio-case-flow {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0;
+}
+:root[data-paradigm="teletext"] .studio-case-flow li {
+  padding: 8px var(--tt-ch);
+  background: var(--tt-bar);
+  color: var(--tt-w);
+}
+:root[data-paradigm="teletext"] .studio-case-nav :is(a, button) {
+  border-radius: 0;
+  font-size: 1.375rem;
+}
+:root[data-paradigm="teletext"] .project-meta dt {
+  color: var(--tt-g);
+  font-size: 0.875rem;
+}
+:root[data-paradigm="teletext"] .project-metrics > div {
+  padding: var(--tt-ch);
+  background: var(--tt-bar);
+}
+:root[data-paradigm="teletext"] .project-figure .project-art {
+  height: auto;
+  border: 4px solid var(--tt-bar);
+  border-radius: 0;
+}
+:root[data-paradigm="teletext"] .pa-art {
+  --pa-bg: var(--tt-k);
+  --pa-card: var(--tt-k);
+  --pa-text: var(--tt-w);
+  --pa-muted: var(--tt-c);
+  --pa-line: var(--tt-w);
+  --pa-blue: #0000ff;
+  --pa-flow: var(--tt-y);
+  --pa-lime: var(--tt-y);
+  --pa-on-lime: var(--tt-k);
+  --art-wash: var(--tt-k);
+}
+:root[data-paradigm="teletext"] .pa-art svg {
+  max-height: 420px;
+}
+:root[data-paradigm="teletext"] .project-related a {
+  border: 4px solid var(--tt-c);
+  border-radius: 0;
+}
+:root[data-paradigm="teletext"] .project-related a:hover {
+  border-color: var(--tt-y);
+}
+:root[data-paradigm="teletext"] .project-related-name {
+  font-size: 1.75rem;
+}
+:root[data-paradigm="teletext"] .about-name {
+  font-family: "Handjet Variable", sans-serif;
+  font-size: 2.5rem;
+  color: var(--tt-y);
+}
+
+/* Forms, panels, banners, menus: square and solid. */
+:root[data-paradigm="teletext"]
+  :is(
+    .page-panel,
+    .resume-panel,
+    .page-notice,
+    .field-input,
+    .studio-contact form,
+    .studio-contact form :is(input, textarea),
+    .resume-canvas,
+    .appearance-panel,
+    .appearance-panel *,
+    .consent-banner,
+    .consent-button,
+    .skeleton-bar
+  ) {
+  border-radius: 0;
+}
+:root[data-paradigm="teletext"]
+  :is(.page-panel, .resume-panel, .appearance-panel, .consent-banner) {
+  border: 4px solid var(--tt-c);
+}
+:root[data-paradigm="teletext"] .studio-contact form {
+  border: 4px solid var(--tt-bar);
+}
+
+/* Small titles in shared overlays still get pixel letters large enough to read. */
+:root[data-paradigm="teletext"]
+  :is(.appearance-title, [role="dialog"] h2, .consent-title, .error-code) {
+  font-size: 1.5rem;
+}
+
+/* Footer: the four colour bar, then black. */
+:root[data-paradigm="teletext"] .studio-footer {
+  position: relative;
+  z-index: 2;
+  background: var(--tt-k);
+}
+:root[data-paradigm="teletext"] .studio-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--tt-ch);
+  background: linear-gradient(
+    90deg,
+    var(--tt-r) 0 25%,
+    var(--tt-g) 0 50%,
+    var(--tt-y) 0 75%,
+    var(--tt-c) 0
+  );
+}
+:root[data-paradigm="teletext"] .studio-footer-name {
+  font-size: clamp(3rem, 1rem + 6vw, 6rem);
+  line-height: 0.9;
+}
+:root[data-paradigm="teletext"] .studio-footer-bottom {
+  border-color: var(--tt-bar);
+  font-size: 0.8125rem;
+}
+
+:root[data-paradigm="teletext"] .studio-lede {
+  color: var(--tt-c);
+}
+:root[data-paradigm="teletext"] .studio-hero h1::before {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--tt-ink-name) 0 12px,
+    #0000 12px 16px
+  );
+}
