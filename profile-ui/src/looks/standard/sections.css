@@ -1,0 +1,288 @@
+/* Standard: artwork, selected work, employers and approach. */
+/* Art */
+:root[data-paradigm="standard"] .project-art {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: var(--st-ground);
+}
+:root[data-paradigm="standard"] .st-art {
+  overflow: hidden;
+}
+:root[data-paradigm="standard"] .st-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-paradigm="standard"] .st-blue {
+  fill: var(--st-blue);
+}
+:root[data-paradigm="standard"] .st-ink {
+  fill: var(--st-ink);
+}
+:root[data-paradigm="standard"] .st-ground {
+  fill: var(--st-ground);
+}
+
+/* Selected work: large alternating rows between full-width rules */
+:root[data-paradigm="standard"] .studio-section-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  margin-bottom: var(--st-beat);
+}
+:root[data-paradigm="standard"] .studio-section-heading::before {
+  content: none;
+}
+:root[data-paradigm="standard"]
+  :is(.studio-section-heading h2, .studio-approach h2, .studio-closing h2) {
+  margin: 0;
+  font-size: clamp(2.5rem, 1rem + 4.4vw, 5rem);
+  font-weight: 850;
+  line-height: 0.95;
+}
+:root[data-paradigm="standard"] .studio-project-grid {
+  display: block;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--st-ink);
+}
+:root[data-paradigm="standard"] .studio-project:nth-child(n) {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto;
+  align-items: stretch;
+  gap: 0 32px;
+  width: auto;
+  margin: 0;
+  padding: var(--st-beat) 0;
+  border: 0;
+  border-top: 2px solid var(--st-ink);
+  border-radius: 0;
+  background: var(--st-ground);
+  position: relative;
+  z-index: 2;
+}
+:root[data-paradigm="standard"] .studio-project .studio-project-image {
+  grid-area: 1 / 1 / 2 / 8;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+}
+:root[data-paradigm="standard"] .studio-project .studio-project-copy {
+  grid-area: 1 / 8 / 2 / 13;
+  align-self: center;
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+:root[data-paradigm="standard"]
+  .studio-project:nth-child(even)
+  .studio-project-image {
+  grid-column: 6 / 13;
+}
+:root[data-paradigm="standard"]
+  .studio-project:nth-child(even)
+  .studio-project-copy {
+  grid-column: 1 / 6;
+}
+:root[data-paradigm="standard"] .studio-project .project-art {
+  position: relative;
+  flex: 1;
+  height: auto;
+  min-height: clamp(220px, 30vw, 420px);
+}
+:root[data-paradigm="standard"] .studio-project .project-art svg {
+  position: absolute;
+  inset: 0;
+}
+:root[data-paradigm="standard"] .studio-project-open {
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 0;
+  background: var(--st-blue);
+  color: var(--st-on-blue);
+}
+:root[data-paradigm="standard"]
+  .studio-project-image:hover
+  .studio-project-open {
+  transform: none;
+}
+:root[data-paradigm="standard"] .studio-project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0 16px;
+  color: var(--st-ink);
+  font-size: 1rem;
+  font-weight: 800;
+}
+:root[data-paradigm="standard"] .studio-project-meta span {
+  color: var(--st-soft);
+  font-weight: 500;
+  text-align: left;
+}
+:root[data-paradigm="standard"] .studio-project h3 {
+  margin: 8px 0 16px;
+  font-size: clamp(1.75rem, 1rem + 1.8vw, 2.75rem);
+  font-weight: 850;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+:root[data-paradigm="standard"] .studio-project h3 a {
+  justify-content: flex-start;
+  gap: 8px;
+}
+:root[data-paradigm="standard"] .studio-project h3 svg {
+  flex: none;
+}
+:root[data-paradigm="standard"] .studio-project-copy p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+:root[data-paradigm="standard"]
+  :is(.studio-project-stack, .project-stack, .studio-proof-tools ul) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-paradigm="standard"]
+  :is(.studio-project-stack, .project-stack, .studio-proof-tools ul)
+  li {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--st-ink);
+  font-weight: 700;
+}
+:root[data-paradigm="standard"]
+  :is(.studio-project-stack, .project-stack, .studio-proof-tools ul)
+  li:not(:last-child)::after {
+  content: "/";
+  margin-inline: 10px;
+  color: var(--st-soft);
+  font-weight: 400;
+}
+
+/* Employers: a table */
+:root[data-paradigm="standard"] .studio-proof {
+  display: block;
+  position: relative;
+  z-index: 2;
+  padding-block: clamp(48px, 6vw, 96px);
+  background: var(--st-ground);
+  border-top: 2px solid var(--st-ink);
+}
+:root[data-paradigm="standard"] .studio-proof-employers {
+  display: grid;
+  grid-template-columns: var(--st-margin) minmax(0, 1fr);
+  gap: 32px;
+}
+:root[data-paradigm="standard"] .employer-timeline {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:root[data-paradigm="standard"] .employer-timeline li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.4fr);
+  align-items: baseline;
+  gap: 4px 24px;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid var(--st-rule);
+}
+:root[data-paradigm="standard"] .employer-timeline li::before,
+:root[data-paradigm="standard"] .employer-timeline li::after {
+  content: none;
+}
+:root[data-paradigm="standard"] .employer-dates {
+  color: var(--st-soft);
+}
+:root[data-paradigm="standard"] .employer-name {
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+:root[data-paradigm="standard"] .studio-proof-tools {
+  display: grid;
+  grid-template-columns: var(--st-margin) minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 56px;
+  padding: 0;
+  border: 0;
+}
+:root[data-paradigm="standard"] .studio-proof-tools ul {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+/* Approach */
+:root[data-paradigm="standard"] .studio-approach {
+  --color-text: var(--st-ink);
+  --color-textSecondary: var(--st-soft);
+  --color-primary: var(--st-blue);
+  --color-border: var(--st-rule);
+  position: relative;
+  z-index: 2;
+  background: var(--st-ground);
+  color: var(--st-ink);
+  border-top: 2px solid var(--st-ink);
+}
+:root[data-paradigm="standard"] .studio-principles {
+  display: block;
+}
+:root[data-paradigm="standard"] .studio-principles section {
+  padding: 24px 0;
+  border: 0;
+  border-bottom: 1px solid var(--st-rule);
+}
+:root[data-paradigm="standard"] .studio-principles section:first-child {
+  padding-top: 0;
+}
+:root[data-paradigm="standard"] .studio-principles h3 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+:root[data-paradigm="standard"] .studio-principles :is(p, span) {
+  max-width: 62ch;
+  color: var(--st-soft);
+}
+:root[data-paradigm="standard"] .studio-principles span {
+  font-weight: 700;
+  color: var(--st-ink);
+}
+
+/* The shared workflow diagram, in this look's two colours. */
+:root[data-paradigm="standard"] .project-art.pa-art {
+  --pa-bg: var(--st-ground);
+  --pa-card: var(--st-ground);
+  --pa-text: var(--st-ink);
+  --pa-muted: var(--st-soft);
+  --pa-line: var(--st-ink);
+  --pa-blue: var(--st-blue);
+  --pa-flow: var(--st-blue);
+  --pa-lime: var(--st-ink);
+  --pa-on-lime: var(--st-ground);
+  background: var(--pa-bg);
+}
+:root[data-paradigm="standard"] .pa .pa-on-blue {
+  fill: var(--st-on-blue);
+}
+:root[data-paradigm="standard"] .pa .pa-on-blue-line {
+  stroke: var(--st-on-blue);
+}
+:root[data-paradigm="standard"] .pa .pa-tick {
+  stroke: var(--st-blue);
+}
+:root[data-paradigm="standard"] :is(.pa, .pa text) {
+  font-family: "Figtree Variable", sans-serif;
+}
