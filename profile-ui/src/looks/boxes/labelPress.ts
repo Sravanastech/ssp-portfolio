@@ -69,6 +69,8 @@ export function labelPress(heading: HTMLElement): () => void {
 
   words.forEach((word, index) => {
     const { style } = word;
+    // Never wider than the space between two words allows.
+    const side = Math.min(5, ems[index] * 0.08);
     const strip = document.createElement("span");
     strip.className = "bw-press-strip";
     const top = word.y - ems[index] * 0.8;
@@ -79,9 +81,9 @@ export function labelPress(heading: HTMLElement): () => void {
     print.style.lineHeight = `${word.height}px`;
     strip.append(print);
     Object.assign(strip.style, {
-      left: `${word.x - 5}px`,
+      left: `${word.x - side}px`,
       top: `${top}px`,
-      width: `${word.width + 10}px`,
+      width: `${word.width + side * 2}px`,
       height: `${ems[index] * 0.9}px`,
       fontFamily: style.fontFamily,
       fontSize: style.fontSize,
@@ -91,9 +93,11 @@ export function labelPress(heading: HTMLElement): () => void {
       textTransform: style.textTransform,
       background: style.color,
       color: isDark(style.color) ? "#fffdf8" : "#15100c",
+      opacity: "0", // Unseen until its turn; the animation makes it solid.
     });
     overlay.append(strip);
-    const tilt = index % 2 ? 3.5 : -4;
+    // A slight tilt: more would cut the letters of the line above or below.
+    const tilt = index % 2 ? 1 : -1.2;
     const delay = index * stagger;
     const at = (time: number) => time / life;
     animations.push(
@@ -101,18 +105,17 @@ export function labelPress(heading: HTMLElement): () => void {
         [
           {
             offset: 0,
-            opacity: 0,
-            transform: `translateY(-10px) rotate(${tilt}deg) scale(1.16)`,
+            opacity: 1,
+            transform: `translateY(-3px) rotate(${tilt}deg) scale(1.03)`,
             easing: "cubic-bezier(0.55, 0, 1, 0.45)",
           },
-          { offset: at(60), opacity: 1 },
           { offset: at(SLAP), opacity: 1, transform: "none" },
-          { offset: at(SLAP + SQUASH / 2), transform: "scale(1.05, 0.86)" },
+          { offset: at(SLAP + SQUASH / 2), transform: "scale(1.02, 0.9)" },
           { offset: at(SLAP + SQUASH), transform: "none" },
           { offset: at(SLAP + SQUASH + HOLD), opacity: 1 },
           { offset: 1, opacity: 0, transform: "none" },
         ],
-        { duration: life, delay, fill: "both" },
+        { duration: life, delay, fill: "forwards" },
       ),
     );
     timers.push(window.setTimeout(() => patches[index].remove(), delay + SLAP));
