@@ -41,7 +41,10 @@ const contentOf = (page: Page) =>
     return {
       title: document.title,
       headings: all("main :is(h1, h2, h3)").map((h) => clean(h.textContent)),
-      copy: all("main p").map((p) => clean(p.textContent)),
+      // The bot check reports its loading state here; when it appears is up to the network.
+      copy: all("main p")
+        .map((p) => clean(p.textContent))
+        .filter((text) => !/^Loading verification/.test(text)),
       links: all(":is(header, main, footer) a[href]").map(
         (a) => new URL(a.getAttribute("href")!, location.href).pathname,
       ),
