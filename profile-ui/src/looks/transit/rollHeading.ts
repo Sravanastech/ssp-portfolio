@@ -1,8 +1,11 @@
 import { measureWords, type MeasuredWord } from "../measureWords";
 
-const ROLL = 950;
-const STAGGER = 130;
-const LAST_START = 390;
+const ROLL = 800;
+const STAGGER = 110;
+const LAST_START = 330;
+const CLEAR = 200;
+/** Blinds reach a little past the words so no side bearing shows. */
+const EDGE = 10;
 const WORDS =
   "[data-tm-word], .studio-project-stack li, .project-stack li, .studio-proof-tools li";
 
@@ -19,9 +22,10 @@ function pageWords(heading: HTMLElement): string[] {
 }
 
 /**
- * Transit Map signature, a destination-blind roll. Each visual line of the heading sits in
- * a slot that rolls through other words from the page and stops on the real ones. The roll
- * is an overlay; the real heading is only masked.
+ * Transit Map signature, a destination-blind roll. Each visual line of the heading gets its
+ * own blind: a sign-coloured band exactly one line tall that rolls through other words from
+ * the page, stops on the real ones, then wipes away to the real ink underneath. The heading
+ * itself is never touched.
  */
 export function rollHeading(heading: HTMLElement): () => void {
   let done = false;
@@ -32,10 +36,7 @@ export function rollHeading(heading: HTMLElement): () => void {
     done = true;
     window.removeEventListener("resize", stop);
     running.forEach((animation) => animation.cancel());
-    if (!overlay) return;
-    overlay.remove();
-    for (const name of ["image", "repeat", "position", "size"])
-      heading.style.removeProperty(`mask-${name}`);
+    overlay?.remove();
   };
 
   const start = () => {
@@ -54,7 +55,6 @@ export function rollHeading(heading: HTMLElement): () => void {
     // A name set small above the headline stays put.
     const size = (line: MeasuredWord[]) => parseFloat(line[0].style.fontSize);
     const largest = Math.max(...lines.map(size));
-    const still = lines.filter((line) => size(line) < largest * 0.7);
     const rolling = lines.filter((line) => size(line) >= largest * 0.7);
     const spare = pageWords(heading);
     const context = document.createElement("canvas").getContext("2d");
@@ -75,32 +75,24 @@ export function rollHeading(heading: HTMLElement): () => void {
     let next = 0;
     rolling.forEach((line, index) => {
       const { height, top, style } = line[0];
-      // The window is one line advance, not the taller text box, so slots never collide.
-      const after = rolling[index + 1]?.[0].top;
-      const above = rolling[index - 1]?.[0].top;
-      const advance =
-        after !== undefined
-          ? after - top
-          : above !== undefined
-            ? top - above
-            : height * 0.8;
-      const pitch = advance + 2;
-      const lead = height * 0.105;
-      const slot = document.createElement("div");
-      slot.className = "tm-slot";
-      Object.assign(slot.style, {
-        top: `${top + lead}px`,
-        height: `${pitch}px`,
+      const advance = parseFloat(style.lineHeight) || height * 0.8;
+      const inset = (advance - height) / 2;
+      const blind = document.createElement("div");
+      blind.className = "tm-slot";
+      Object.assign(blind.style, {
+        top: `${top - inset}px`,
+        left: `${-EDGE}px`,
+        width: `${box.width + EDGE * 2}px`,
+        height: `${advance + 0.5}px`,
         font: `${style.fontStyle} ${style.fontWeight} ${style.fontSize} / ${height}px ${style.fontFamily}`,
         letterSpacing: style.letterSpacing,
-        color: style.color,
       });
       const strip = document.createElement("div");
       const put = (text: string, x: number, row: number) => {
         const span = document.createElement("span");
         span.textContent = text;
-        span.style.left = `${x}px`;
-        span.style.top = `${row * pitch - lead}px`;
+        span.style.left = `${x + EDGE}px`;
+        span.style.top = `${row * advance + inset}px`;
         strip.append(span);
       };
       if (context)
@@ -112,47 +104,35 @@ export function rollHeading(heading: HTMLElement): () => void {
       for (let row = 0; row < before; row += 1)
         put(fits[next++ % fits.length], line[0].x, row);
       for (const word of line) put(word.text, word.x, before);
-      slot.append(strip);
-      overlay!.append(slot);
-      const end = -before * pitch;
+      blind.append(strip);
+      overlay!.append(blind);
+      const end = -before * advance;
+      const delay = Math.min(LAST_START, index * STAGGER);
       running.push(
         strip.animate(
           [
             { transform: "translateY(0)", easing: "cubic-bezier(.5,0,.25,1)" },
             {
-              transform: `translateY(${end - height * 0.05}px)`,
+              transform: `translateY(${end - advance * 0.07}px)`,
               offset: 0.82,
               easing: "ease-in-out",
             },
             { transform: `translateY(${end}px)` },
           ],
+          { duration: ROLL, delay, fill: "both" },
+        ),
+        blind.animate(
+          [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 0 100%)" }],
           {
-            duration: ROLL,
-            delay: Math.min(LAST_START, index * STAGGER),
+            duration: CLEAR,
+            delay: delay + ROLL,
+            easing: "cubic-bezier(.6,0,.2,1)",
             fill: "both",
           },
         ),
       );
     });
 
-    // Only the lines that stay put keep their ink while the slots run.
-    const ink = still.length ? still : [null];
-    heading.style.maskImage = ink
-      .map((line) =>
-        line
-          ? "linear-gradient(#000,#000)"
-          : "linear-gradient(transparent,transparent)",
-      )
-      .join();
-    if (still.length) {
-      heading.style.maskRepeat = "no-repeat";
-      heading.style.maskPosition = still
-        .map((line) => `0 ${line[0].top}px`)
-        .join();
-      heading.style.maskSize = still
-        .map((line) => `100% ${line[0].height * 0.96}px`)
-        .join();
-    }
     window.addEventListener("resize", stop);
     void Promise.all(running.map((animation) => animation.finished)).then(
       stop,
