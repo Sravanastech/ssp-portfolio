@@ -1,0 +1,58 @@
+/* The project's own box (BoxArt.tsx) and the shared workflow diagram. */
+:root[data-paradigm="boxes"] .bw-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-paradigm="boxes"] .bw-art :is(polygon, rect, path) {
+  stroke: none;
+}
+:root[data-paradigm="boxes"] .bw-art .bw-floor {
+  fill: #2b0f02;
+}
+:root[data-paradigm="boxes"] .bw-art .bw-inside {
+  fill: #6b2604;
+}
+:root[data-paradigm="boxes"] .bw-art :is(.bw-face, .bw-front-lip) {
+  fill: var(--bw-board);
+}
+:root[data-paradigm="boxes"] .bw-art .bw-front-lip {
+  fill: var(--bw-lid);
+}
+:root[data-paradigm="boxes"] .bw-art :is(.bw-flank, .bw-side-lip) {
+  fill: var(--bw-flank);
+}
+:root[data-paradigm="boxes"] .bw-art .bw-side-lip {
+  fill: #a8420b;
+}
+:root[data-paradigm="boxes"] .bw-art .bw-top {
+  fill: #ff9448;
+}
+:root[data-paradigm="boxes"] .bw-art .bw-ticket {
+  fill: var(--bw-white);
+}
+:root[data-paradigm="boxes"] .bw-art .bw-mark {
+  fill: var(--bw-ink);
+}
+:root[data-paradigm="boxes"] .bw-art .bw-board {
+  fill: none;
+  stroke: var(--bw-edge);
+  stroke-width: 3;
+}
+
+/* The shared workflow diagram, in this look's colours */
+:root[data-paradigm="boxes"] .pa-art,
+:root[data-paradigm="boxes"][data-theme="midnight"] .pa-art {
+  --pa-bg: #f36a1d;
+  --pa-card: #fffdf8;
+  --pa-text: #15100c;
+  --pa-muted: #15100c;
+  --pa-line: #15100c;
+  --pa-blue: #15100c;
+  --pa-flow: #15100c;
+  --pa-lime: #fffdf8;
+  --pa-on-lime: #15100c;
+}
+:root[data-paradigm="boxes"] :is(.pa, .pa text) {
+  font-family: "Saira Variable", sans-serif;
+}

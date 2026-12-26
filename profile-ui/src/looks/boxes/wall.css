@@ -1,0 +1,333 @@
+/* The wall (BoxWall.tsx): courses of box ends, lit from the upper left. */
+:root[data-paradigm="boxes"] .bw-wall {
+  position: relative;
+  display: flex;
+  margin-right: calc(var(--bw-gutter) * -1);
+}
+:root[data-paradigm="boxes"] .bw-wall ul {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-paradigm="boxes"] .bw-course {
+  display: flex;
+  flex: 1 0 auto;
+  min-height: var(--h);
+  margin-left: var(--inset);
+  margin-right: -70px; /* The stack carries on past the edge of the screen. */
+}
+:root[data-paradigm="boxes"] :is(.bw-box, .bw-blank) {
+  position: relative;
+  display: block;
+  flex: 5 1 0;
+  min-width: 0;
+  z-index: 2; /* Above a falling season, below the headline label. */
+}
+:root[data-paradigm="boxes"] .bw-box {
+  flex-basis: 340px;
+  perspective: 700px;
+  --end: var(--h);
+}
+:root[data-paradigm="boxes"] .bw-blank {
+  flex-basis: 34px;
+}
+:root[data-paradigm="boxes"] .bw-course[data-pulled] .bw-box {
+  z-index: 2;
+  margin-left: -30px; /* Out past its neighbour, leaving no gap behind. */
+  filter: drop-shadow(12px 10px 0 var(--bw-deep));
+}
+/* Nearer the viewer: a little larger than the stack it came out of. */
+:root[data-paradigm="boxes"]
+  .bw-wall:not([data-flow])
+  .bw-course[data-pulled]
+  .bw-box {
+  scale: 1.02 1.08;
+}
+:root[data-paradigm="boxes"] .bw-end {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  color: var(--bw-ink);
+  text-decoration: none;
+  transform-style: preserve-3d;
+  transition: transform 220ms var(--ease-out);
+}
+:root[data-paradigm="boxes"] :is(.bw-shell, .bw-base, .bw-lid, .bw-notch) {
+  position: absolute;
+  display: block;
+}
+:root[data-paradigm="boxes"] .bw-shell {
+  inset: 0;
+  transform-style: preserve-3d;
+}
+:root[data-paradigm="boxes"] .bw-base {
+  inset: 24% 6px 0;
+  border-left: 3px solid var(--bw-lid);
+  border-right: 12px solid var(--bw-flank);
+  border-bottom: 7px solid var(--bw-deep);
+  border-top: 10px solid var(--bw-deep); /* The lid's shadow. */
+  background: var(--bw-board);
+}
+:root[data-paradigm="boxes"] .bw-notch {
+  top: -2px;
+  right: 9%;
+  width: 46px;
+  height: 17px;
+  border-radius: 0 0 46px 46px;
+  background: var(--bw-deep);
+}
+:root[data-paradigm="boxes"] .bw-blank .bw-notch {
+  display: none;
+}
+:root[data-paradigm="boxes"] .bw-lid {
+  inset: 0 0 auto;
+  height: calc(24% + 3px);
+  border-top: 4px solid var(--bw-edge);
+  border-left: 3px solid var(--bw-edge);
+  border-right: 14px solid var(--bw-flank);
+  border-bottom: 3px solid var(--bw-flank);
+  background: var(--bw-lid);
+  transform-origin: 50% 0;
+  transition: transform 260ms var(--ease-out);
+}
+:root[data-paradigm="boxes"] .bw-label {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: clamp(300px, 26vw, 400px);
+  height: calc(76% - 24px);
+  min-height: 76px;
+  margin: 0 72px 11px 30px;
+  padding: 6px 14px 6px 16px;
+  background: var(--bw-white);
+}
+:root[data-paradigm="boxes"] .bw-print {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+:root[data-paradigm="boxes"] .bw-org {
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+:root[data-paradigm="boxes"] .bw-name {
+  font-size: clamp(1.25rem, 0.6rem + 1.1vw, 1.75rem);
+  font-weight: 880;
+  font-stretch: 52%;
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+:root[data-paradigm="boxes"] .bw-glyph {
+  flex: none;
+  width: clamp(36px, 3.6vw, 54px);
+  aspect-ratio: 1;
+  fill: currentColor;
+}
+:root[data-paradigm="boxes"] .bw-box:focus-within,
+:root[data-paradigm="boxes"] .bw-box[data-open] {
+  z-index: 6;
+}
+:root[data-paradigm="boxes"] .bw-end:focus-visible {
+  outline: none; /* The ring sits on the printed label, where it reads. */
+}
+:root[data-paradigm="boxes"] .bw-end:focus-visible .bw-label {
+  outline: 4px solid var(--bw-ink);
+  outline-offset: 3px;
+}
+:root[data-paradigm="boxes"] .bw-box:focus-within .bw-end,
+:root[data-paradigm="boxes"] .bw-box[data-open] .bw-end {
+  transform: translate(-14px, -3px);
+}
+:root[data-paradigm="boxes"] .bw-box:focus-within .bw-lid,
+:root[data-paradigm="boxes"] .bw-box[data-open] .bw-lid {
+  transform: rotateX(38deg);
+}
+/* Beside: the card slides out of the label over the box's own blank end. */
+:root[data-paradigm="boxes"] .bw-card {
+  position: absolute;
+  top: 50%;
+  left: var(--card-x, 60%);
+  z-index: 2;
+  width: var(--card-w, 240px);
+  padding: 8px 12px;
+  border: 3px solid var(--bw-ink);
+  background: var(--bw-white);
+  color: var(--bw-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  visibility: hidden;
+  opacity: 0;
+  translate: -14px -50%;
+  transition:
+    opacity 180ms var(--ease-out),
+    translate 220ms var(--ease-out),
+    visibility 0s 220ms;
+}
+:root[data-paradigm="boxes"]
+  .bw-wall:not([data-flow])
+  .bw-box:is(:focus-within, [data-open])
+  .bw-card {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 -50%;
+  transition-delay: 0s;
+}
+@media (hover: hover) {
+  :root[data-paradigm="boxes"] .bw-box:hover {
+    z-index: 6;
+  }
+  :root[data-paradigm="boxes"] .bw-box:hover .bw-end {
+    transform: translate(-14px, -3px);
+  }
+  :root[data-paradigm="boxes"] .bw-box:hover .bw-lid {
+    transform: rotateX(38deg);
+  }
+  :root[data-paradigm="boxes"]
+    .bw-wall:not([data-flow])
+    .bw-box:hover
+    .bw-card {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 -50%;
+    transition-delay: 0s;
+  }
+}
+:root[data-paradigm="boxes"] .bw-wall .bw-box[data-dismissed] .bw-card {
+  visibility: hidden;
+  opacity: 0;
+}
+:root[data-paradigm="boxes"] .bw-toggle {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 3px solid var(--bw-ink);
+  background: var(--bw-white);
+  color: var(--bw-ink);
+  cursor: pointer;
+}
+:root[data-paradigm="boxes"] .bw-toggle:focus-visible {
+  outline: 3px solid var(--bw-white);
+  outline-offset: 2px;
+}
+
+/* Flow: the button makes its box taller, so no label or button is ever covered. */
+:root[data-paradigm="boxes"] .bw-wall[data-flow] .bw-course {
+  margin-right: 0; /* An opened summary has to stay on screen. */
+}
+:root[data-paradigm="boxes"] .bw-wall[data-flow] .bw-toggle {
+  display: grid;
+}
+:root[data-paradigm="boxes"] .bw-wall[data-flow] .bw-box {
+  display: flex;
+  flex-direction: column;
+}
+:root[data-paradigm="boxes"] .bw-wall[data-flow] .bw-end {
+  position: relative;
+  inset: auto;
+  flex: 1 0 var(--end);
+}
+:root[data-paradigm="boxes"] .bw-wall[data-flow] .bw-label {
+  height: calc(var(--end) * 0.76 - 24px);
+}
+:root[data-paradigm="boxes"] .bw-wall[data-flow] .bw-box[data-open] {
+  background: var(--bw-board);
+  box-shadow:
+    inset -12px 0 0 var(--bw-flank),
+    inset 0 -7px 0 var(--bw-deep);
+}
+:root[data-paradigm="boxes"] .bw-wall[data-flow] .bw-box[data-open] .bw-end {
+  flex: none;
+  height: var(--end);
+}
+:root[data-paradigm="boxes"] .bw-wall[data-flow] .bw-box[data-open] .bw-toggle {
+  top: calc(var(--end) - 58px);
+  bottom: auto;
+}
+:root[data-paradigm="boxes"] .bw-wall[data-flow] .bw-box[data-open] .bw-card {
+  position: static;
+  width: auto;
+  margin: 10px 22px 18px 16px;
+  visibility: visible;
+  opacity: 1;
+  translate: none;
+}
+:root[data-paradigm="boxes"]
+  .studio-hero-grid:has(.bw-wall[data-flow])
+  .studio-hero-copy {
+  align-self: start; /* An opening box must not move the headline. */
+  padding-top: 40px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-paradigm="boxes"]:not([data-motion="reduced"]) .bw-course {
+    animation: bw-shelve 640ms cubic-bezier(0.2, 0.9, 0.25, 1) var(--delay)
+      backwards;
+  }
+}
+@keyframes bw-shelve {
+  0% {
+    transform: translateX(105%);
+  }
+  78% {
+    transform: translateX(-10px);
+  }
+}
+
+@media (max-width: 900px) {
+  :root[data-paradigm="boxes"] .bw-wall {
+    margin-inline: -8px -20px;
+  }
+  :root[data-paradigm="boxes"] .bw-course {
+    flex-basis: auto;
+    min-height: 124px;
+    margin-left: calc(var(--inset) / 4);
+    margin-right: 0;
+  }
+  :root[data-paradigm="boxes"] .bw-course .bw-blank {
+    display: none;
+  }
+  :root[data-paradigm="boxes"] .bw-course[data-blank] {
+    display: none;
+  }
+  :root[data-paradigm="boxes"] .bw-box {
+    --end: 124px;
+  }
+  :root[data-paradigm="boxes"] .bw-course[data-pulled] .bw-box {
+    margin-left: -8px;
+  }
+  :root[data-paradigm="boxes"] .bw-label {
+    gap: 8px;
+    margin: 0 76px 11px 16px;
+    padding-inline: 10px;
+  }
+  :root[data-paradigm="boxes"] .bw-glyph {
+    width: 32px;
+  }
+  :root[data-paradigm="boxes"] .bw-name {
+    font-size: 1.3125rem;
+  }
+  :root[data-paradigm="boxes"] .bw-notch {
+    display: none;
+  }
+}
+
+@media (max-width: 1250px) {
+  :root[data-paradigm="boxes"] .bw-notch {
+    display: none;
+  }
+}
