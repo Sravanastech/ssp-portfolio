@@ -1,0 +1,586 @@
+@import "@fontsource-variable/saira/wdth.css";
+@import "./wall.css";
+
+/*
+ * Box Wall. A stockroom of board boxes: orange ground, white printed labels, flat
+ * construction lit from the upper left. Colour tokens sit on body because ThemeContext
+ * writes the base palette inline on <html>.
+ */
+:root[data-paradigm="boxes"] body {
+  --bw-board: #f36a1d;
+  --bw-lid: #fb7726;
+  --bw-edge: #ffb477;
+  --bw-flank: #c4500f;
+  --bw-deep: #853208;
+  --bw-ink: #15100c;
+  --bw-white: #fffdf8;
+  --bw-ground: var(--season-ground, #f36a1d);
+  --bw-on-ground: #15100c;
+  --bw-sheet: var(--bw-white);
+  --bw-rule: #15100c;
+  --bw-cta: var(--season-accent, #15100c);
+  --bw-on-cta: var(--season-on-accent, #fffdf8);
+  --bw-gutter: max(48px, (100vw - var(--studio-container-max, 1280px)) / 2);
+  --color-background: var(--bw-ground);
+  --color-surface: var(--bw-white);
+  --color-text: var(--bw-ink);
+  --color-textSecondary: #15100c;
+  --color-primary: var(--season-accent, #15100c);
+  --color-accent: var(--season-on-accent, #fffdf8);
+  --color-border: #15100c;
+  --color-borderLight: #e6d8ca;
+  --color-error: #8f0f14;
+  --color-success: #0a4a27;
+  --color-warning: #5a3200;
+  --color-info: #0a2f86;
+  --color-focus-ring: #15100c;
+  --studio-paper: var(--bw-ground);
+  --studio-ink: #1f1009;
+  --studio-on-ink: #fff3e8;
+  --studio-on-ink-soft: #e3cbb8;
+  --studio-ink-rule: #6b4a36;
+  --studio-lime: #ff9a4d;
+  --studio-blue: var(--bw-ground);
+  --studio-on-blue: var(--bw-ink);
+  --studio-on-blue-muted: var(--bw-ink);
+  --studio-on-blue-line: var(--bw-ink);
+  --studio-blue-line: var(--bw-ink);
+  font-family: "Saira Variable", "Saira", sans-serif;
+}
+:root[data-paradigm="boxes"][data-theme="midnight"] body {
+  --bw-ground: var(--season-ground, #170d07);
+  --bw-on-ground: #fbeee2;
+  --bw-sheet: #24160d;
+  --bw-rule: #b9896a;
+  --bw-cta: var(--season-accent, #f36a1d);
+  --bw-on-cta: var(--season-on-accent, #15100c);
+  --color-surface: #24160d;
+  --color-text: #fbeee2;
+  --color-textSecondary: #e3cbb8;
+  --color-primary: var(--season-accent, #ff9a4d);
+  --color-accent: var(--season-on-accent, #15100c);
+  --color-border: #8d6a52;
+  --color-borderLight: #4a3020;
+  --color-error: #ff9d94;
+  --color-success: #82dfae;
+  --color-warning: #ffc978;
+  --color-info: #a9c2ff;
+  --color-focus-ring: #ffb477;
+  --studio-ink: #0c0603;
+}
+
+/* Type: one variable face. Headlines and labels narrow and heavy, reading text at 100%. */
+:root[data-paradigm="boxes"] :is(h1, h2, h3, .studio-footer-name) {
+  font-weight: 850;
+  font-stretch: 58%;
+  letter-spacing: 0.002em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+:root[data-paradigm="boxes"] ::selection {
+  background: #15100c;
+  color: #ffb477;
+}
+:root[data-paradigm="boxes"] :is(input, textarea) {
+  caret-color: var(--color-text);
+}
+:root[data-paradigm="boxes"] a {
+  text-underline-offset: 0.22em;
+}
+
+/* Header: the edge of the top shelf. */
+:root[data-paradigm="boxes"] .studio-header {
+  border-bottom: 4px solid var(--bw-ink);
+}
+:root[data-paradigm="boxes"] :is(.studio-monogram, .studio-monogram span) {
+  color: var(--color-text);
+  font-weight: 850;
+  font-stretch: 62%;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+:root[data-paradigm="boxes"] .studio-navigation {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+/* Hero: the headline label at the left, the wall to the right edge. */
+:root[data-paradigm="boxes"] .studio-hero {
+  isolation: auto;
+  overflow-x: clip;
+  padding-top: 0;
+  background: var(--bw-ground);
+  color: var(--color-text);
+}
+:root[data-paradigm="boxes"] .studio-hero::before {
+  content: none;
+}
+:root[data-paradigm="boxes"] .studio-hero-grid {
+  grid-template-columns: minmax(0, 0.66fr) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+:root[data-paradigm="boxes"] .studio-hero-copy {
+  align-self: center;
+  padding: 24px 24px 32px 0;
+  animation: none;
+}
+:root[data-paradigm="boxes"] .studio-rail-nav {
+  display: none;
+}
+:root[data-paradigm="boxes"] .studio-hero h1 {
+  position: relative;
+  z-index: 3;
+  width: max-content;
+  max-width: calc(100% + 24px + 6vw);
+  margin: 0 0 22px calc(var(--bw-gutter) * -0.5);
+  padding: 18px clamp(20px, 2.4vw, 40px) 26px calc(var(--bw-gutter) * 0.5);
+  border-bottom: 10px solid var(--bw-ink);
+  background: var(--bw-white);
+  color: var(--bw-ink);
+  font-size: clamp(3.25rem, 0.5rem + 6.2vw, 6rem);
+  font-weight: 900;
+  font-stretch: 52%;
+  line-height: 0.9;
+  animation: none;
+}
+:root[data-paradigm="boxes"] .studio-hero-h1-name {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 3px solid var(--bw-ink);
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: 68%;
+  line-height: 1.15;
+}
+:root[data-paradigm="boxes"]
+  .studio-hero-copy
+  :is(.studio-hero-name, .studio-hero-description, .studio-actions) {
+  position: relative;
+  z-index: 2;
+  background: var(--bw-ground);
+}
+:root[data-paradigm="boxes"] .studio-hero-name {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+:root[data-paradigm="boxes"] .studio-hero-description {
+  max-width: 44ch;
+  margin-top: 0;
+  padding-top: 10px;
+  color: var(--color-text);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+:root[data-paradigm="boxes"] .studio-hero-link {
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: underline;
+}
+:root[data-paradigm="boxes"] .studio-hero-foot {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding-inline: 0;
+  border: 0;
+  border-top: 4px solid var(--bw-ink);
+  background: var(--bw-ground);
+  color: var(--color-text);
+}
+:root[data-paradigm="boxes"] .system-studio {
+  position: relative;
+  z-index: 2;
+  margin-block: 8px 24px;
+  padding: clamp(20px, 3vw, 40px);
+  border: 3px solid var(--bw-rule);
+  background: var(--bw-sheet);
+  color: var(--color-text);
+}
+
+/* Sections stand on solid ground so a season never crosses the reading. */
+:root[data-paradigm="boxes"]
+  :is(
+    .studio-section-heading,
+    .studio-project-grid,
+    .studio-section > .studio-link
+  ) {
+  position: relative;
+  z-index: 2;
+}
+:root[data-paradigm="boxes"]
+  :is(.studio-section-heading, .studio-section > .studio-link) {
+  background: var(--bw-ground);
+}
+:root[data-paradigm="boxes"] .studio-section-heading::before {
+  content: none;
+}
+:root[data-paradigm="boxes"]
+  :is(.studio-section-heading h2, .studio-page-heading) {
+  font-size: clamp(3rem, 1rem + 5.4vw, 6rem);
+  font-weight: 900;
+  font-stretch: 52%;
+  line-height: 0.92;
+}
+
+/* Selected work: wide box ends laid in courses */
+:root[data-paradigm="boxes"] .studio-project-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+:root[data-paradigm="boxes"] .studio-project:nth-child(n) {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+  grid-column: auto;
+  margin: 0 32px 0 0;
+  padding: 0 14px 0 0;
+  border: 0;
+  border-top: 22px solid var(--bw-lid);
+  border-radius: 0;
+  background: var(--bw-board);
+  box-shadow:
+    inset 0 9px 0 var(--bw-deep),
+    inset -14px 0 0 var(--bw-flank),
+    inset 0 -6px 0 var(--bw-deep),
+    0 -25px 0 -22px var(--bw-edge);
+}
+:root[data-paradigm="boxes"] .studio-project:nth-child(even) {
+  margin: 0 0 0 32px;
+}
+:root[data-paradigm="boxes"] .studio-project-image {
+  position: relative;
+  display: grid;
+  width: auto;
+  max-width: none;
+  height: auto;
+  min-height: 300px;
+  margin: 28px 0 24px 24px;
+  padding: 0;
+  border-radius: 0;
+  background: #4a1d06;
+}
+:root[data-paradigm="boxes"] .studio-project:nth-child(n) .studio-project-copy {
+  width: auto;
+  max-width: none;
+  margin: 28px 20px 24px 24px;
+  padding: 24px clamp(18px, 3vw, 40px);
+  background: var(--bw-white);
+  color: var(--bw-ink);
+  --color-text: #15100c;
+  --color-textSecondary: #43352a;
+  --color-primary: #15100c;
+  --color-focus-ring: #15100c;
+}
+:root[data-paradigm="boxes"] .studio-project-copy h3 {
+  font-size: clamp(2rem, 1rem + 2vw, 3.25rem);
+  line-height: 0.95;
+}
+:root[data-paradigm="boxes"] .studio-project-copy h3 svg {
+  flex: none;
+}
+:root[data-paradigm="boxes"] .studio-project-meta {
+  padding-bottom: 10px;
+  border-bottom: 3px solid #15100c;
+  font-weight: 700;
+}
+:root[data-paradigm="boxes"] .studio-project-open {
+  position: absolute;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  border-radius: 0;
+  background: var(--bw-white);
+  color: var(--bw-ink);
+}
+:root[data-paradigm="boxes"] .project-art {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 300px;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+:root[data-paradigm="boxes"] .bw-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-paradigm="boxes"] .bw-art :is(polygon, rect, path) {
+  stroke: none;
+}
+:root[data-paradigm="boxes"] .bw-art .bw-floor {
+  fill: #2b0f02;
+}
+:root[data-paradigm="boxes"] .bw-art .bw-inside {
+  fill: #6b2604;
+}
+:root[data-paradigm="boxes"] .bw-art :is(.bw-face, .bw-front-lip) {
+  fill: var(--bw-board);
+}
+:root[data-paradigm="boxes"] .bw-art .bw-front-lip {
+  fill: var(--bw-lid);
+}
+:root[data-paradigm="boxes"] .bw-art :is(.bw-flank, .bw-side-lip) {
+  fill: var(--bw-flank);
+}
+:root[data-paradigm="boxes"] .bw-art .bw-side-lip {
+  fill: #a8420b;
+}
+:root[data-paradigm="boxes"] .bw-art .bw-top {
+  fill: #ff9448;
+}
+:root[data-paradigm="boxes"] .bw-art .bw-ticket {
+  fill: var(--bw-white);
+}
+:root[data-paradigm="boxes"] .bw-art .bw-mark {
+  fill: var(--bw-ink);
+}
+:root[data-paradigm="boxes"] .bw-art .bw-board {
+  fill: none;
+  stroke: var(--bw-edge);
+  stroke-width: 3;
+}
+
+/* The shared workflow diagram, in this look's colours */
+:root[data-paradigm="boxes"] .pa-art,
+:root[data-paradigm="boxes"][data-theme="midnight"] .pa-art {
+  --pa-bg: #f36a1d;
+  --pa-card: #fffdf8;
+  --pa-text: #15100c;
+  --pa-muted: #15100c;
+  --pa-line: #15100c;
+  --pa-blue: #15100c;
+  --pa-flow: #15100c;
+  --pa-lime: #fffdf8;
+  --pa-on-lime: #15100c;
+}
+:root[data-paradigm="boxes"] :is(.pa, .pa text) {
+  font-family: "Saira Variable", sans-serif;
+}
+
+/* Employers, tools and the closing call: labels stuck to the wall */
+:root[data-paradigm="boxes"]
+  :is(.studio-proof, .studio-page > .studio-container) {
+  position: relative;
+  z-index: 2;
+  border: 3px solid var(--bw-rule);
+  background: var(--bw-sheet);
+  --color-background: var(--bw-sheet);
+}
+:root[data-paradigm="boxes"] .studio-proof {
+  margin-bottom: 64px;
+  padding: clamp(20px, 4vw, 56px);
+}
+:root[data-paradigm="boxes"] .studio-approach {
+  position: relative;
+  z-index: 2;
+  --color-text: var(--studio-on-ink);
+  --color-textSecondary: var(--studio-on-ink-soft);
+  --color-primary: var(--studio-lime);
+  --color-border: var(--studio-ink-rule);
+  --color-focus-ring: #ffb477;
+  background: var(--studio-ink);
+  color: var(--studio-on-ink);
+}
+:root[data-paradigm="boxes"] .cta-band {
+  position: relative;
+  z-index: 2;
+  background: var(--bw-ground);
+}
+
+/* Controls */
+:root[data-paradigm="boxes"]
+  :is(.studio-button, .studio-button-secondary, .studio-button-light) {
+  border-radius: 0;
+  font-weight: 750;
+}
+:root[data-paradigm="boxes"] :is(.studio-button, .studio-button-light) {
+  border-color: var(--bw-cta);
+  background: var(--bw-cta);
+  color: var(--bw-on-cta);
+}
+/* Inside a sheet the accent for night would vanish, so buttons follow the sheet. */
+:root[data-paradigm="boxes"] .studio-page > .studio-container .studio-button {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--bw-sheet);
+}
+:root[data-paradigm="boxes"] .studio-button-secondary {
+  border: 3px solid currentColor;
+}
+:root[data-paradigm="boxes"]
+  :is(.project-stack, .studio-project-stack, .studio-proof-tools ul)
+  li {
+  border: 2px solid var(--color-border);
+  border-radius: 0;
+  color: var(--color-text);
+}
+:root[data-paradigm="boxes"] .studio-page :is(input, textarea, select) {
+  border-radius: 0;
+}
+:root[data-paradigm="boxes"]
+  :is(.page-panel, .otp-gate, .resume-panel, .project-related a) {
+  border: 3px solid var(--bw-rule);
+  border-radius: 0;
+}
+
+/* Inner pages: a packing label ruled into fields */
+:root[data-paradigm="boxes"] .studio-page > .studio-container {
+  margin-block: clamp(20px, 3vw, 44px);
+  padding: 0 clamp(18px, 4vw, 64px) 48px;
+}
+:root[data-paradigm="boxes"] .studio-page-intro {
+  border-bottom: 8px solid var(--bw-rule);
+}
+:root[data-paradigm="boxes"] .studio-page .studio-rule {
+  border-top: 3px solid var(--bw-rule);
+}
+:root[data-paradigm="boxes"] .studio-page > .cta-band {
+  padding-block: clamp(28px, 4vw, 48px);
+}
+:root[data-paradigm="boxes"] .project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border: 3px solid var(--bw-rule);
+  width: fit-content;
+  max-width: 100%;
+}
+:root[data-paradigm="boxes"] .project-meta > div {
+  padding: 10px 20px;
+  outline: 1.5px solid var(--bw-rule);
+}
+:root[data-paradigm="boxes"] .project-body > section {
+  border-top: 3px solid var(--bw-rule);
+  padding-top: 14px;
+}
+:root[data-paradigm="boxes"] :is(.project-body h2, .project-related h2) {
+  font-size: clamp(1.75rem, 1rem + 1.6vw, 2.5rem);
+}
+:root[data-paradigm="boxes"] .studio-case {
+  border-top: 8px solid var(--bw-rule);
+}
+:root[data-paradigm="boxes"] .studio-case-body {
+  border-block: 3px solid var(--bw-rule);
+}
+:root[data-paradigm="boxes"] .studio-case-nav {
+  gap: 4px;
+  padding-bottom: 0;
+  border-bottom: 4px solid var(--bw-rule);
+  background: var(--bw-sheet);
+}
+:root[data-paradigm="boxes"] .studio-case-nav a {
+  border: 3px solid var(--bw-rule);
+  border-bottom: 0;
+  border-radius: 0;
+  font-weight: 700;
+}
+:root[data-paradigm="boxes"] .studio-case-nav a[aria-current] {
+  background: var(--color-text);
+  color: var(--bw-sheet);
+}
+:root[data-paradigm="boxes"] .project-related-name {
+  font-weight: 850;
+  font-stretch: 62%;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+/* The tabs rule off the intro themselves. */
+:root[data-paradigm="boxes"] .studio-page-intro:has(+ .studio-case-nav) {
+  border-bottom: 0;
+}
+
+/* Footer: the bottom course, dark board */
+:root[data-paradigm="boxes"] .studio-footer {
+  position: relative;
+  z-index: 2;
+  padding-top: 72px;
+  border-top: 22px solid #3b1c0b;
+  box-shadow:
+    inset 0 9px 0 #000,
+    inset 0 12px 0 #5a2c12;
+  --color-focus-ring: #ffb477;
+}
+:root[data-paradigm="boxes"] .studio-footer-name {
+  font-size: clamp(3rem, 1rem + 5.4vw, 6rem);
+  font-weight: 900;
+  font-stretch: 52%;
+  line-height: 0.92;
+}
+:root[data-paradigm="boxes"]
+  :is(.studio-footer-main > div a, .studio-footer-bottom) {
+  font-size: 0.9375rem;
+}
+
+/* Signature: label strips (labelPress.ts) */
+.bw-press {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+}
+.bw-press-patch,
+.bw-press-strip {
+  position: absolute;
+  display: block;
+}
+.bw-press-strip {
+  overflow: hidden;
+  text-align: center;
+  white-space: nowrap;
+}
+.bw-press-strip > span {
+  position: relative;
+  display: block;
+}
+
+@media (max-width: 1100px) {
+  :root[data-paradigm="boxes"] .studio-project:nth-child(n) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-paradigm="boxes"] .studio-project-image {
+    min-height: 260px;
+    margin-right: 20px;
+  }
+  :root[data-paradigm="boxes"]
+    .studio-project:nth-child(n)
+    .studio-project-copy {
+    margin-top: 0;
+  }
+  :root[data-paradigm="boxes"] .project-art {
+    min-height: 260px;
+  }
+}
+@media (max-width: 900px) {
+  :root[data-paradigm="boxes"] body {
+    --bw-gutter: 20px;
+  }
+  :root[data-paradigm="boxes"] .studio-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-paradigm="boxes"] .studio-hero-copy {
+    padding: 0 0 28px;
+  }
+  :root[data-paradigm="boxes"] .studio-hero h1 {
+    width: auto;
+    max-width: none;
+    margin: 0 -20px 16px;
+    padding: 16px 20px 18px;
+    font-size: clamp(3rem, 1rem + 10vw, 5.5rem);
+  }
+  :root[data-paradigm="boxes"] .studio-project:nth-child(n) {
+    margin: 0;
+  }
+  :root[data-paradigm="boxes"] .studio-project-image {
+    margin: 22px 8px 16px;
+  }
+  :root[data-paradigm="boxes"]
+    .studio-project:nth-child(n)
+    .studio-project-copy {
+    margin: 0 8px 20px;
+  }
+}
