@@ -1,5 +1,6 @@
 @import "@fontsource-variable/saira/wdth.css";
 @import "./wall.css";
+@import "./art.css";
 
 /*
  * Box Wall. A stockroom of board boxes: orange ground, white printed labels, flat
@@ -45,6 +46,7 @@
   --studio-on-blue-muted: var(--bw-ink);
   --studio-on-blue-line: var(--bw-ink);
   --studio-blue-line: var(--bw-ink);
+  --diagram-line: var(--color-text);
   font-family: "Saira Variable", "Saira", sans-serif;
 }
 :root[data-paradigm="boxes"][data-theme="midnight"] body {
@@ -199,6 +201,40 @@
   color: var(--color-text);
 }
 
+/* Three ways in, on one row. */
+@media (min-width: 1200px) {
+  :root[data-paradigm="boxes"] .studio-hero-grid {
+    grid-template-columns: minmax(460px, 0.66fr) minmax(0, 1fr);
+  }
+  :root[data-paradigm="boxes"] .studio-hero-copy .studio-actions {
+    flex-wrap: nowrap;
+    gap: 18px;
+  }
+  :root[data-paradigm="boxes"] .studio-hero-copy .studio-button {
+    padding-inline: 18px;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  :root[data-paradigm="boxes"] .studio-hero-copy .studio-hero-link {
+    white-space: nowrap;
+  }
+}
+
+/* Board has square corners everywhere; only true circles keep theirs. */
+:root[data-paradigm="boxes"]:root
+  :where(
+    body *:not(.bw-notch, .workflow-icon, .appearance-hint-dot, .resume-spinner)
+  ) {
+  border-radius: 0;
+}
+
+/* The role gets the wider column so it stays on one line. */
+@media (min-width: 561px) {
+  :root[data-paradigm="boxes"] .studio-proof .employer-timeline li {
+    grid-template-columns: 12.5rem minmax(0, 0.75fr) minmax(0, 1.25fr);
+  }
+}
+
 /* Sections stand on solid ground so a season never crosses the reading. */
 :root[data-paradigm="boxes"]
   :is(
@@ -304,62 +340,10 @@
   border-radius: 0;
   background: transparent;
 }
-:root[data-paradigm="boxes"] .bw-art svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-:root[data-paradigm="boxes"] .bw-art :is(polygon, rect, path) {
-  stroke: none;
-}
-:root[data-paradigm="boxes"] .bw-art .bw-floor {
-  fill: #2b0f02;
-}
-:root[data-paradigm="boxes"] .bw-art .bw-inside {
-  fill: #6b2604;
-}
-:root[data-paradigm="boxes"] .bw-art :is(.bw-face, .bw-front-lip) {
-  fill: var(--bw-board);
-}
-:root[data-paradigm="boxes"] .bw-art .bw-front-lip {
-  fill: var(--bw-lid);
-}
-:root[data-paradigm="boxes"] .bw-art :is(.bw-flank, .bw-side-lip) {
-  fill: var(--bw-flank);
-}
-:root[data-paradigm="boxes"] .bw-art .bw-side-lip {
-  fill: #a8420b;
-}
-:root[data-paradigm="boxes"] .bw-art .bw-top {
-  fill: #ff9448;
-}
-:root[data-paradigm="boxes"] .bw-art .bw-ticket {
-  fill: var(--bw-white);
-}
-:root[data-paradigm="boxes"] .bw-art .bw-mark {
-  fill: var(--bw-ink);
-}
-:root[data-paradigm="boxes"] .bw-art .bw-board {
-  fill: none;
-  stroke: var(--bw-edge);
-  stroke-width: 3;
-}
-
-/* The shared workflow diagram, in this look's colours */
-:root[data-paradigm="boxes"] .pa-art,
-:root[data-paradigm="boxes"][data-theme="midnight"] .pa-art {
-  --pa-bg: #f36a1d;
-  --pa-card: #fffdf8;
-  --pa-text: #15100c;
-  --pa-muted: #15100c;
-  --pa-line: #15100c;
-  --pa-blue: #15100c;
-  --pa-flow: #15100c;
-  --pa-lime: #fffdf8;
-  --pa-on-lime: #15100c;
-}
-:root[data-paradigm="boxes"] :is(.pa, .pa text) {
-  font-family: "Saira Variable", sans-serif;
+/* Connectors and arrows are drawn in this look's ink. */
+:root[data-paradigm="boxes"] body .engineering-workflow {
+  --workflow-line: var(--color-text);
+  --workflow-accent: var(--color-primary);
 }
 
 /* Employers, tools and the closing call: labels stuck to the wall */
@@ -415,6 +399,7 @@
 :root[data-paradigm="boxes"]
   :is(.project-stack, .studio-project-stack, .studio-proof-tools ul)
   li {
+  padding: 4px 12px;
   border: 2px solid var(--color-border);
   border-radius: 0;
   color: var(--color-text);
