@@ -17,17 +17,41 @@ export function isDialKey(event: KeyboardEvent): boolean {
   return !document.querySelector(OVERLAY);
 }
 
+const STORAGE_KEY = "portfolio-teletext-dial";
+
+/** Plain-key shortcuts need an off switch (WCAG 2.1.4); the choice is remembered. */
+export function useDialSwitch(): [boolean, () => void] {
+  const [on, setOn] = useState(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEY) !== "off";
+    } catch {
+      return true;
+    }
+  });
+  const toggle = () => {
+    setOn(!on);
+    try {
+      if (on) localStorage.setItem(STORAGE_KEY, "off");
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* Storage unavailable: the choice lasts for this page. */
+    }
+  };
+  return [on, toggle];
+}
+
 /**
  * Type a listed three-digit page number to open it. Returns the digits typed so far;
  * they clear after 1.5 seconds.
  */
-export function useDial(pages: Map<number, string>): string {
+export function useDial(pages: Map<number, string>, enabled: boolean): string {
   const [digits, setDigits] = useState("");
   const navigate = useNavigate();
   const latest = useRef(pages);
   latest.current = pages;
 
   useEffect(() => {
+    if (!enabled) return;
     let typed = "";
     let timer = 0;
     const onKey = (event: KeyboardEvent) => {
@@ -46,8 +70,9 @@ export function useDial(pages: Map<number, string>): string {
     return () => {
       document.removeEventListener("keydown", onKey);
       window.clearTimeout(timer);
+      setDigits("");
     };
-  }, [navigate]);
+  }, [navigate, enabled]);
 
   return digits;
 }

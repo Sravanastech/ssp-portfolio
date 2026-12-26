@@ -129,7 +129,17 @@
   color: var(--tt-g);
 }
 :root[data-paradigm="teletext"] .tt-hint {
+  min-height: 44px;
+  margin-block: -10px; /* A full touch target without a taller header row. */
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--tt-c);
+  font: inherit;
+  cursor: pointer;
+}
+:root[data-paradigm="teletext"] .tt-hint:hover {
+  color: var(--tt-w);
 }
 :root[data-paradigm="teletext"] :is(.tt-index, .tt-keys) ul {
   margin: 0;

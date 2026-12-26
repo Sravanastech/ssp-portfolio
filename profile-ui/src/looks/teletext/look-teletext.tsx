@@ -9,7 +9,7 @@ import Mosaic from "./Mosaic";
 import { ART, SCENE } from "./mosaicData";
 import { pageHunt } from "./pageHunt";
 import { SECTION_PAGES, projectPage, registerProjects } from "./pages";
-import { useDial } from "./useDial";
+import { useDial, useDialSwitch } from "./useDial";
 
 /** The picture, the numbered index and the four coloured keys. */
 function HeroStage() {
@@ -36,7 +36,8 @@ function HeroStage() {
   caseStudies.forEach((study, index) =>
     dial.set(projectPage(index), projectPath(study)),
   );
-  const digits = useDial(dial);
+  const [dialOn, toggleDial] = useDialSwitch();
+  const digits = useDial(dial, dialOn);
 
   const paths = caseStudies.map(projectPath).join(" ");
   useEffect(() => registerProjects(paths.split(" ")), [paths]);
@@ -52,10 +53,12 @@ function HeroStage() {
         />
       </div>
       <nav className="tt-index" aria-label="Project page index">
-        <p className="tt-index-head">
+        <div className="tt-index-head">
           <span>Index</span>
-          <span className="tt-hint">Type a page number</span>
-        </p>
+          <button type="button" className="tt-hint" onClick={toggleDial}>
+            Type a page number: {dialOn ? "on" : "off"}
+          </button>
+        </div>
         <ul role="list" data-key="">
           {caseStudies.map((study, index) => (
             <li key={study.id}>
