@@ -1,0 +1,388 @@
+/* Hero: copy on the left, the mosaic bleeding off the right. */
+:root[data-paradigm="teletext"] .studio-hero {
+  isolation: auto;
+  padding: 0;
+  background: var(--tt-ground);
+  color: var(--tt-w);
+}
+:root[data-paradigm="teletext"] .studio-hero::before {
+  content: none;
+}
+:root[data-paradigm="teletext"] .studio-hero > .studio-container {
+  width: 100%;
+  max-width: none;
+}
+:root[data-paradigm="teletext"] .studio-hero-grid {
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  align-items: stretch;
+  gap: 0;
+}
+:root[data-paradigm="teletext"] .studio-hero-copy {
+  position: relative;
+  z-index: 2;
+  grid-area: 1 / 1;
+  align-self: stretch;
+  padding: var(--tt-row) var(--tt-row) var(--tt-row) var(--tt-edge);
+  background: var(--tt-hero);
+}
+:root[data-paradigm="teletext"] .studio-rail-nav {
+  display: none;
+}
+:root[data-paradigm="teletext"] .studio-hero h1 {
+  max-width: none;
+  margin: 0;
+  color: var(--tt-y);
+  font-size: clamp(3.25rem, 0.5rem + 6.2vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  animation: none;
+}
+:root[data-paradigm="teletext"] .studio-hero-h1-name {
+  display: block;
+  margin-bottom: var(--tt-ch);
+  color: var(--tt-c);
+  font-size: 2.5rem;
+  line-height: 1;
+}
+:root[data-paradigm="teletext"] .studio-hero-name {
+  margin-top: var(--tt-row);
+  color: var(--tt-w);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+:root[data-paradigm="teletext"] .studio-hero-description {
+  max-width: 46ch;
+  margin-top: var(--tt-ch);
+  color: var(--tt-w);
+  font-size: 1.0625rem;
+}
+:root[data-paradigm="teletext"] .studio-actions {
+  gap: var(--tt-ch) var(--tt-row);
+  margin-top: var(--tt-row);
+}
+:root[data-paradigm="teletext"] .studio-hero-link {
+  min-height: 44px;
+  color: var(--tt-w);
+  font-size: 1.5rem;
+}
+
+:root[data-paradigm="teletext"] .tt-picture {
+  position: relative;
+  z-index: 2;
+  grid-area: 1 / 2;
+  min-height: clamp(440px, 100svh - 176px, 680px);
+  background: var(--tt-k);
+}
+:root[data-paradigm="teletext"] .tt-picture svg {
+  position: absolute;
+  inset: var(--tt-ch) 0 0;
+  width: 100%;
+  height: calc(100% - var(--tt-ch));
+}
+.tt-ink-w {
+  fill: #fff;
+}
+.tt-ink-y {
+  fill: #ff0;
+}
+.tt-ink-c {
+  fill: #0ff;
+}
+.tt-ink-g {
+  fill: #0f0;
+}
+.tt-ink-m {
+  fill: #f0f;
+}
+.tt-ink-r {
+  fill: #f00;
+}
+.tt-ink-b {
+  fill: #00f;
+}
+
+/* Index: organization, project, dotted leader, page number. */
+:root[data-paradigm="teletext"] .tt-index {
+  position: relative;
+  z-index: 2;
+  grid-column: 1 / -1;
+  padding: var(--tt-row) var(--tt-edge);
+  background: var(--tt-k);
+  border-top: var(--tt-ch) solid var(--tt-bar);
+  font-family: "Handjet Variable", sans-serif;
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 1.1;
+}
+:root[data-paradigm="teletext"] .tt-index-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--tt-ch);
+  margin: 0 0 var(--tt-ch);
+  color: var(--tt-g);
+}
+:root[data-paradigm="teletext"] .tt-hint {
+  color: var(--tt-c);
+}
+:root[data-paradigm="teletext"] :is(.tt-index, .tt-keys) ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-paradigm="teletext"] .tt-index a {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tt-ch);
+  min-height: 48px;
+  padding: 10px 8px;
+  color: var(--tt-w);
+  text-decoration: none;
+}
+:root[data-paradigm="teletext"] .tt-org {
+  flex: 0 0 14em;
+  color: var(--tt-c);
+}
+:root[data-paradigm="teletext"] .tt-leader {
+  flex: 1;
+  min-width: var(--tt-row);
+  border-bottom: 4px dotted currentColor;
+}
+:root[data-paradigm="teletext"] .tt-index .tt-num {
+  color: var(--tt-y);
+}
+:root[data-paradigm="teletext"] .tt-index a:is(:hover, :focus-visible) {
+  background: var(--tt-y);
+  color: var(--tt-k);
+}
+:root[data-paradigm="teletext"] .tt-index a:is(:hover, :focus-visible) span {
+  color: var(--tt-k);
+}
+
+:root[data-paradigm="teletext"] .tt-keys {
+  position: relative;
+  z-index: 2;
+  grid-column: 1 / -1;
+  background: var(--tt-k);
+  padding: 0 var(--tt-edge) var(--tt-row);
+}
+:root[data-paradigm="teletext"] .tt-keys ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--tt-ch);
+}
+:root[data-paradigm="teletext"] .tt-keys a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  padding: 4px var(--tt-ch);
+  background: var(--tt-r);
+  color: var(--tt-k);
+  font-family: "Handjet Variable", sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+:root[data-paradigm="teletext"] .tt-keys li:nth-child(2) a {
+  background: var(--tt-g);
+}
+:root[data-paradigm="teletext"] .tt-keys li:nth-child(3) a {
+  background: var(--tt-y);
+}
+:root[data-paradigm="teletext"] .tt-keys li:nth-child(4) a {
+  background: var(--tt-c);
+}
+:root[data-paradigm="teletext"] .tt-keys a:is(:hover, :focus-visible) {
+  background: var(--tt-w);
+}
+
+/* The digits typed so far. Always present, so it can announce itself. */
+:root[data-paradigm="teletext"] .tt-dial {
+  position: fixed;
+  z-index: 40;
+  top: 88px;
+  right: var(--tt-ch);
+  margin: 0;
+  color: var(--tt-g);
+  font-family: "Handjet Variable", sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+:root[data-paradigm="teletext"] .tt-dial[data-open] {
+  padding: 4px var(--tt-ch);
+  border: 4px solid var(--tt-g);
+  background: var(--tt-k);
+}
+
+:root[data-paradigm="teletext"] .studio-hero-foot {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: var(--tt-ch) var(--tt-edge);
+  border: 0;
+  background: var(--tt-bar);
+  color: var(--tt-w);
+  font-size: 0.875rem;
+}
+
+/* Workflow panel, below the first screen. */
+:root[data-paradigm="teletext"] .system-studio {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 2 * var(--tt-row), 1280px);
+  margin: var(--tt-row) auto;
+  padding: var(--tt-row);
+  border: 4px solid var(--tt-c);
+  border-radius: 0;
+  background: var(--tt-k);
+  color: var(--tt-w);
+  transform: none;
+  --workflow-surface: var(--tt-k);
+  --workflow-text: var(--tt-w);
+  --workflow-muted: var(--tt-c);
+  --workflow-line: var(--tt-w);
+  --workflow-accent: var(--tt-y);
+}
+:root[data-paradigm="teletext"]
+  :is(.workflow-icon, .workflow-system-icon, .system-studio *) {
+  border-radius: 0;
+}
+
+/* Every reading section is a black panel on the ground. */
+:root[data-paradigm="teletext"]
+  :is(.studio-section.studio-container, .studio-proof) {
+  position: relative;
+  z-index: 2;
+  margin-block: var(--tt-row);
+  padding: var(--tt-row);
+  background: var(--tt-k);
+}
+:root[data-paradigm="teletext"] .studio-section-heading::before {
+  content: none;
+}
+:root[data-paradigm="teletext"]
+  :is(.studio-section-heading h2, .studio-closing h2, .studio-approach h2) {
+  color: var(--tt-y);
+  font-size: clamp(2.75rem, 1rem + 4vw, 5rem);
+  line-height: 0.95;
+}
+:root[data-paradigm="teletext"] .studio-proof h2 {
+  color: var(--tt-g);
+  font-size: 2.5rem;
+}
+:root[data-paradigm="teletext"] .studio-approach {
+  position: relative;
+  z-index: 2;
+  background: var(--tt-k);
+  border-block: var(--tt-ch) solid var(--tt-bar);
+}
+:root[data-paradigm="teletext"] .studio-principles span {
+  color: var(--tt-g);
+}
+
+/* Home projects: full-width pages, each with a coloured header row. */
+:root[data-paradigm="teletext"] .studio-project-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tt-row);
+  counter-reset: tt-page 100;
+}
+:root[data-paradigm="teletext"] .studio-project:nth-child(n) {
+  --tt-head: var(--tt-r);
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-column: auto;
+  align-items: start;
+  margin: 0;
+  padding: 0 0 var(--tt-ch);
+  border: 0;
+  border-radius: 0;
+  background: var(--tt-k);
+  counter-increment: tt-page;
+}
+:root[data-paradigm="teletext"] .studio-project:nth-child(6n + 2) {
+  --tt-head: var(--tt-g);
+}
+:root[data-paradigm="teletext"] .studio-project:nth-child(6n + 3) {
+  --tt-head: var(--tt-y);
+}
+:root[data-paradigm="teletext"] .studio-project:nth-child(6n + 4) {
+  --tt-head: var(--tt-c);
+}
+:root[data-paradigm="teletext"] .studio-project:nth-child(6n + 5) {
+  --tt-head: var(--tt-m);
+}
+:root[data-paradigm="teletext"] .studio-project:nth-child(6n) {
+  --tt-head: var(--tt-w);
+}
+:root[data-paradigm="teletext"] .studio-project::before {
+  content: "P" counter(tt-page) / "";
+  grid-column: 1 / -1;
+  margin-bottom: var(--tt-ch);
+  padding: 4px var(--tt-ch);
+  background: var(--tt-head);
+  color: var(--tt-k);
+  font-family: "Handjet Variable", sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+:root[data-paradigm="teletext"] .studio-project .studio-project-image {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--tt-ch);
+  border-radius: 0;
+}
+:root[data-paradigm="teletext"] .studio-project .studio-project-copy {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--tt-row);
+}
+:root[data-paradigm="teletext"] .studio-project-copy h3 {
+  margin-block: 8px var(--tt-ch);
+  font-size: clamp(1.875rem, 1rem + 1.8vw, 2.75rem);
+}
+:root[data-paradigm="teletext"] .project-art {
+  height: clamp(200px, 22vw, 300px);
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: var(--tt-k);
+}
+:root[data-paradigm="teletext"] .tt-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-paradigm="teletext"] .studio-project-open {
+  border-radius: 0;
+  background: var(--tt-y);
+  color: var(--tt-k);
+}
+:root[data-paradigm="teletext"]
+  :is(.project-stack, .studio-project-stack, .studio-proof-tools ul)
+  li {
+  border: 2px solid var(--tt-c);
+  border-radius: 0;
+  color: var(--tt-w);
+}
+
+/* Flat colour rows for the lists that read like tables. */
+:root[data-paradigm="teletext"] .employer-timeline li,
+:root[data-paradigm="teletext"] main ol[class*="timeline"] > li {
+  padding-inline: var(--tt-ch);
+  border-color: var(--tt-bar);
+}
+:root[data-paradigm="teletext"] .employer-timeline li:nth-child(odd) {
+  background: var(--tt-bar);
+}
+:root[data-paradigm="teletext"] .employer-timeline li > * {
+  color: var(--tt-w);
+}
+:root[data-paradigm="teletext"] .employer-timeline .employer-dates {
+  color: var(--tt-y);
+  font-size: 1.375rem;
+}

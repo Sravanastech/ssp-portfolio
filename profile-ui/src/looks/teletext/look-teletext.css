@@ -1,0 +1,246 @@
+@import "@fontsource-variable/handjet/wght.css";
+@import "./home.css";
+@import "./inner.css";
+
+/*
+ * Teletext. Flat broadcast colours, block mosaics and numbered pages on a character grid
+ * (16px wide, 32px tall). Nothing is read directly on the page ground: every word sits on
+ * an opaque black or blue panel, so the light season grounds never reach the text.
+ */
+:root[data-paradigm="teletext"] body {
+  --tt-k: #000;
+  --tt-b: #0000d6;
+  --tt-r: #ff0000;
+  --tt-m: #ff00ff;
+  --tt-g: #00ff00;
+  --tt-c: #00ffff;
+  --tt-y: #ffff00;
+  --tt-w: #fff;
+  --tt-ch: 16px;
+  --tt-row: 32px;
+  --tt-edge: max(var(--tt-row), (100vw - 1280px) / 2);
+  --tt-ground: var(--season-ground, var(--tt-b));
+  --tt-hero: var(--tt-b);
+  --tt-bar: var(--tt-b);
+  --tt-cta: var(--season-accent, var(--tt-y));
+  --tt-on-cta: var(--season-on-accent, var(--tt-k));
+  --color-background: var(--tt-k);
+  --color-surface: var(--tt-k);
+  --color-text: var(--tt-w);
+  --color-textSecondary: var(--tt-c);
+  --color-primary: var(--tt-y);
+  --color-accent: var(--tt-k);
+  --color-secondary: var(--tt-c);
+  --color-border: var(--tt-w);
+  --color-borderLight: #2b2bff;
+  --color-error: var(--tt-r);
+  --color-success: var(--tt-g);
+  --color-warning: var(--tt-y);
+  --color-info: var(--tt-c);
+  --color-focus-ring: var(--tt-y);
+  --studio-paper: var(--tt-k);
+  --studio-ink: var(--tt-k);
+  --studio-on-ink: var(--tt-w);
+  --studio-on-ink-soft: var(--tt-c);
+  --studio-ink-rule: var(--tt-w);
+  --studio-ink-line: var(--tt-w);
+  --studio-ink-line-strong: var(--tt-w);
+  --studio-ink-hover: var(--tt-b);
+  --studio-lime: var(--tt-y);
+  --studio-blue: var(--tt-b);
+  --studio-on-blue: var(--tt-w);
+  --studio-on-blue-muted: var(--tt-w);
+  --studio-on-blue-line: var(--tt-w);
+  --studio-blue-line: var(--tt-c);
+  background: var(--tt-ground);
+  color: var(--tt-w);
+  color-scheme: dark;
+  font-family: "Space Grotesk", sans-serif;
+}
+:root[data-paradigm="teletext"][data-theme="midnight"] body {
+  --tt-ground: var(--season-ground, var(--tt-k));
+  --tt-hero: var(--tt-k);
+  --tt-bar: #0000ff;
+}
+
+/* Pixel letters for headings, navigation and numbers, never below 20px. */
+:root[data-paradigm="teletext"]
+  :is(
+    h1,
+    h2,
+    h3,
+    .studio-monogram,
+    .studio-brand,
+    .studio-navigation,
+    .studio-footer-name,
+    .studio-button,
+    .studio-button-secondary,
+    .studio-button-light,
+    .studio-hero-link,
+    .studio-link,
+    .studio-case-nav,
+    .employer-dates,
+    .project-related-name,
+    .error-code
+  ) {
+  font-family: "Handjet Variable", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+:root[data-paradigm="teletext"] :is(h2, h3) {
+  line-height: 1.05;
+}
+:root[data-paradigm="teletext"] h3 {
+  color: var(--tt-y);
+  font-size: 1.75rem;
+}
+:root[data-paradigm="teletext"] ::selection {
+  background: var(--tt-m);
+  color: var(--tt-k);
+}
+:root[data-paradigm="teletext"] :focus-visible {
+  outline: 3px solid var(--tt-y);
+  outline-offset: 2px;
+}
+
+/* Header: the black top row of the page. */
+:root[data-paradigm="teletext"] .studio-header {
+  border: 0;
+  background: var(--tt-k);
+}
+:root[data-paradigm="teletext"] .studio-header-inner {
+  min-height: 80px;
+}
+:root[data-paradigm="teletext"] .studio-brand {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+:root[data-paradigm="teletext"] .studio-brand-caption {
+  color: var(--tt-c);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.75rem;
+}
+:root[data-paradigm="teletext"] .studio-monogram,
+:root[data-paradigm="teletext"] .studio-monogram span {
+  color: var(--tt-g);
+  font-size: 2.5rem;
+}
+:root[data-paradigm="teletext"] .studio-monogram span {
+  color: var(--tt-y);
+}
+:root[data-paradigm="teletext"] .studio-navigation {
+  font-size: 1.5rem;
+}
+:root[data-paradigm="teletext"] .studio-navigation a::after {
+  display: none;
+}
+:root[data-paradigm="teletext"] .studio-navigation a {
+  padding-inline: 8px;
+}
+:root[data-paradigm="teletext"] .studio-navigation a:is(:hover, .active) {
+  background: var(--tt-y);
+  color: var(--tt-k);
+}
+
+/* Buttons are solid blocks. */
+:root[data-paradigm="teletext"]
+  :is(.studio-button, .studio-button-secondary, .studio-button-light) {
+  border: 2px solid var(--tt-w);
+  border-radius: 0;
+  font-size: 1.5rem;
+}
+:root[data-paradigm="teletext"] :is(.studio-button, .studio-button-light) {
+  background: var(--tt-cta);
+  color: var(--tt-on-cta);
+}
+:root[data-paradigm="teletext"] .studio-button-secondary {
+  background: var(--tt-k);
+  color: var(--tt-w);
+}
+:root[data-paradigm="teletext"] .studio-link {
+  color: var(--tt-y);
+  font-size: 1.375rem;
+}
+
+/* The page hunt overlay (pageHunt.ts). */
+.tt-hunt {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.tt-hunt canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  :root[data-paradigm="teletext"] .tt-hint {
+    display: none;
+  }
+}
+
+/* The picture builds in block rows, once. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-paradigm="teletext"]:not([data-motion="reduced"]) .tt-picture svg {
+    animation: tt-build 1.4s steps(24, end) backwards;
+  }
+}
+@keyframes tt-build {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@media (max-width: 900px) {
+  :root[data-paradigm="teletext"] body {
+    --tt-edge: 20px;
+  }
+  :root[data-paradigm="teletext"] .studio-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-paradigm="teletext"] .studio-hero-copy {
+    padding: var(--tt-ch) var(--tt-edge) var(--tt-row);
+  }
+  :root[data-paradigm="teletext"] .tt-picture {
+    grid-area: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+  :root[data-paradigm="teletext"] .tt-index a {
+    flex-wrap: wrap;
+    gap: 2px var(--tt-ch);
+  }
+  :root[data-paradigm="teletext"] .tt-org {
+    flex-basis: 100%;
+  }
+  :root[data-paradigm="teletext"] .tt-name {
+    flex: 1;
+  }
+  :root[data-paradigm="teletext"] .tt-leader {
+    display: none;
+  }
+  :root[data-paradigm="teletext"] .tt-keys ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-paradigm="teletext"]
+    :is(.studio-section.studio-container, .studio-proof) {
+    width: calc(100% - 24px);
+    padding: var(--tt-row) var(--tt-ch);
+  }
+  :root[data-paradigm="teletext"] .studio-page > .studio-container {
+    width: calc(100% - 16px);
+    margin-block: 8px;
+    padding-inline: 12px;
+  }
+  :root[data-paradigm="teletext"] .studio-project:nth-child(n) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-paradigm="teletext"] .studio-project .studio-project-copy {
+    padding: var(--tt-ch) var(--tt-ch) 0;
+  }
+  :root[data-paradigm="teletext"] .system-studio {
+    width: calc(100% - 24px);
+    padding: var(--tt-ch);
+  }
+}
