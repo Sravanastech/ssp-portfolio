@@ -31,7 +31,7 @@
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   align-items: end;
-  margin-bottom: clamp(32px, 5vw, 72px);
+  margin-bottom: var(--st-beat);
 }
 :root[data-paradigm="standard"] .studio-section-heading::before {
   content: none;
@@ -45,16 +45,18 @@
 }
 :root[data-paradigm="standard"] .studio-project-grid {
   display: block;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--st-ink);
 }
 :root[data-paradigm="standard"] .studio-project:nth-child(n) {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: auto;
-  align-items: center;
+  align-items: stretch;
   gap: 0 32px;
   width: auto;
-  padding: clamp(32px, 5vw, 72px) 0;
+  margin: 0;
+  padding: var(--st-beat) 0;
   border: 0;
   border-top: 2px solid var(--st-ink);
   border-radius: 0;
@@ -64,11 +66,15 @@
 }
 :root[data-paradigm="standard"] .studio-project .studio-project-image {
   grid-area: 1 / 1 / 2 / 8;
+  display: flex;
+  flex-direction: column;
   width: 100%;
+  margin: 0;
   border-radius: 0;
 }
 :root[data-paradigm="standard"] .studio-project .studio-project-copy {
   grid-area: 1 / 8 / 2 / 13;
+  align-self: center;
   width: auto;
   margin: 0;
   padding: 0;
@@ -84,7 +90,14 @@
   grid-column: 1 / 6;
 }
 :root[data-paradigm="standard"] .studio-project .project-art {
-  height: clamp(220px, 30vw, 420px);
+  position: relative;
+  flex: 1;
+  height: auto;
+  min-height: clamp(220px, 30vw, 420px);
+}
+:root[data-paradigm="standard"] .studio-project .project-art svg {
+  position: absolute;
+  inset: 0;
 }
 :root[data-paradigm="standard"] .studio-project-open {
   right: 0;

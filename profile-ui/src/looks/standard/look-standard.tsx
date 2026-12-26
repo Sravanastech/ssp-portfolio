@@ -1,11 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import PrefetchLink from "@/components/PrefetchLink";
 import { useSiteContent } from "@/content/siteContentContext";
 import { projectPath } from "@/data/siteSettings";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { LookModule } from "../lookModules";
 import { ProjectArt } from "./art";
-import { invertCopy } from "./invertCopy";
 import { weightWave } from "./weightWave";
 
 const ORDERS = [
@@ -30,7 +29,7 @@ function HeroStage() {
   const [said, setSaid] = useState("");
   const [active, setActive] = useState<string | null>(null);
   const list = useRef<HTMLUListElement>(null);
-  const invert = useRef<HTMLDivElement>(null);
+  const [last, setLast] = useState<string | null>(null);
   /** Row positions from just before a re-order, so rows can glide from there. */
   const before = useRef<Map<string, number> | null>(null);
 
@@ -74,23 +73,23 @@ function HeroStage() {
     }
   }, [order]);
 
-  useLayoutEffect(() => {
-    const layer = invert.current;
-    if (!layer) return;
-    const row = list.current?.querySelector<HTMLElement>("a[data-on]");
-    invertCopy(layer, row ?? null);
-    if (!row) return;
-    const clear = () => setActive(null);
-    window.addEventListener("resize", clear);
-    return () => window.removeEventListener("resize", clear);
-  }, [active]);
+  const choose = (id: string) => {
+    setActive(id);
+    setLast(id);
+  };
+  // The reserved area always holds a picture: the last one chosen, else the first row's.
+  const shown = last ?? rows[0]?.id;
 
   return (
     <>
       <div className="st-preview" aria-hidden="true">
-        {active && <ProjectArt id={active} />}
+        {shown && <ProjectArt id={shown} />}
       </div>
-      <nav className="st-index" aria-label="Project index">
+      <nav
+        className="st-index"
+        aria-label="Project index"
+        style={{ "--st-count": Math.max(1, rows.length) } as CSSProperties}
+      >
         <div className="st-sort" role="group" aria-label="Order projects by">
           {ORDERS.map((item) => (
             <button
@@ -121,21 +120,25 @@ function HeroStage() {
               <PrefetchLink
                 to={projectPath(study)}
                 data-on={active === study.id || undefined}
-                onPointerEnter={() => setActive(study.id)}
-                onFocus={() => setActive(study.id)}
+                onPointerEnter={() => choose(study.id)}
+                onFocus={() => choose(study.id)}
                 onBlur={() => setActive(null)}
               >
                 <span className="st-org">{study.organization}</span>
                 {/* Long names carry a subtitle after a colon; the row needs the short part. */}
                 <span className="st-name">{study.name.split(":")[0]}</span>
                 <span className="st-role">{study.role}</span>
-                <span className="st-tech">{study.technologies[0]}</span>
+                <span className="st-tech">
+                  {study.technologies[0]}
+                  {study.technologies[1] && (
+                    <span className="st-tech2">, {study.technologies[1]}</span>
+                  )}
+                </span>
               </PrefetchLink>
             </li>
           ))}
         </ul>
       </nav>
-      <div className="st-invert" ref={invert} aria-hidden="true" />
     </>
   );
 }
