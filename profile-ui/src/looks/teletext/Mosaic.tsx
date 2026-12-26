@@ -6,16 +6,18 @@ export default function Mosaic({
   label,
   id,
   align = "xMidYMid",
+  fit = "meet",
 }: {
   map: readonly string[];
   label: string;
   id?: string;
   align?: string;
+  fit?: "meet" | "slice";
 }) {
   return (
     <svg
       viewBox={`0 0 ${map[0].length} ${map.length}`}
-      preserveAspectRatio={`${align} meet`}
+      preserveAspectRatio={`${align} ${fit}`}
       shapeRendering="crispEdges"
       role="img"
       aria-label={label}

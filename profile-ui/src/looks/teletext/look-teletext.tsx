@@ -46,7 +46,8 @@ function HeroStage() {
       <div className="tt-picture">
         <Mosaic
           map={SCENE}
-          align="xMaxYMax"
+          align="xMidYMax"
+          fit="slice"
           label="Mosaic picture: a monitor showing code brackets, beside blocks stacked like a city skyline."
         />
       </div>

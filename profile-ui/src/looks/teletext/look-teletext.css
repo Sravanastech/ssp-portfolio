@@ -21,13 +21,17 @@
   --tt-edge: max(var(--tt-row), (100vw - 1280px) / 2);
   --tt-ground: var(--season-ground, var(--tt-b));
   --tt-hero: var(--tt-b);
+  --tt-ink: var(--tt-w);
+  --tt-ink-head: var(--tt-y);
+  --tt-ink-name: var(--tt-c);
+  --tt-paint: #ffff00 #00ffff #ffffff #00ff00;
   --tt-bar: var(--tt-b);
   --tt-cta: var(--season-accent, var(--tt-y));
   --tt-on-cta: var(--season-on-accent, var(--tt-k));
   --color-background: var(--tt-k);
   --color-surface: var(--tt-k);
   --color-text: var(--tt-w);
-  --color-textSecondary: var(--tt-c);
+  --color-textSecondary: var(--tt-w);
   --color-primary: var(--tt-y);
   --color-accent: var(--tt-k);
   --color-secondary: var(--tt-c);
@@ -63,6 +67,20 @@
   --tt-bar: #0000ff;
 }
 
+/* A season takes over the hero panel. Light grounds need dark ink; dark ones keep it bright. */
+:root[data-paradigm="teletext"][data-season] body {
+  --tt-hero: var(--season-ground);
+}
+:root[data-paradigm="teletext"][data-season]:not([data-theme="midnight"]) body {
+  --tt-ink: var(--tt-k);
+  --tt-ink-head: var(--tt-k);
+  --tt-ink-name: var(--season-accent);
+}
+:root[data-paradigm="teletext"][data-season]:not([data-theme="midnight"])
+  .studio-hero {
+  --tt-paint: #000000 var(--season-accent);
+}
+
 /* Pixel letters for headings, navigation and numbers, never below 20px. */
 :root[data-paradigm="teletext"]
   :is(
@@ -79,7 +97,6 @@
     .studio-hero-link,
     .studio-link,
     .studio-case-nav,
-    .employer-dates,
     .project-related-name,
     .error-code
   ) {
@@ -190,22 +207,18 @@
   from {
     clip-path: inset(0 0 100% 0);
   }
+  /* Both ends must be inset(): against "none" the reveal would jump, not build. */
+  to {
+    clip-path: inset(0);
+  }
 }
 
 @media (max-width: 900px) {
   :root[data-paradigm="teletext"] body {
     --tt-edge: 20px;
   }
-  :root[data-paradigm="teletext"] .studio-hero-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   :root[data-paradigm="teletext"] .studio-hero-copy {
     padding: var(--tt-ch) var(--tt-edge) var(--tt-row);
-  }
-  :root[data-paradigm="teletext"] .tt-picture {
-    grid-area: auto;
-    min-height: 0;
-    aspect-ratio: 4 / 3;
   }
   :root[data-paradigm="teletext"] .tt-index a {
     flex-wrap: wrap;
@@ -242,5 +255,34 @@
   :root[data-paradigm="teletext"] .system-studio {
     width: calc(100% - 24px);
     padding: var(--tt-ch);
+  }
+}
+
+@media (max-width: 1399px) {
+  :root[data-paradigm="teletext"] .studio-hero-grid {
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  }
+}
+@media (max-width: 1100px) {
+  :root[data-paradigm="teletext"] .studio-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-paradigm="teletext"] .tt-picture {
+    grid-area: auto;
+    min-height: 0;
+    aspect-ratio: 48 / 34;
+  }
+}
+@media (max-width: 900px) {
+  :root[data-paradigm="teletext"] .studio-project::before {
+    height: 56px;
+    line-height: 56px;
+  }
+  :root[data-paradigm="teletext"] .studio-project .studio-project-meta {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: center;
+    height: 56px;
   }
 }

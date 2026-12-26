@@ -250,3 +250,14 @@
   border-color: var(--tt-bar);
   font-size: 0.8125rem;
 }
+
+:root[data-paradigm="teletext"] .studio-lede {
+  color: var(--tt-c);
+}
+:root[data-paradigm="teletext"] .studio-hero h1::before {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--tt-ink-name) 0 12px,
+    #0000 12px 16px
+  );
+}
