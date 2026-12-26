@@ -40,9 +40,11 @@ function Stop({
   faded: boolean;
   onPoint: (id: string | null) => void;
 }) {
-  const { study, slot, stops, capsules, arrival } = station;
+  const { study, slot, stops, capsules, arrival, label: spot } = station;
   const name = shortName(study.organization);
-  const [x, y] = slot.label;
+  const { x, y, anchor } = spot;
+  const lean = { start: 1, middle: 0, end: -1 }[anchor];
+  const middle = x + lean * width * 2.4; // Roughly half a name along.
   const label = [
     name,
     years,
@@ -67,6 +69,12 @@ function Stop({
         onFocus={() => onPoint(study.id)}
         onBlur={() => onPoint(null)}
       >
+        {/* Joins marker and name into one target, with no dead gap between them. */}
+        <path
+          className="tm-reach"
+          d={`M${slot.at[0]} ${slot.at[1]}L${middle} ${y}`}
+          strokeWidth={width * 1.8}
+        />
         <g className="tm-node">
           {capsules.map((d) => (
             <g key={d} data-none={stops.length === 0 || undefined}>
@@ -85,17 +93,11 @@ function Stop({
             r={width * 2}
           />
         </g>
-        <text className="tm-name" x={x} y={y} textAnchor={slot.anchor}>
+        <text className="tm-name" x={x} y={y} textAnchor={anchor}>
           {name}
         </text>
         {years && (
-          <text
-            className="tm-years"
-            x={x}
-            y={y}
-            dy="1.35em"
-            textAnchor={slot.anchor}
-          >
+          <text className="tm-years" x={x} y={y} dy="1.3em" textAnchor={anchor}>
             {years}
           </text>
         )}
@@ -110,8 +112,14 @@ export default function TransitMap() {
   const layout = usePhone() ? NARROW : WIDE;
   const lines = useMemo(() => linesOf(caseStudies), [caseStudies]);
   const map = useMemo(
-    () => planMap(layout, caseStudies, lines),
-    [layout, caseStudies, lines],
+    () =>
+      planMap(
+        layout,
+        caseStudies,
+        lines,
+        (study) => yearsOf(study, experiences) !== "",
+      ),
+    [layout, caseStudies, experiences, lines],
   );
   const [chosen, setChosen] = useState<string | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
@@ -135,6 +143,7 @@ export default function TransitMap() {
               <g
                 key={index}
                 className="tm-track"
+                data-apart={track.apart || undefined}
                 data-faded={
                   (lit && !lit.includes(track.line.tech)) || undefined
                 }

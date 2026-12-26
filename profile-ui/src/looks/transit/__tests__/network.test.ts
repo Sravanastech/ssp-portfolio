@@ -16,7 +16,9 @@ describe.each([
   ["narrow", NARROW],
 ])("%s transit map", (_, layout) => {
   const lines = linesOf(caseStudies);
-  const { stations, tracks } = planMap(layout, caseStudies, lines);
+  const dated = (study: (typeof caseStudies)[number]) =>
+    yearsOf(study, experiences) !== "";
+  const { stations, tracks } = planMap(layout, caseStudies, lines, dated);
 
   it("stops a line only where the project lists that technology", () => {
     expect(stations).toHaveLength(caseStudies.length);
@@ -40,12 +42,31 @@ describe.each([
     }
   });
 
+  it("bends every lane concentrically, never pinching a corner", () => {
+    for (const { path, lane } of tracks)
+      for (const [, radius] of path.matchAll(/A([\d.]+)/g))
+        expect(Math.abs(Number(radius) - layout.radius)).toBeCloseTo(
+          Math.abs(lane),
+          0,
+        );
+  });
+
+  it("keeps undated work off the dated route", () => {
+    const undated = caseStudies.filter((study) => !dated(study));
+    expect(undated.map((study) => study.id)).toEqual(["this-site"]);
+    const station = stations.find((item) => item.study.id === "this-site")!;
+    expect(station.slot).toBe(layout.apartSlot);
+    expect(tracks.filter((track) => track.apart)).toHaveLength(
+      station.stops.length,
+    );
+  });
+
   it("survives projects the Studio adds, and none at all", () => {
     const more = [...caseStudies, added(1), added(2), added(3)];
-    const grown = planMap(layout, more, linesOf(more));
+    const grown = planMap(layout, more, linesOf(more), dated);
     expect(grown.stations.map((item) => item.study.id)).toContain("added-1");
     expect(grown.tracks.every((track) => !/NaN/.test(track.path))).toBe(true);
-    expect(planMap(layout, [], linesOf([]))).toEqual({
+    expect(planMap(layout, [], linesOf([]), dated)).toEqual({
       tracks: [],
       stations: [],
     });

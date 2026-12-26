@@ -1,6 +1,15 @@
 @import "@fontsource-variable/overpass/wght.css";
 @import "./transit-pages.css";
 
+/* Overpass ships the middle dot with no width, so borrow that one glyph. */
+@font-face {
+  font-family: "tm-dot";
+  src: url("../../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 300 900;
+  unicode-range: U+00B7;
+}
+
 /*
  * Transit Map. The career is a network: technologies are lines, projects are stations.
  * Signs are near-black with one stripe of line colour; the map sits on a pale ground by day
@@ -50,7 +59,7 @@
   --studio-on-blue-line: var(--tm-ink);
   --studio-blue-line: var(--tm-ink);
   --studio-blue: var(--tm-ground);
-  font-family: "Overpass Variable", "Overpass", sans-serif;
+  font-family: "tm-dot", "Overpass Variable", "Overpass", sans-serif;
 }
 :root[data-paradigm="transit"][data-theme="midnight"] body {
   --tm-ground: var(--season-ground, #0a1022);
@@ -153,12 +162,12 @@
 :root[data-paradigm="transit"] .studio-hero-grid {
   --tm-gutter: max(48px, (100vw - var(--studio-container-max, 1280px)) / 2);
   position: relative;
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.63fr) minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   align-content: start;
   align-items: stretch;
   gap: 0;
-  min-height: clamp(600px, calc(100svh - 130px), 860px);
+  min-height: clamp(600px, calc(100svh - 82px), 900px);
 }
 :root[data-paradigm="transit"] .studio-hero-copy {
   grid-area: 1 / 1;
@@ -198,6 +207,9 @@
   font-size: 1.0625rem;
   line-height: 1.55;
 }
+:root[data-paradigm="transit"] .studio-hero .studio-actions {
+  gap: 8px 20px;
+}
 :root[data-paradigm="transit"] .studio-hero-link {
   color: inherit;
   font-weight: 750;
@@ -223,7 +235,14 @@
 }
 :root[data-paradigm="transit"] .tm-track {
   fill: none;
+  pointer-events: none;
   transition: opacity 220ms var(--ease-out);
+}
+:root[data-paradigm="transit"] .tm-reach {
+  stroke: transparent;
+}
+:root[data-paradigm="transit"] .tm-track[data-apart] path {
+  stroke-linecap: round;
 }
 :root[data-paradigm="transit"] .tm-casing {
   stroke: var(--tm-paper);
@@ -269,11 +288,11 @@
   paint-order: stroke;
 }
 :root[data-paradigm="transit"] .tm-name {
-  font-size: 21px;
+  font-size: 25px;
   font-weight: 850;
 }
 :root[data-paradigm="transit"] .tm-years {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -300,7 +319,7 @@
   display: flex;
   flex-wrap: wrap;
   align-self: end;
-  gap: 4px 6px;
+  gap: 4px;
   margin: 0;
   padding: clamp(20px, 3vh, 36px) 0 clamp(16px, 3vh, 32px);
   list-style: none;
@@ -308,9 +327,9 @@
 :root[data-paradigm="transit"] .tm-legend button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 44px;
-  padding: 0 14px 0 6px;
+  padding: 0 10px 0 4px;
   border: 0;
   border-radius: 999px;
   background: var(--tm-paper);
@@ -382,9 +401,10 @@
 }
 .tm-slot {
   position: absolute;
-  left: 0;
-  width: 100%;
   overflow: clip;
+  background: var(--tm-sign);
+  box-shadow: inset 0 -3px var(--tm-ground);
+  color: var(--tm-on-sign);
   white-space: nowrap;
 }
 .tm-slot > div,
@@ -435,7 +455,7 @@
   }
   :root[data-paradigm="transit"] .tm-map {
     grid-area: auto;
-    height: min(82vw, 700px);
+    height: min(95vw, 820px);
     margin-inline: calc(var(--tm-gutter) * -1);
   }
   :root[data-paradigm="transit"] .tm-legend {
@@ -453,11 +473,24 @@
     min-height: 72px;
   }
   :root[data-paradigm="transit"] .studio-hero-copy {
-    padding-top: 24px;
+    padding-top: 14px;
+  }
+  :root[data-paradigm="transit"] .studio-hero-name {
+    margin-top: 12px;
+    font-size: 1rem;
+  }
+  :root[data-paradigm="transit"] .studio-hero-description {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
   }
   :root[data-paradigm="transit"] .studio-hero .studio-actions {
-    gap: 4px 20px;
-    margin-top: 20px;
+    gap: 2px 24px;
+    margin-top: 14px;
+  }
+  /* The main action takes its own row; the two quieter ones share the next. */
+  :root[data-paradigm="transit"] .studio-hero .studio-button-light {
+    flex: 0 0 100%;
   }
   :root[data-paradigm="transit"] .studio-hero h1 {
     font-size: clamp(2.6rem, 0.8rem + 9.5vw, 4rem);
@@ -467,12 +500,12 @@
     font-size: 1.125rem;
   }
   :root[data-paradigm="transit"] .tm-map {
-    height: 147vw;
-    max-height: 760px;
-    margin-top: 16px;
+    height: 183.4vw;
+    max-height: none;
+    margin-top: 0;
   }
   :root[data-paradigm="transit"] .tm-name {
-    font-size: 17px;
+    font-size: 19px;
   }
   :root[data-paradigm="transit"] .tm-years {
     font-size: 14px;
