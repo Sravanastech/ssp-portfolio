@@ -11,9 +11,19 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { prefersReducedMotion } from "@/lib/motion";
+import {
+  applySeason,
+  currentAppearance,
+  DEFAULT_LOOK,
+  LOOK_STORAGE_KEY,
+  SEASON_STORAGE_KEY,
+} from "@/looks/current";
+import { loadLook } from "@/looks/lookModules";
+import { LOOKS, type LookId } from "@/looks/registry";
 import { prefetchAetherStyles } from "./paradigmStyles";
 
-export type Paradigm = "studio" | "aether";
+/** The active look. "Paradigm" is the older name, kept in the DOM attribute and storage key. */
+export type Paradigm = LookId;
 
 export interface ParadigmOrigin {
   x: number;
@@ -26,6 +36,13 @@ export interface ParadigmContextValue {
   setParadigm: (next: Paradigm, origin?: ParadigmOrigin) => void;
   toggleParadigm: (origin?: ParadigmOrigin) => void;
   prefetchAether: () => void;
+  /** Active season id, or null. */
+  season: string | null;
+  /** True when a season would show if the visitor had not turned seasons off. */
+  seasonAvailable: boolean;
+  setSeasonsOff: (off: boolean) => void;
+  /** Forgets the visitor's look and season choices, so the schedule decides again. */
+  resetLook: (origin?: ParadigmOrigin) => void;
 }
 
 interface ViewTransitionLike {
@@ -36,38 +53,38 @@ interface ViewTransitionLike {
 
 type StartViewTransition = (cb: () => void) => ViewTransitionLike;
 
-const STORAGE_KEY = "portfolio-paradigm";
 const SHOCKWAVE_MS = 680;
 const SHOCKWAVE_EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
-
-/** Paradigm for visitors with no (or an invalid) stored choice, and for SSR/prerender. */
-const DEFAULT_PARADIGM: Paradigm = "studio";
 
 // Default value keeps components usable outside a provider (no-op controls, default design).
 const noop = () => undefined;
 const ParadigmContext = createContext<ParadigmContextValue>({
-  paradigm: DEFAULT_PARADIGM,
+  paradigm: DEFAULT_LOOK,
   isAether: false,
   setParadigm: noop,
   toggleParadigm: noop,
   prefetchAether: noop,
+  season: null,
+  seasonAvailable: false,
+  setSeasonsOff: noop,
+  resetLook: noop,
 });
 
-function readStoredParadigm(): Paradigm {
+/** Saves a choice, or forgets it when `value` is null. */
+function store(key: string, value: string | null) {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "studio" || stored === "aether") return stored;
-    return DEFAULT_PARADIGM;
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
   } catch {
-    return DEFAULT_PARADIGM; // Storage can be disabled.
+    // Storage can be disabled; the in-memory choice still applies.
   }
 }
 
-function writeStoredParadigm(next: Paradigm) {
+function readSeasonsOff(): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, next);
+    return localStorage.getItem(SEASON_STORAGE_KEY) === "off";
   } catch {
-    // Storage can be disabled; the in-memory paradigm still applies.
+    return false;
   }
 }
 
@@ -79,10 +96,17 @@ function getStartViewTransition(): StartViewTransition | null {
   return typeof start === "function" ? start.bind(document) : null;
 }
 
-const PARADIGM_ANNOUNCEMENTS: Record<Paradigm, string> = {
-  studio: "Experience mode off",
-  aether: "Experience mode on: cinematic version of this site",
-};
+function announcementFor(next: Paradigm, previous: Paradigm): string {
+  if (next === "aether")
+    return "Experience mode on: cinematic version of this site";
+  if (previous === "aether") return "Experience mode off";
+  return `Look changed to ${LOOKS[next].label}`;
+}
+
+/** Everything a look needs on screen before it can be shown. */
+function loadStyles(look: Paradigm): Promise<void> {
+  return look === "aether" ? prefetchAetherStyles() : loadLook(look);
+}
 
 // Never hold the toggle hostage to a slow stylesheet chunk: after this, snapshot anyway.
 const STYLE_READY_TIMEOUT_MS = 1000;
@@ -110,8 +134,15 @@ function maxRadius(x: number, y: number): number {
 }
 
 export function ParadigmProvider({ children }: { children: ReactNode }) {
-  const [paradigm, setParadigmState] = useState<Paradigm>(() =>
-    typeof window === "undefined" ? DEFAULT_PARADIGM : readStoredParadigm(),
+  const [initial] = useState(() =>
+    typeof window === "undefined"
+      ? { look: DEFAULT_LOOK, season: null }
+      : currentAppearance(),
+  );
+  const [paradigm, setParadigmState] = useState<Paradigm>(initial.look);
+  const [season, setSeason] = useState(initial.season);
+  const [seasonsOff, setSeasonsOffState] = useState(
+    () => typeof window !== "undefined" && readSeasonsOff(),
   );
   const [announcement, setAnnouncement] = useState("");
 
@@ -131,24 +162,34 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.paradigm = paradigm;
   }, [paradigm]);
 
+  // A look may opt out of seasons, so the active season depends on both.
+  const shownSeason = LOOKS[paradigm].seasonal ? season : null;
+  useLayoutEffect(() => {
+    applySeason(shownSeason);
+  }, [shownSeason]);
+
   useEffect(() => {
-    const stored = readStoredParadigm();
-    if (stored === "aether") void prefetchAetherStyles();
+    void loadStyles(targetRef.current);
+  }, []);
+
+  const setSeasonsOff = useCallback((off: boolean) => {
+    store(SEASON_STORAGE_KEY, off ? "off" : null);
+    setSeasonsOffState(off);
+    setSeason(off ? null : currentAppearance().season);
   }, []);
 
   const prefetchAether = useCallback(() => {
     void prefetchAetherStyles();
   }, []);
 
-  const setParadigm = useCallback(
+  const transitionTo = useCallback(
     (next: Paradigm, origin?: ParadigmOrigin) => {
       if (typeof window === "undefined") return;
-      if (next === "aether") void prefetchAetherStyles();
+      void loadStyles(next);
 
+      setAnnouncement(announcementFor(next, targetRef.current));
       targetRef.current = next;
-      writeStoredParadigm(next);
       const root = document.documentElement;
-      setAnnouncement(PARADIGM_ANNOUNCEMENTS[next]);
 
       // Supersede any transition still in flight; its update callback still runs.
       inflightRef.current?.skipTransition();
@@ -167,9 +208,10 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
       root.dataset.paradigmTransition = "portal";
       // Snapshot only after the target CSS is in, so the portal never reveals unstyled content.
       const vt = startViewTransition(async () => {
-        if (targetRef.current === "aether") {
-          await boundedWait(prefetchAetherStyles(), STYLE_READY_TIMEOUT_MS);
-        }
+        await boundedWait(
+          loadStyles(targetRef.current),
+          STYLE_READY_TIMEOUT_MS,
+        );
         apply(targetRef.current);
       });
       inflightRef.current = vt;
@@ -207,9 +249,30 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
     [apply],
   );
 
+  const setParadigm = useCallback(
+    (next: Paradigm, origin?: ParadigmOrigin) => {
+      store(LOOK_STORAGE_KEY, next);
+      transitionTo(next, origin);
+    },
+    [transitionTo],
+  );
+
+  const resetLook = useCallback(
+    (origin?: ParadigmOrigin) => {
+      store(LOOK_STORAGE_KEY, null);
+      setSeasonsOff(false);
+      const { look } = currentAppearance();
+      if (look !== targetRef.current) transitionTo(look, origin);
+    },
+    [setSeasonsOff, transitionTo],
+  );
+
   const toggleParadigm = useCallback(
     (origin?: ParadigmOrigin) => {
-      setParadigm(targetRef.current === "studio" ? "aether" : "studio", origin);
+      setParadigm(
+        targetRef.current === "aether" ? DEFAULT_LOOK : "aether",
+        origin,
+      );
     },
     [setParadigm],
   );
@@ -221,8 +284,23 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
       setParadigm,
       toggleParadigm,
       prefetchAether,
+      season: shownSeason,
+      seasonAvailable:
+        LOOKS[paradigm].seasonal && (seasonsOff || season !== null),
+      setSeasonsOff,
+      resetLook,
     }),
-    [paradigm, setParadigm, toggleParadigm, prefetchAether],
+    [
+      paradigm,
+      setParadigm,
+      toggleParadigm,
+      prefetchAether,
+      season,
+      shownSeason,
+      seasonsOff,
+      setSeasonsOff,
+      resetLook,
+    ],
   );
 
   return (

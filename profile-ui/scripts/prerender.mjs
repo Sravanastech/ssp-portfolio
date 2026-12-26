@@ -31,34 +31,41 @@ if (!entryMatch) throw new Error("Entry module script not found in index.html");
 const preloadTags =
   builtTemplate.match(/<link rel="modulepreload"[^>]*>/g) ?? [];
 const preloadHrefs = preloadTags.map((tag) => tag.match(/href="([^"]+)"/)[1]);
-// Paradigm stylesheet. Studio is the default design: prerendered pages carry
-// data-paradigm="studio" and no Aether CSS (every Aether rule is scoped by
-// :root[data-paradigm="aether"]). A visitor who opted into Experience mode gets Aether
-// before first paint from the tiny same-origin script below, which appends the lazy
-// Aether stylesheet as render-blocking (after the main stylesheet, like the
-// client-side loader: same cascade order).
+// Look and season. Prerendered pages carry the schedule's default look. The small
+// same-origin script below (the CSP forbids inline scripts) switches the look, its lazy
+// stylesheet and the season before first paint. It is bundled from src/looks/boot.ts, so
+// dates resolve through the same code as the app, and stale cached pages stay correct.
 const assetFiles = await readdir(resolve(output, "assets"));
-const findAsset = (pattern, label) => {
-  const file = assetFiles.find((name) => pattern.test(name));
-  if (!file) throw new Error(`${label} stylesheet not found in dist/assets`);
-  return file;
-};
-const aetherCss = findAsset(/^aether-cinematic-[\w-]+\.css$/, "Aether");
-// Tiny render-blocking script (same-origin file: the CSP forbids inline scripts) that
-// swaps the default Studio paradigm for a returning visitor's stored Experience mode
-// (Aether) before first paint, and picks Aether's void/cleanroom theme like main.tsx does.
-// Any other stored value (including a retired "kinetic") stays Studio.
-const paradigmSource =
-  `(function(){var R=document.documentElement;try{var p=localStorage.getItem("portfolio-paradigm");` +
-  `if(p!=="aether")return;` +
-  `R.dataset.paradigm="aether";var k=document.createElement("link");` +
-  `k.rel="stylesheet";k.href="/assets/${aetherCss}";k.setAttribute("blocking","render");` +
-  `document.head.appendChild(k);` +
-  `var t=localStorage.getItem("theme"),l=localStorage.getItem("portfolio-fui-theme"),d;` +
-  `if(t==="midnight"||t==="ocean")d=1;else if(t==="sunrise"||t==="woodland")d=0;` +
-  `else if(!t&&l==="void")d=1;else if(!t&&l==="cleanroom")d=0;` +
-  `else d=matchMedia("(prefers-color-scheme: dark)").matches;` +
-  `R.dataset.fuiTheme=d?"void":"cleanroom"}catch(e){}})();`;
+const { defaultLook } = JSON.parse(
+  await readFile(resolve("src/looks/schedule.json"), "utf8"),
+);
+const lookCss = {};
+for (const name of assetFiles) {
+  const id = name.startsWith("aether-cinematic-")
+    ? "aether"
+    : name.match(/^look-([a-z]+)-/)?.[1];
+  if (id && name.endsWith(".css")) lookCss[id] = `/assets/${name}`;
+}
+if (!lookCss.aether)
+  throw new Error("Aether stylesheet not found in dist/assets");
+if (defaultLook !== "studio" && !lookCss[defaultLook])
+  throw new Error(`Stylesheet for default look "${defaultLook}" not found`);
+const lookBundle = await build({
+  configFile: false,
+  logLevel: "warn",
+  publicDir: false,
+  define: { __LOOK_CSS__: JSON.stringify(lookCss) },
+  build: {
+    write: false,
+    lib: {
+      entry: resolve("src/looks/boot.ts"),
+      formats: ["iife"],
+      name: "lookBoot",
+      fileName: "look-boot",
+    },
+  },
+});
+const paradigmSource = [lookBundle].flat()[0].output[0].code;
 const paradigmName = `paradigm-${createHash("sha256").update(paradigmSource).digest("hex").slice(0, 8)}.js`;
 await writeFile(resolve(output, "assets", paradigmName), paradigmSource);
 const bootSource =
@@ -99,7 +106,13 @@ const template = [entryMatch[0], ...preloadTags]
     /(<link rel="stylesheet")/,
     `<script src="/assets/${paradigmName}"></script><script async src="/assets/${bootName}"></script>$1`,
   )
-  .replace(/<html lang="en"/, '<html lang="en" data-paradigm="studio"');
+  .replace(/<html lang="en"/, `<html lang="en" data-paradigm="${defaultLook}"`)
+  .replace(
+    "</head>",
+    lookCss[defaultLook]
+      ? `<link rel="stylesheet" href="${lookCss[defaultLook]}"></head>`
+      : "</head>",
+  );
 // The social asset is code-native artwork; rasterization makes previews compatible
 // with crawlers that do not support SVG Open Graph images.
 await sharp(resolve("public/social-preview.svg"))

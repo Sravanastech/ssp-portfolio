@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  MOTION_CHANGE_EVENT,
   REDUCED_MOTION_QUERY,
   osPrefersReducedMotion,
   readStoredMotionReduced,
@@ -22,6 +23,13 @@ export function useMotionSetting() {
     const onChange = (event: MediaQueryListEvent) => setOs(event.matches);
     query.addEventListener?.("change", onChange);
     return () => query.removeEventListener?.("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    const sync = () =>
+      setStored(document.documentElement.dataset.motion === "reduced");
+    window.addEventListener(MOTION_CHANGE_EVENT, sync);
+    return () => window.removeEventListener(MOTION_CHANGE_EVENT, sync);
   }, []);
 
   const set = useCallback((reduced: boolean) => {

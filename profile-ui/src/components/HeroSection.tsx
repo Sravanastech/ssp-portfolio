@@ -5,6 +5,8 @@ import { pagePath } from "@/lib/pagePath";
 import { useSiteContent } from "@/content/siteContentContext";
 import PrefetchLink from "@/components/PrefetchLink";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { useLookModule } from "@/looks/lookModules";
+import { useParadigm } from "@/theme/ParadigmContext";
 import SystemStudio from "./SystemStudio";
 
 const DECIPHER_FLAG = "studio-name-deciphered";
@@ -18,11 +20,14 @@ export default function HeroSection({
   description,
 }: HeroSectionProps = {}) {
   const { profile } = useSiteContent();
+  const { paradigm } = useParadigm();
+  const { HeroStage } = useLookModule(paradigm);
   const nameRef = useRef<HTMLSpanElement>(null);
-  // The signature moment: the name deciphers once per browser session, nowhere else.
+  // Studio's signature moment: the name deciphers once per browser session, nowhere else.
+  // Other looks bring their own signature through LookSignature.
   useEffect(() => {
     const node = nameRef.current;
-    if (!node) return;
+    if (!node || paradigm !== "studio") return;
     try {
       if (window.sessionStorage.getItem(DECIPHER_FLAG)) return;
     } catch {
@@ -47,7 +52,7 @@ export default function HeroSection({
       window.clearTimeout(mark);
       stop();
     };
-  }, []);
+  }, [paradigm]);
   return (
     <section
       className="studio-hero"
@@ -101,7 +106,7 @@ export default function HeroSection({
               </PrefetchLink>
             </div>
           </div>
-          <SystemStudio />
+          {HeroStage ? <HeroStage /> : <SystemStudio />}
         </div>
         <div className="studio-hero-foot">
           <span>
@@ -112,6 +117,8 @@ export default function HeroSection({
             <ArrowDown size={16} aria-hidden="true" />
           </a>
         </div>
+        {/* A look with its own stage still keeps the workflow, just below the first screen. */}
+        {HeroStage && <SystemStudio />}
       </div>
     </section>
   );

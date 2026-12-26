@@ -1,0 +1,41 @@
+/*
+ * Seasons. looks/current.ts writes the light and dark palettes as --season-light-* and
+ * --season-dark-*; this file picks one. Looks read --season-ground, --season-accent and
+ * --season-on-accent with their own colour as the fallback, for example:
+ *   background: var(--season-ground, #ffc61a);
+ */
+:root[data-season] {
+  --season-ground: var(--season-light-ground);
+  --season-accent: var(--season-light-accent);
+  --season-on-accent: var(--season-light-onAccent);
+  --season-particle: var(--season-light-particle);
+}
+:root[data-season][data-theme="midnight"] {
+  --season-ground: var(--season-dark-ground);
+  --season-accent: var(--season-dark-accent);
+  --season-on-accent: var(--season-dark-onAccent);
+  --season-particle: var(--season-dark-particle);
+}
+/* Set on body because ThemeContext writes the base colours inline on <html>. */
+:root[data-season][data-paradigm="studio"] body {
+  --color-background: var(--season-ground);
+  --studio-paper: var(--season-ground);
+  --color-primary: var(--season-accent);
+  --color-accent: var(--season-on-accent);
+  --color-textSecondary: color-mix(in srgb, var(--color-text) 86%, transparent);
+  --color-border: color-mix(in srgb, var(--color-text) 30%, transparent);
+}
+.season-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--season-particle);
+}
+@media print {
+  .season-layer {
+    display: none;
+  }
+}

@@ -73,7 +73,7 @@ export default function ProjectPage() {
           </ul>
         </header>
         <figure className="project-figure">
-          <ProjectArtwork id={study.id} />
+          <ProjectArtwork id={study.id} diagram />
           <figcaption>{study.flowNote}</figcaption>
         </figure>
         <div className="project-body">

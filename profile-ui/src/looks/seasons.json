@@ -1,0 +1,53 @@
+{
+  "snow": {
+    "label": "Snow",
+    "effect": "snow",
+    "count": 46,
+    "light": {
+      "ground": "#b4d3ec",
+      "accent": "#0b4f8a",
+      "onAccent": "#ffffff",
+      "particle": "#ffffff"
+    },
+    "dark": {
+      "ground": "#0c1a2b",
+      "accent": "#9fd0ff",
+      "onAccent": "#0c1a2b",
+      "particle": "#e8f4ff"
+    }
+  },
+  "evergreen": {
+    "label": "Fall green",
+    "effect": "leaves",
+    "count": 16,
+    "light": {
+      "ground": "#a9c98a",
+      "accent": "#174a2a",
+      "onAccent": "#ffffff",
+      "particle": "#2f6b3a"
+    },
+    "dark": {
+      "ground": "#0f2016",
+      "accent": "#a8dc8c",
+      "onAccent": "#0f2016",
+      "particle": "#7fb867"
+    }
+  },
+  "blossom": {
+    "label": "Blossom",
+    "effect": "petals",
+    "count": 22,
+    "light": {
+      "ground": "#f6cbd6",
+      "accent": "#8a1846",
+      "onAccent": "#ffffff",
+      "particle": "#c2416f"
+    },
+    "dark": {
+      "ground": "#271019",
+      "accent": "#ffb3cb",
+      "onAccent": "#271019",
+      "particle": "#f58aae"
+    }
+  }
+}

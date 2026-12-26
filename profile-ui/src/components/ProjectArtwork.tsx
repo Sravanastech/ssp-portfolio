@@ -1,3 +1,5 @@
+import { useLookModule } from "@/looks/lookModules";
+import { useParadigm } from "@/theme/ParadigmContext";
 import "@/styles/project-art.css";
 
 /** Conceptual workflow diagrams built only from facts in the case studies; no client UI or data. */
@@ -425,7 +427,23 @@ const diagrams: Record<string, Diagram> = {
   },
 };
 
-export default function ProjectArtwork({ id }: { id: string }) {
+/** `diagram` always shows the workflow diagram, for places whose caption describes it. */
+export default function ProjectArtwork({
+  id,
+  diagram = false,
+}: {
+  id: string;
+  diagram?: boolean;
+}) {
+  const { ProjectArt } = useLookModule(useParadigm().paradigm);
+  return ProjectArt && !diagram ? (
+    <ProjectArt id={id} />
+  ) : (
+    <WorkflowDiagram id={id} />
+  );
+}
+
+function WorkflowDiagram({ id }: { id: string }) {
   const d = diagrams[id] ?? diagrams["application-modernization"];
   return (
     <div className="project-art pa-art">

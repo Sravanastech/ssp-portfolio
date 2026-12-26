@@ -167,6 +167,18 @@ html[data-motion="reduced"]::view-transition-new(*) {
   border-radius: 10px;
   overflow: hidden;
 }
+.appearance-looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 1px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+.appearance-looks .appearance-segment + .appearance-segment {
+  border-inline-start: 0;
+}
 .appearance-segment {
   position: relative;
   display: flex;

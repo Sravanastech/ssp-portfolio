@@ -55,7 +55,7 @@ export default function WorkPage() {
                 <p className="studio-lede">{study.summary}</p>
                 <p className="work-stack">{study.technologies.join(" · ")}</p>
               </div>
-              <ProjectArtwork id={study.id} />
+              <ProjectArtwork id={study.id} diagram />
             </div>
             <div className="studio-case-body">
               <section>

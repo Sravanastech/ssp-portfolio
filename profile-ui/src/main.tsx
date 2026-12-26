@@ -11,6 +11,8 @@ import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "./theme/ThemeContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { prefetchAetherStyles } from "./theme/paradigmStyles";
+import { applySeason, currentAppearance } from "./looks/current";
+import { loadLook } from "./looks/lookModules";
 import { startMonitoring } from "./lib/monitoring";
 import { initTelemetry } from "./lib/telemetry";
 import { applyPerfTier } from "./lib/perfTier";
@@ -61,22 +63,25 @@ try {
   /* Storage can be disabled; motion follows the OS. */
 }
 
-// Apply the stored paradigm (default Studio) before first paint of React and warm
-// Aether's CSS chunk when the visitor opted into Experience mode. Prerendered pages
+// Apply the look and season (visitor choice, then schedule, then default) before React's
+// first paint and warm that look's chunks. Prerendered pages
 // already run an equivalent external head script; this covers dev and client
 // navigations. Module code only: the CSP forbids inline scripts.
 let warmAetherChunks = false;
+let warmLook: Promise<void> = Promise.resolve();
 try {
-  const savedParadigm = localStorage.getItem("portfolio-paradigm");
+  const { look, season } = currentAppearance();
+  applySeason(season);
   const root = document.documentElement;
-  if (savedParadigm === "aether") {
+  if (look === "aether") {
     root.dataset.paradigm = "aether";
     root.dataset.fuiTheme = prePaintFuiTheme();
     void prefetchAetherStyles();
     warmAetherChunks = true;
   } else {
-    root.dataset.paradigm = "studio";
+    root.dataset.paradigm = look;
     delete root.dataset.fuiTheme;
+    warmLook = loadLook(look);
   }
 } catch {
   /* Storage can be disabled; Studio stays the default. */
@@ -141,11 +146,12 @@ const warmAether = () =>
       ]).catch(() => undefined)
     : Promise.resolve();
 
-void Promise.all([prefetchRoute(window.location.pathname), warmAether()]).then(
-  () => {
-    // Measure the prerendered boot's progress at the last moment before React replaces it.
-    captureBootElapsed(document.getElementById("root"));
-    mountApp();
-  },
-  mountApp,
-);
+void Promise.all([
+  prefetchRoute(window.location.pathname),
+  warmAether(),
+  warmLook,
+]).then(() => {
+  // Measure the prerendered boot's progress at the last moment before React replaces it.
+  captureBootElapsed(document.getElementById("root"));
+  mountApp();
+}, mountApp);

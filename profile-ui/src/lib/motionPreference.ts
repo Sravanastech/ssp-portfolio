@@ -1,6 +1,8 @@
 // Visitor motion preference: OS setting plus an optional in-page "Reduce motion" override.
 
 export const MOTION_STORAGE_KEY = "portfolio-motion";
+/** Fired on window when the site's own switch changes, so every reader stays in step. */
+export const MOTION_CHANGE_EVENT = "portfolio:motion";
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 /** True when the operating system asks for reduced motion. */
@@ -31,6 +33,7 @@ export function setMotionReduced(reduced: boolean): void {
     /* Keep the in-memory preference. */
   }
   applyMotionAttribute(reduced);
+  window.dispatchEvent(new Event(MOTION_CHANGE_EVENT));
 }
 
 /** Sets or clears html[data-motion="reduced"] without touching storage. */

@@ -178,7 +178,7 @@ describe("AppearancePanel", () => {
     renderPanel();
     openPanel();
     fireEvent.click(screen.getByRole("button", { name: "Reset to defaults" }));
-    expect(localStorage.getItem("portfolio-paradigm")).toBe("studio");
+    expect(localStorage.getItem("portfolio-paradigm")).toBeNull();
     expect(document.documentElement.dataset.paradigm).toBe("studio");
     expect(localStorage.getItem("theme")).toBeNull();
     expect(localStorage.getItem("portfolio-motion")).toBeNull();

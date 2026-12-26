@@ -1,0 +1,542 @@
+@import "@fontsource-variable/archivo/wdth.css";
+
+/*
+ * Pattern Sheet. Every project is a cutting line on one shared yellow sheet; reading
+ * happens on cut paper laid over it. Colour tokens sit on body because ThemeContext
+ * writes the base palette inline on <html>.
+ */
+:root[data-paradigm="pattern"] body {
+  --ps-ground: var(--season-ground, #ffc61a);
+  --ps-paper: #fffdf6;
+  --ps-ink: #111;
+  --ps-line-1: #b8121b;
+  --ps-line-2: #0b3fb3;
+  --ps-line-3: #111;
+  --ps-line-4: #00603c;
+  --ps-line-5: #8d1a70;
+  --ps-line-6: #111;
+  --ps-piece: var(--ps-paper);
+  --ps-piece-ink: #111;
+  --ps-cta: var(--season-accent, #b8121b);
+  --ps-on-cta: var(--season-on-accent, #fff);
+  --color-background: var(--ps-ground);
+  --color-surface: var(--ps-paper);
+  --color-text: var(--ps-ink);
+  --color-textSecondary: #35332c;
+  --color-primary: var(--season-accent, #9c0f17);
+  --color-accent: var(--season-on-accent, #fff);
+  --color-border: #111;
+  --color-borderLight: #d9d3c0;
+  --color-error: #9c0f17;
+  --color-success: #0a5530;
+  --color-warning: #5f3b00;
+  --color-info: #0b3fb3;
+  --color-focus-ring: #0b3fb3;
+  --studio-paper: var(--ps-ground);
+  --studio-ink: #111;
+  --studio-on-ink: #fffdf6;
+  --studio-on-ink-soft: #d9d3c0;
+  --studio-ink-rule: #4a4841;
+  --studio-lime: var(--ps-ground);
+  --studio-on-blue: var(--ps-ink);
+  --studio-on-blue-muted: var(--color-textSecondary);
+  --studio-on-blue-line: var(--ps-ink);
+  --studio-blue-line: var(--ps-ink);
+  --studio-blue: var(--ps-ground);
+  font-family: "Archivo Variable", "Archivo", sans-serif;
+}
+:root[data-paradigm="pattern"][data-theme="midnight"] body {
+  --ps-ground: var(--season-ground, #1b1a14);
+  --ps-paper: #28261d;
+  --ps-ink: #f8f3e2;
+  --ps-line-1: #ff7a6e;
+  --ps-line-2: #8fb2ff;
+  --ps-line-3: #f8f3e2;
+  --ps-line-4: #6fd3a0;
+  --ps-line-5: #f09bd8;
+  --ps-line-6: #ffc61a;
+  --ps-piece: var(--season-accent, #ffc61a);
+  --ps-cta: #111;
+  --ps-on-cta: #fffdf6;
+  --color-textSecondary: #d6d0bb;
+  --color-primary: var(--season-accent, #ffc61a);
+  --color-accent: var(--season-on-accent, #111);
+  --color-border: #8b8570;
+  --color-borderLight: #46433a;
+  --color-error: #ff9a90;
+  --color-success: #7ddcaa;
+  --color-warning: #ffc61a;
+  --color-info: #8fb2ff;
+  --color-focus-ring: #8fb2ff;
+  --studio-ink: #0f0e0a;
+  --studio-lime: #ffc61a;
+}
+
+/* Type: one variable face. Width does the work that size usually does. */
+:root[data-paradigm="pattern"] :is(h1, h2, h3, .studio-footer-name) {
+  font-weight: 830;
+  font-stretch: 78%;
+  letter-spacing: -0.02em;
+}
+:root[data-paradigm="pattern"] :is(.page-title-3, .studio-principles h3) {
+  font-weight: 780;
+  font-stretch: 88%;
+}
+:root[data-paradigm="pattern"] ::selection {
+  background: #111;
+  color: #ffc61a;
+}
+
+/* Header: a measuring tape along the top edge. */
+:root[data-paradigm="pattern"] .studio-header {
+  border-bottom: 2px solid var(--color-border);
+}
+:root[data-paradigm="pattern"] .studio-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  background:
+    repeating-linear-gradient(90deg, var(--ps-ink) 0 2px, #0000 2px 100px) 0 0 /
+      100% 14px no-repeat,
+    repeating-linear-gradient(90deg, var(--ps-ink) 0 1px, #0000 1px 20px) 0 0 /
+      100% 7px no-repeat;
+  pointer-events: none;
+}
+:root[data-paradigm="pattern"] .studio-header-inner {
+  min-height: 84px;
+  padding-top: 12px;
+}
+:root[data-paradigm="pattern"] .studio-monogram,
+:root[data-paradigm="pattern"] .studio-monogram span {
+  color: var(--ps-ink);
+  font-weight: 850;
+  font-stretch: 78%;
+}
+:root[data-paradigm="pattern"] .studio-navigation {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+/* Hero */
+:root[data-paradigm="pattern"] .studio-hero {
+  position: relative;
+  isolation: auto; /* Lets a season fall between the sheet and the paper. */
+  padding-top: clamp(20px, 3vh, 36px);
+  background: var(--ps-ground);
+  color: var(--ps-ink);
+}
+:root[data-paradigm="pattern"] .studio-hero-grid {
+  --ps-gutter: max(48px, (100vw - var(--studio-container-max, 1280px)) / 2);
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  position: relative;
+  gap: 0;
+  align-items: stretch;
+}
+:root[data-paradigm="pattern"] .studio-hero-copy {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  padding: clamp(28px, 5vh, 52px) 21% clamp(32px, 5vh, 56px) 0;
+  color: var(--ps-piece-ink);
+}
+:root[data-paradigm="pattern"] .ps-paper {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2; /* An open end would stretch an absolute item to the grid edge. */
+  inset: 0 0 0 calc(var(--ps-gutter) * -1);
+  z-index: 1;
+  width: calc(100% + var(--ps-gutter));
+  height: 100%;
+  overflow: visible;
+}
+:root[data-paradigm="pattern"] .ps-paper-cut {
+  fill: var(--ps-piece);
+  stroke: #111;
+  stroke-width: 3;
+}
+:root[data-paradigm="pattern"] .ps-paper-seam {
+  fill: none;
+  stroke: #111;
+  stroke-width: 1.5;
+  stroke-dasharray: 9 7;
+}
+:root[data-paradigm="pattern"] .studio-rail-nav {
+  display: none;
+}
+:root[data-paradigm="pattern"] .studio-hero h1 {
+  max-width: 9.2em;
+  font-size: clamp(2.9rem, 1rem + 5.4vw, 6rem);
+  font-weight: 860;
+  font-stretch: 74%;
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  animation: none;
+}
+:root[data-paradigm="pattern"] .studio-hero-h1-name {
+  margin-bottom: 0.9rem;
+  font-size: 1.375rem;
+  font-weight: 750;
+  font-stretch: 100%;
+  line-height: 1.2;
+}
+:root[data-paradigm="pattern"] .studio-hero-name {
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+:root[data-paradigm="pattern"] .studio-hero-description {
+  max-width: 46ch;
+  margin-top: 12px;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: inherit;
+}
+:root[data-paradigm="pattern"] .studio-hero-link {
+  color: inherit;
+  font-weight: 650;
+}
+
+/* The sheet of overlaid lines */
+:root[data-paradigm="pattern"] .ps-sheet {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / -1;
+  inset: calc(clamp(20px, 3vh, 36px) * -1) calc(var(--ps-gutter) * -1) auto;
+  width: calc(100% + 2 * var(--ps-gutter));
+  height: calc(100% + clamp(20px, 3vh, 36px) + clamp(20px, 3.5vh, 40px));
+  fill: none;
+  stroke: currentColor;
+}
+:root[data-paradigm="pattern"] .ps-plot {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 26;
+  stroke-dasharray: 1;
+}
+:root[data-paradigm="pattern"] .ps-piece {
+  transition: opacity 260ms var(--ease-out);
+}
+:root[data-paradigm="pattern"] .ps-sheet[data-active] .ps-piece {
+  opacity: 0.16;
+}
+:root[data-paradigm="pattern"] .ps-chosen-paper {
+  fill: var(--ps-paper);
+  stroke: none;
+}
+
+/* Key: the line styles, and the way into each project */
+:root[data-paradigm="pattern"] .ps-key {
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: 2;
+  margin: clamp(20px, 3.5vh, 40px) calc(var(--ps-gutter) * -1) 0;
+  padding-inline: var(--ps-gutter);
+  background: var(--ps-ground);
+  border-block: 3px solid var(--ps-ink);
+}
+:root[data-paradigm="pattern"] .ps-key ul {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0 -14px;
+  padding: 0;
+  list-style: none;
+}
+:root[data-paradigm="pattern"] .ps-key a {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  height: 100%;
+  padding: 16px 14px 18px;
+  color: var(--ps-ink);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color 160ms var(--ease-out);
+}
+:root[data-paradigm="pattern"] .ps-key a:is(:hover, :focus-visible) {
+  background: var(--ps-paper);
+}
+:root[data-paradigm="pattern"] .ps-key a:focus-visible {
+  outline-offset: -4px;
+}
+:root[data-paradigm="pattern"] .ps-key svg {
+  width: 100%;
+  max-width: 120px;
+  height: 10px;
+  margin-bottom: 5px;
+  stroke: var(--line);
+  stroke-width: 5;
+}
+:root[data-paradigm="pattern"] .ps-key b {
+  font-size: 1.0625rem;
+  font-weight: 780;
+}
+:root[data-paradigm="pattern"] .studio-hero-foot {
+  position: relative;
+  z-index: 2;
+  border: 0;
+}
+
+/* Workflow panel, moved below the first screen */
+:root[data-paradigm="pattern"] .system-studio {
+  position: relative;
+  z-index: 2;
+  margin-block: 24px 64px;
+  padding: clamp(20px, 3vw, 40px);
+  border: 2px solid var(--color-border);
+  border-radius: 0;
+  background: var(--ps-paper);
+  color: var(--ps-ink);
+}
+
+/* Selected work: paper pieces, uneven like a real cutting layout */
+:root[data-paradigm="pattern"] .studio-section-heading::before {
+  content: none;
+}
+:root[data-paradigm="pattern"] .studio-section-heading h2,
+:root[data-paradigm="pattern"] .studio-page-heading {
+  font-size: clamp(2.5rem, 1rem + 4.6vw, 5rem);
+  font-weight: 850;
+  font-stretch: 74%;
+  line-height: 0.95;
+}
+:root[data-paradigm="pattern"] .studio-project-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 28px;
+}
+:root[data-paradigm="pattern"] .studio-project:nth-child(n) {
+  padding: 0;
+}
+:root[data-paradigm="pattern"] .studio-project-copy h3 svg {
+  flex: none;
+}
+:root[data-paradigm="pattern"] .studio-project {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 5;
+  background: var(--ps-paper);
+  border: 2px solid var(--color-border);
+  border-radius: 0;
+  overflow: clip;
+}
+:root[data-paradigm="pattern"]
+  .studio-project:is(:nth-child(4n + 1), :nth-child(4n)) {
+  grid-column: span 7;
+}
+:root[data-paradigm="pattern"] .studio-project-image {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  border-bottom: 2px dashed var(--color-border);
+}
+:root[data-paradigm="pattern"]
+  .studio-project:nth-child(n)
+  .studio-project-copy {
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 4px 28px 28px;
+}
+:root[data-paradigm="pattern"] .studio-project-copy h3 {
+  font-size: clamp(1.625rem, 1rem + 1.5vw, 2.25rem);
+  line-height: 1.02;
+}
+:root[data-paradigm="pattern"] .project-art {
+  width: 100%;
+  max-width: none;
+  height: clamp(220px, 24vw, 340px);
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: var(--ps-ground);
+}
+/* The shared workflow diagram, in this look's colours */
+:root[data-paradigm="pattern"] .pa-art {
+  --pa-bg: var(--ps-ground);
+  --pa-card: #fffdf6;
+  --pa-text: #111;
+  --pa-muted: #35332c;
+  --pa-line: #111;
+  --pa-blue: #111;
+  --pa-flow: #111;
+  --pa-lime: #fffdf6;
+  --pa-on-lime: #111;
+}
+:root[data-paradigm="pattern"][data-theme="midnight"] .pa-art {
+  --pa-bg: var(--ps-piece);
+}
+:root[data-paradigm="pattern"] :is(.pa, .pa text) {
+  font-family: "Archivo Variable", sans-serif;
+}
+:root[data-paradigm="pattern"] .ps-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+}
+:root[data-paradigm="pattern"] .ps-art-paper {
+  fill: var(--ps-paper);
+  stroke: none;
+}
+:root[data-paradigm="pattern"] .ps-grain {
+  stroke: var(--ps-ink);
+  stroke-width: 2.5;
+}
+:root[data-paradigm="pattern"] .studio-project-open {
+  border-radius: 0;
+  background: var(--ps-ink);
+  color: var(--ps-paper);
+}
+
+/* Controls */
+:root[data-paradigm="pattern"]
+  :is(.studio-button, .studio-button-secondary, .studio-button-light) {
+  border-radius: 3px;
+  font-weight: 700;
+}
+:root[data-paradigm="pattern"] .studio-hero .studio-button-light {
+  background: var(--ps-cta);
+  color: var(--ps-on-cta);
+}
+:root[data-paradigm="pattern"] .studio-button-secondary {
+  border: 2px solid currentColor;
+}
+:root[data-paradigm="pattern"]
+  :is(.project-stack, .studio-project-stack, .studio-proof-tools ul)
+  li {
+  border-radius: 0;
+  color: var(--ps-ink);
+}
+
+/* Interior pages: one sheet of paper on the yellow table */
+:root[data-paradigm="pattern"] .studio-page > .studio-container {
+  position: relative;
+  z-index: 2; /* Seasons fall behind the paper, never across the reading. */
+  margin-block: clamp(20px, 3vw, 44px);
+  padding: 0 clamp(20px, 5vw, 80px) 48px;
+  border: 2px solid var(--color-border);
+  background: var(--ps-paper);
+  --color-background: var(--ps-paper);
+}
+:root[data-paradigm="pattern"] :is(.studio-hero-copy, .studio-page-intro) {
+  position: relative;
+}
+:root[data-paradigm="pattern"] .studio-approach {
+  --color-text: var(--studio-on-ink);
+  --color-textSecondary: var(--studio-on-ink-soft);
+  --color-primary: var(--studio-lime);
+  --color-border: var(--studio-ink-rule);
+  background: var(--studio-ink);
+  color: var(--studio-on-ink);
+}
+:root[data-paradigm="pattern"] :is(.page-panel, .otp-gate, .resume-panel) {
+  border-width: 2px;
+  border-radius: 0;
+}
+:root[data-paradigm="pattern"] .studio-page > .cta-band {
+  padding-block: clamp(28px, 4vw, 48px);
+}
+:root[data-paradigm="pattern"] .studio-case-nav a {
+  border-radius: 0;
+  font-weight: 650;
+}
+:root[data-paradigm="pattern"] .project-related a {
+  border: 2px solid var(--color-border);
+  border-radius: 0;
+}
+:root[data-paradigm="pattern"] .project-related-name {
+  font-weight: 780;
+  font-stretch: 82%;
+}
+
+/* Signature: outlines, then ink behind the tracing wheel (traceHeading.ts) */
+.ps-trace {
+  position: absolute;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-dasharray: 5 3.5;
+}
+.ps-wheel circle {
+  fill: var(--ps-cta, #b8121b);
+  stroke: #111;
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+.ps-wheel .ps-wheel-teeth {
+  fill: none;
+  stroke: var(--ps-on-cta, #fff);
+  stroke-width: 3;
+  stroke-dasharray: 2.4 3.9;
+}
+.ps-wheel .ps-wheel-hub {
+  fill: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-paradigm="pattern"]:not([data-motion="reduced"]) .ps-plot {
+    animation: ps-plot 1.1s cubic-bezier(0.5, 0, 0.1, 1)
+      calc(var(--i, 0) * 90ms) backwards;
+  }
+  :root[data-paradigm="pattern"]:not([data-motion="reduced"])
+    .ps-chosen
+    .ps-plot {
+    animation-duration: 620ms;
+  }
+  :root[data-paradigm="pattern"]:not([data-motion="reduced"]) .ps-chosen-paper {
+    animation: ps-fill 300ms var(--ease-out) backwards;
+  }
+}
+@keyframes ps-plot {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes ps-fill {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  :root[data-paradigm="pattern"] .studio-hero-grid {
+    --ps-gutter: 20px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-paradigm="pattern"] .studio-hero-copy {
+    padding-right: 14%;
+  }
+  :root[data-paradigm="pattern"] .ps-paper {
+    width: calc(100% + var(--ps-gutter));
+  }
+  :root[data-paradigm="pattern"] .ps-sheet {
+    position: relative;
+    inset: auto;
+    grid-area: auto;
+    width: calc(100% + 2 * var(--ps-gutter));
+    height: auto;
+    aspect-ratio: 1.05;
+    margin: -28px calc(var(--ps-gutter) * -1) 0;
+  }
+  :root[data-paradigm="pattern"] .ps-key {
+    margin-top: 0;
+  }
+  :root[data-paradigm="pattern"] .ps-key ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-paradigm="pattern"] .studio-project-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-paradigm="pattern"] .studio-project:nth-child(n) {
+    grid-column: auto;
+  }
+}

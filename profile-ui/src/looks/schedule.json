@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "defaultLook": "studio",
+  "entries": [
+    {
+      "id": "winter-snow",
+      "enabled": false,
+      "from": "2026-12-01",
+      "to": "2027-02-28",
+      "repeat": "yearly",
+      "season": "snow"
+    },
+    {
+      "id": "fall-green",
+      "enabled": false,
+      "from": "2027-09-22",
+      "to": "2027-11-30",
+      "repeat": "yearly",
+      "season": "evergreen"
+    }
+  ]
+}

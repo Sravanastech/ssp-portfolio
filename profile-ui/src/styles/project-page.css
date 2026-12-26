@@ -137,6 +137,10 @@
 .project-metrics { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
 .project-metrics dt { opacity: 0.75; font-size: 0.875rem; }
 .project-metrics dd { margin: 0; font-weight: 600; }
-.project-decisions { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
+/* Decisions carry the most text: give them the full width in two readable columns. */
+.project-body > section:has(.project-decisions) { grid-column: 1 / -1; order: 1; }
+.project-decisions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 2.5rem 4rem; }
+.project-decisions h3 { margin: 0 0 0.75rem; font-size: 1.25rem; }
+.project-decisions p { margin: 0 0 0.5rem; max-width: 62ch; }
 .project-artifact img { max-width: 100%; height: auto; }
 .project-lessons { padding-left: 1.25rem; display: grid; gap: 0.75rem; }

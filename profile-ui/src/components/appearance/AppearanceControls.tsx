@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useParadigm } from "@/theme/ParadigmContext";
 import { useTheme } from "@/theme/theme-context";
+import { LOOK_IDS, LOOKS } from "@/looks/registry";
 import type { ThemePreference } from "@/theme/themeConfig";
 import { useMotionSetting } from "./useMotionSetting";
 
@@ -15,6 +16,11 @@ const THEMES: { id: ThemePreference; label: string; icon: ReactNode }[] = [
   },
 ];
 
+/** Everyday looks a visitor can pick; Experience mode keeps its own switch. */
+const CHOICES = LOOK_IDS.filter(
+  (id) => LOOKS[id].status === "ready" && id !== "aether",
+);
+
 function centerOf(element: Element | null) {
   const rect = element?.getBoundingClientRect();
   return rect && (rect.width || rect.height)
@@ -24,7 +30,16 @@ function centerOf(element: Element | null) {
 
 /** Theme, Experience mode and motion sections plus reset; identical in every paradigm. */
 export default function AppearanceControls() {
-  const { isAether, setParadigm, prefetchAether } = useParadigm();
+  const {
+    paradigm,
+    isAether,
+    setParadigm,
+    prefetchAether,
+    season,
+    seasonAvailable,
+    setSeasonsOff,
+    resetLook,
+  } = useParadigm();
   const { themePreference, setThemePreference, resetTheme } = useTheme();
   const motion = useMotionSetting();
 
@@ -34,7 +49,7 @@ export default function AppearanceControls() {
   const reset = (event: React.MouseEvent<HTMLButtonElement>) => {
     resetTheme();
     motion.set(false);
-    if (isAether) setParadigm("studio", centerOf(event.currentTarget));
+    resetLook(centerOf(event.currentTarget));
   };
 
   return (
@@ -63,6 +78,58 @@ export default function AppearanceControls() {
           ))}
         </div>
       </section>
+
+      {CHOICES.length > 1 && (
+        <section className="appearance-section">
+          <h3 id="appearance-look-label" className="appearance-label">
+            Look
+          </h3>
+          <div
+            role="radiogroup"
+            aria-labelledby="appearance-look-label"
+            className="appearance-looks"
+          >
+            {CHOICES.map((id) => (
+              <label key={id} className="appearance-segment">
+                <input
+                  type="radio"
+                  name="appearance-look"
+                  value={id}
+                  checked={paradigm === id}
+                  onChange={(event) =>
+                    setParadigm(id, centerOf(event.currentTarget.parentElement))
+                  }
+                />
+                <span>{LOOKS[id].label}</span>
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {seasonAvailable && (
+        <section className="appearance-section appearance-row">
+          <div className="appearance-row-text">
+            <h3 id="appearance-season-label" className="appearance-label">
+              Seasonal touches
+            </h3>
+            <p id="appearance-season-hint" className="appearance-hint">
+              Colours and weather for the time of year
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            className="appearance-switch"
+            aria-checked={season !== null}
+            aria-labelledby="appearance-season-label"
+            aria-describedby="appearance-season-hint"
+            onClick={() => setSeasonsOff(season !== null)}
+          >
+            <span className="appearance-switch-thumb" aria-hidden="true" />
+          </button>
+        </section>
+      )}
 
       <section className="appearance-section appearance-row">
         <div className="appearance-row-text">

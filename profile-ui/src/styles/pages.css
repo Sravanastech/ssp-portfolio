@@ -710,6 +710,7 @@ html:has(.studio-case-nav) {
   margin-bottom: 0.5rem;
   font-size: 1.25rem;
   font-weight: 600;
+  letter-spacing: normal;
 }
 
 .cta-band-actions {
