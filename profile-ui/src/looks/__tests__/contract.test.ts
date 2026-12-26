@@ -24,7 +24,12 @@ const moduleOf = (id: string) => modules[`../${id}/look-${id}.tsx`]?.default;
 // would restyle every other look.
 describe.each(ids)("%s look", (id) => {
   const prefix = PREFIXES[id];
-  const css = readFileSync(`src/looks/${id}/look-${id}.css`, "utf8");
+  // Every stylesheet in the folder, because look-<id>.css may import helpers.
+  const css = readdirSync(`src/looks/${id}`, { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith(".css"))
+    .map((file) => readFileSync(`src/looks/${id}/${file}`, "utf8"))
+    .join("\n");
   const root = postcss.parse(css);
 
   it("is registered and supplies every part", () => {
