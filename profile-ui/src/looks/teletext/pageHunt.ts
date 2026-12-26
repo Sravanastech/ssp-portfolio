@@ -1,9 +1,8 @@
-import { measureWords } from "../measureWords";
+import { measureWords, type MeasuredWord } from "../measureWords";
 import { pageNumber } from "./pages";
 
 const DURATION = 1200;
 const FONT_WAIT = 250;
-const INKS = ["#ffff00", "#00ffff", "#ffffff", "#00ff00"];
 
 /** The nearest opaque colour behind an element, to cover the ink that has not arrived. */
 function groundOf(element: Element | null): string {
@@ -13,6 +12,54 @@ function groundOf(element: Element | null): string {
       return colour;
   }
   return "#000000";
+}
+
+/**
+ * Draws the heading's words where the browser put them. Without canvas letterSpacing (Safari,
+ * older Firefox) each character is placed at its own measured position instead.
+ */
+function drawWords(
+  ink: CanvasRenderingContext2D,
+  heading: HTMLElement,
+  words: MeasuredWord[],
+  pad: number,
+) {
+  const setType = (type: CSSStyleDeclaration) => {
+    ink.font = `${type.fontStyle} ${type.fontWeight} ${type.fontSize} ${type.fontFamily}`;
+  };
+  if (Reflect.has(ink, "letterSpacing")) {
+    for (const word of words) {
+      setType(word.style);
+      ink.letterSpacing =
+        word.style.letterSpacing === "normal"
+          ? "0px"
+          : word.style.letterSpacing;
+      ink.fillText(word.text, word.x + pad, word.y);
+    }
+    return;
+  }
+  const origin = heading.getBoundingClientRect();
+  const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    const type = getComputedStyle(node.parentElement!);
+    setType(type);
+    const ascent = ink.measureText("H").fontBoundingBoxAscent;
+    for (let at = 0; at < node.data.length; at++) {
+      const glyph = node.data[at];
+      if (!glyph.trim()) continue;
+      range.setStart(node, at);
+      range.setEnd(node, at + 1);
+      const rect = range.getClientRects()[0];
+      if (rect)
+        ink.fillText(
+          glyph,
+          rect.left - origin.left + pad,
+          rect.top - origin.top + ascent,
+        );
+    }
+  }
 }
 
 /**
@@ -53,6 +100,7 @@ export function pageHunt(heading: HTMLElement): () => void {
   const context = canvas.getContext("2d");
   const style = getComputedStyle(heading);
   const ground = groundOf(heading);
+  const inks = style.getPropertyValue("--tt-paint").trim().split(/\s+/);
   const top = parseFloat(style.paddingTop) || 0;
   const target = pageNumber(window.location.pathname);
   const show = (progress: number) => {
@@ -93,13 +141,7 @@ export function pageHunt(heading: HTMLElement): () => void {
     const first = words.length ? Math.min(...words.map((w) => w.top)) : top;
     const rows = Math.ceil((height - first) / size);
     if (context && ink) {
-      for (const word of words) {
-        const { style: type } = word;
-        ink.font = `${type.fontStyle} ${type.fontWeight} ${type.fontSize} ${type.fontFamily}`;
-        ink.letterSpacing =
-          type.letterSpacing === "normal" ? "0px" : type.letterSpacing;
-        ink.fillText(word.text, word.x + pad, word.y);
-      }
+      drawWords(ink, heading, words, pad);
       const data = ink.getImageData(0, 0, width, height).data;
       for (let row = 0; row < rows; row++)
         for (let x = 0; x < width; x += size) {
@@ -116,7 +158,7 @@ export function pageHunt(heading: HTMLElement): () => void {
           blocks.push({
             x,
             row,
-            colour: INKS[(word?.line ?? 0) % INKS.length],
+            colour: inks[(word?.line ?? 0) % inks.length],
           });
         }
     }
