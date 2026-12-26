@@ -1,0 +1,465 @@
+@import "@fontsource-variable/figtree/wght.css";
+@import "./sections.css";
+@import "./pages.css";
+
+/*
+ * Standard. The site as one superbly set index: white, near-black ink and one blue.
+ * Weight and size do the work. Colour tokens sit on body because ThemeContext writes
+ * the base palette inline on <html>.
+ */
+:root[data-paradigm="standard"] body {
+  --st-ground: var(--season-ground, #fff);
+  --st-ink: #0b1230;
+  --st-soft: #2f3654;
+  --st-rule: color-mix(in srgb, var(--st-ink) 22%, var(--st-ground));
+  --st-blue: var(--season-accent, #1d4ed8);
+  --st-on-blue: var(--season-on-accent, #fff);
+  --st-margin: clamp(200px, 22vw, 320px);
+  --color-background: var(--st-ground);
+  --color-surface: var(--st-ground);
+  --color-text: var(--st-ink);
+  --color-textSecondary: var(--st-soft);
+  --color-primary: var(--st-blue);
+  --color-accent: var(--st-on-blue);
+  --color-border: var(--st-rule);
+  --color-borderLight: var(--st-rule);
+  --color-error: #881337;
+  --color-success: #064e2a;
+  --color-warning: #5f3b00;
+  --color-info: var(--st-blue);
+  --color-focus-ring: var(--st-blue);
+  --studio-paper: var(--st-ground);
+  --studio-blue: var(--st-blue);
+  --studio-ink: var(--st-ink);
+  --studio-on-ink: var(--st-ground);
+  --studio-on-ink-soft: var(--st-ground);
+  --studio-ink-rule: var(--st-rule);
+  --studio-ink-line: var(--st-rule);
+  --studio-lime: var(--st-blue);
+  --studio-on-blue: var(--st-on-blue);
+  --studio-on-blue-muted: var(--st-on-blue);
+  --studio-on-blue-line: var(--st-on-blue);
+  --studio-blue-line: var(--st-rule);
+  font-family: "Figtree Variable", "Figtree", sans-serif;
+  font-variant-numeric: tabular-nums;
+  scrollbar-color: var(--st-blue) var(--st-ground);
+  caret-color: var(--st-blue);
+}
+:root[data-paradigm="standard"][data-theme="midnight"] body {
+  --st-ground: var(--season-ground, #0a0f24);
+  --st-ink: #eef1fb;
+  --st-soft: #c3cae4;
+  --st-blue: var(--season-accent, #93adff);
+  --st-on-blue: var(--season-on-accent, #0a0f24);
+  --color-error: #ff9da4;
+  --color-success: #7ddcaa;
+  --color-warning: #ffd27a;
+}
+:root[data-paradigm="standard"] ::selection {
+  background: var(--st-blue);
+  color: var(--st-on-blue);
+}
+:root[data-paradigm="standard"] a {
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+
+/* Type */
+:root[data-paradigm="standard"] :is(h1, h2, .studio-footer-name) {
+  font-weight: 850;
+  letter-spacing: -0.035em;
+}
+:root[data-paradigm="standard"] h3 {
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+:root[data-paradigm="standard"] .studio-page-heading {
+  max-width: 15em;
+  font-size: clamp(2.75rem, 0.8rem + 6vw, 6rem);
+  line-height: 0.95;
+  overflow-wrap: break-word;
+}
+:root[data-paradigm="standard"] .studio-lede {
+  max-width: 62ch;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Header */
+:root[data-paradigm="standard"] .studio-header {
+  border: 0;
+}
+:root[data-paradigm="standard"] .studio-monogram,
+:root[data-paradigm="standard"] .studio-monogram span {
+  color: var(--st-ink);
+  font-weight: 900;
+}
+:root[data-paradigm="standard"] .studio-navigation {
+  font-size: 1rem;
+  font-weight: 600;
+}
+:root[data-paradigm="standard"] .studio-navigation a::after {
+  height: 3px;
+}
+
+/* First screen: headline across, introduction at left, the index at right. */
+:root[data-paradigm="standard"] .studio-hero {
+  isolation: auto; /* Lets a season fall behind the reading. */
+  overflow: clip;
+  padding-top: clamp(8px, 1.6vh, 32px);
+  background: var(--st-ground);
+  color: var(--st-ink);
+}
+:root[data-paradigm="standard"] .studio-hero::before {
+  content: none;
+}
+:root[data-paradigm="standard"] .studio-hero-grid {
+  position: relative;
+  grid-template-columns: minmax(0, 21.5rem) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto 1fr;
+  align-items: start;
+  gap: 0 clamp(32px, 4vw, 64px);
+  transition: none;
+}
+:root[data-paradigm="standard"] .studio-hero-copy {
+  display: contents;
+}
+:root[data-paradigm="standard"] .studio-rail-nav {
+  display: none;
+}
+:root[data-paradigm="standard"] .studio-hero h1 {
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: 2;
+  max-width: 10.5em;
+  margin: 0 0 clamp(20px, 3vh, 40px);
+  font-size: clamp(3.25rem, 0.6rem + 8.4vw, 7.5rem);
+  font-weight: 850;
+  line-height: 0.93;
+  letter-spacing: -0.038em;
+  animation: none;
+}
+:root[data-paradigm="standard"] .studio-hero-h1-name {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+:root[data-paradigm="standard"]
+  :is(
+    .studio-hero-name,
+    .studio-hero-description,
+    .studio-hero .studio-actions
+  ) {
+  grid-column: 1;
+  position: relative;
+  z-index: 2;
+}
+:root[data-paradigm="standard"] .studio-hero-name {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+:root[data-paradigm="standard"] .studio-hero-description {
+  margin: 10px 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--st-soft);
+  text-wrap: pretty;
+}
+:root[data-paradigm="standard"] .studio-hero .studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: 20px;
+}
+:root[data-paradigm="standard"] .studio-hero .studio-button {
+  flex-basis: 100%;
+  justify-content: space-between;
+}
+:root[data-paradigm="standard"] .studio-hero .studio-hero-link {
+  min-height: 44px;
+  color: inherit;
+  font-weight: 700;
+}
+
+/* The index */
+:root[data-paradigm="standard"] .st-index {
+  grid-column: 2;
+  grid-row: 2 / 6;
+  min-width: 0;
+}
+:root[data-paradigm="standard"] .st-sort {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 4px;
+}
+:root[data-paradigm="standard"] .st-sort button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: var(--st-ground);
+  color: var(--st-soft);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+:root[data-paradigm="standard"] .st-sort button:hover {
+  color: var(--st-ink);
+}
+:root[data-paradigm="standard"] .st-sort button[aria-pressed="true"] {
+  border-bottom-color: var(--st-blue);
+  color: var(--st-ink);
+  font-weight: 800;
+}
+:root[data-paradigm="standard"] .st-said {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:root[data-paradigm="standard"] .st-index ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--st-ink);
+}
+:root[data-paradigm="standard"] .st-index li {
+  position: relative;
+}
+:root[data-paradigm="standard"] .st-index li::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--st-rule);
+  transform-origin: left;
+}
+:root[data-paradigm="standard"] .st-index a {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.05fr) minmax(0, 1.75fr) minmax(0, 1.3fr)
+    minmax(0, 0.6fr);
+  align-items: center;
+  gap: 0 16px;
+  min-height: 54px;
+  padding-block: 6px;
+  background: var(--st-ground);
+  color: var(--st-ink);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+:root[data-paradigm="standard"] .st-org {
+  font-weight: 800;
+}
+:root[data-paradigm="standard"] .st-name {
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+:root[data-paradigm="standard"] .st-role {
+  color: var(--st-soft);
+}
+:root[data-paradigm="standard"] .st-tech {
+  text-align: right;
+  font-weight: 600;
+}
+/* The chosen row: solid blue from one edge of the screen to the other. */
+:root[data-paradigm="standard"] .st-index a[data-on] {
+  z-index: 3;
+  background: var(--st-blue);
+  color: var(--st-on-blue);
+  box-shadow: 0 0 0 100vmax var(--st-blue);
+  clip-path: inset(0 -100vmax);
+}
+:root[data-paradigm="standard"] .st-index a[data-on] .st-role {
+  color: inherit;
+}
+:root[data-paradigm="standard"] .st-index a:focus-visible {
+  /* The blue band is the focus mark; the outline returns in forced-colour modes. */
+  outline: 3px solid transparent;
+  outline-offset: -3px;
+}
+:root[data-paradigm="standard"] .st-index a:focus-visible .st-name {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+:root[data-paradigm="standard"] .st-invert {
+  position: absolute;
+  z-index: 4;
+  inset-inline: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+:root[data-paradigm="standard"] .st-invert .st-clone {
+  position: absolute;
+  margin: 0;
+  animation: none;
+}
+:root[data-paradigm="standard"] .st-invert .st-clone,
+:root[data-paradigm="standard"] .st-invert .st-clone * {
+  color: var(--st-on-blue);
+}
+:root[data-paradigm="standard"] .st-invert .st-clone .studio-button {
+  background: var(--st-on-blue);
+  color: var(--st-blue);
+}
+:root[data-paradigm="standard"] .st-invert .st-clone .studio-button * {
+  color: var(--st-blue);
+}
+:root[data-paradigm="standard"] .st-preview {
+  grid-column: 1;
+  grid-row: 5;
+  position: relative;
+  z-index: 5;
+  height: clamp(130px, 100vh - 730px, 260px);
+  margin-top: 20px;
+  pointer-events: none;
+}
+:root[data-paradigm="standard"] .st-preview .project-art {
+  height: 100%;
+}
+:root[data-paradigm="standard"] .studio-hero-foot {
+  position: relative;
+  z-index: 2;
+  margin: 32px 0 0;
+  padding-inline: 0;
+  border-top: 2px solid var(--st-ink);
+  background: var(--st-ground);
+  font-weight: 600;
+}
+
+:root[data-paradigm="standard"] .studio-hero-foot :is(span, a) {
+  color: var(--st-ink);
+}
+
+/* Workflow panel, below the first screen */
+:root[data-paradigm="standard"] .system-studio {
+  position: relative;
+  z-index: 2;
+  max-width: none;
+  margin-block: 32px 0;
+  padding: 40px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--st-ground);
+  color: var(--st-ink);
+}
+
+/* Signature: the weight wave (weightWave.ts) */
+.st-wave {
+  position: absolute;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.st-wave span {
+  position: absolute;
+  white-space: pre;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-paradigm="standard"]:not([data-motion="reduced"])
+    .st-index
+    li::after {
+    animation: st-draw 500ms var(--ease-out) backwards;
+    animation-delay: inherit;
+  }
+}
+@keyframes st-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 1099px) {
+  :root[data-paradigm="standard"] .studio-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  :root[data-paradigm="standard"] .studio-hero-description {
+    max-width: 58ch;
+  }
+  :root[data-paradigm="standard"] .studio-hero .studio-button {
+    flex-basis: auto;
+    gap: 24px;
+  }
+  :root[data-paradigm="standard"] .st-index {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 40px;
+  }
+  :root[data-paradigm="standard"] .st-sort {
+    justify-content: flex-start;
+  }
+  :root[data-paradigm="standard"] .st-preview,
+  :root[data-paradigm="standard"] .st-invert {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  :root[data-paradigm="standard"] body {
+    --st-margin: minmax(0, 1fr);
+  }
+  :root[data-paradigm="standard"]
+    :is(
+      .studio-section-heading,
+      .studio-proof-employers,
+      .studio-proof-tools,
+      .project-related,
+      .legal-prose,
+      .project-body > section,
+      .studio-case-body section,
+      .studio-page section.studio-split,
+      .studio-page .studio-contact
+    ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-paradigm="standard"] .project-body > section > :not(h2),
+  :root[data-paradigm="standard"] .legal-prose > * {
+    grid-column: 1;
+  }
+  :root[data-paradigm="standard"] .st-index a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 12px;
+  }
+  :root[data-paradigm="standard"] .st-name {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-size: 1.1875rem;
+  }
+  :root[data-paradigm="standard"] .st-role {
+    grid-column: 1 / -1;
+  }
+  :root[data-paradigm="standard"] .st-tech {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  :root[data-paradigm="standard"] .studio-project:nth-child(n) {
+    display: block;
+  }
+  :root[data-paradigm="standard"] .studio-project .studio-project-copy {
+    margin-top: 24px;
+  }
+  :root[data-paradigm="standard"] .employer-timeline li,
+  :root[data-paradigm="standard"] #experience button > div > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-paradigm="standard"] #experience button + div {
+    padding-inline: 0;
+  }
+}

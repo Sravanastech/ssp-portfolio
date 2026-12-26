@@ -1,0 +1,277 @@
+/* Standard: controls, inner pages, closing call and footer. */
+/* Controls */
+:root[data-paradigm="standard"]
+  :is(.studio-button, .studio-button-secondary, .studio-button-light) {
+  border-radius: 2px;
+  font-weight: 700;
+}
+:root[data-paradigm="standard"]
+  :is(.studio-button, .studio-hero .studio-button-light) {
+  border: 2px solid var(--st-blue);
+  background: var(--st-blue);
+  color: var(--st-on-blue);
+}
+:root[data-paradigm="standard"] .studio-button-secondary {
+  border: 2px solid var(--st-ink);
+  color: var(--st-ink);
+}
+:root[data-paradigm="standard"] :is(input, textarea) {
+  border-radius: 2px;
+}
+
+/* Inner pages: a wide margin column for headings, a comfortable measure for text */
+:root[data-paradigm="standard"] .studio-page > .studio-container {
+  position: relative;
+  z-index: 2;
+  background: var(--st-ground);
+}
+:root[data-paradigm="standard"] .studio-page .studio-page-intro {
+  margin: 0;
+  padding: clamp(40px, 7vw, 96px) 0 clamp(32px, 4vw, 56px);
+  border-radius: 0;
+  background: none;
+  color: var(--st-ink);
+  text-align: left;
+}
+:root[data-paradigm="standard"] .studio-page .studio-page-intro > * {
+  margin-inline: 0;
+}
+:root[data-paradigm="standard"] .studio-page .studio-page-intro p {
+  color: inherit;
+  opacity: 1;
+}
+:root[data-paradigm="standard"] .studio-page .studio-rule {
+  border-top: 2px solid var(--st-ink);
+}
+:root[data-paradigm="standard"]
+  .studio-page
+  :is(section.studio-split, .studio-contact) {
+  grid-template-columns: var(--st-margin) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+}
+:root[data-paradigm="standard"] .studio-prose {
+  max-width: 66ch;
+}
+:root[data-paradigm="standard"] .page-title-2 {
+  font-size: clamp(2rem, 1.2rem + 1.8vw, 3rem);
+  line-height: 1;
+}
+
+/* Project page */
+:root[data-paradigm="standard"] .project-meta dt {
+  font-size: 0.9375rem;
+}
+:root[data-paradigm="standard"] .project-meta dd {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+:root[data-paradigm="standard"] .project-figure .project-art {
+  border-radius: 0;
+}
+:root[data-paradigm="standard"] .project-figure figcaption {
+  font-size: 0.875rem;
+}
+:root[data-paradigm="standard"] .project-body {
+  display: block;
+  padding-block: 32px 0;
+  border: 0;
+}
+:root[data-paradigm="standard"] .project-body > section {
+  display: grid;
+  grid-template-columns: var(--st-margin) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px clamp(32px, 5vw, 80px);
+  padding-block: 40px;
+  border-top: 1px solid var(--st-rule);
+}
+:root[data-paradigm="standard"] .project-body h2,
+:root[data-paradigm="standard"] .project-related h2 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+:root[data-paradigm="standard"] .project-body > section > :not(h2) {
+  grid-column: 2;
+  max-width: 66ch;
+  margin: 0;
+}
+:root[data-paradigm="standard"] .project-body p {
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+:root[data-paradigm="standard"] .project-decisions {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-paradigm="standard"] .project-related {
+  display: grid;
+  grid-template-columns: var(--st-margin) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  padding-block: 56px;
+  border-top: 2px solid var(--st-ink);
+}
+:root[data-paradigm="standard"] .project-related ul {
+  display: block;
+}
+:root[data-paradigm="standard"] .project-related a {
+  padding: 24px 0;
+  border: 0;
+  border-bottom: 1px solid var(--st-rule);
+  border-radius: 0;
+  transform: none;
+}
+:root[data-paradigm="standard"] .project-related a:hover .project-related-name {
+  text-decoration: underline;
+}
+:root[data-paradigm="standard"] .project-related-org {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--st-ink);
+}
+:root[data-paradigm="standard"] .project-related-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--st-blue);
+}
+
+/* Work page */
+:root[data-paradigm="standard"] .studio-case-nav {
+  border: 0;
+  background: var(--st-ground);
+}
+:root[data-paradigm="standard"] .studio-case-nav a {
+  border-width: 0 0 3px;
+  border-color: transparent;
+  border-radius: 0;
+  font-weight: 700;
+}
+:root[data-paradigm="standard"] .studio-case-nav a[aria-current] {
+  border-color: var(--st-blue);
+  background: none;
+  color: var(--st-ink);
+}
+:root[data-paradigm="standard"] .studio-case {
+  border-top: 2px solid var(--st-ink);
+  border-bottom: 0;
+}
+:root[data-paradigm="standard"] .studio-case-head h2 {
+  font-size: clamp(2rem, 1rem + 2.6vw, 3.25rem);
+  line-height: 1;
+}
+:root[data-paradigm="standard"] .studio-case-body {
+  display: block;
+}
+:root[data-paradigm="standard"] .studio-case-body section {
+  display: grid;
+  grid-template-columns: var(--st-margin) minmax(0, 66ch);
+  gap: 8px clamp(32px, 5vw, 80px);
+  padding-block: 24px;
+  border-top: 1px solid var(--st-rule);
+}
+:root[data-paradigm="standard"] .studio-case-body :is(h3, p) {
+  margin: 0;
+}
+:root[data-paradigm="standard"] .studio-case-flow li {
+  border-radius: 0;
+  font-weight: 700;
+}
+
+/* Experience: a precise table */
+:root[data-paradigm="standard"] #experience button > div > div {
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--st-margin) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 24px;
+}
+:root[data-paradigm="standard"] #experience button p,
+:root[data-paradigm="standard"] #experience button h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+:root[data-paradigm="standard"] #experience button h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+:root[data-paradigm="standard"] #experience button + div {
+  max-width: none;
+  padding-left: calc(var(--st-margin) + 24px);
+  padding-right: max(0px, 100% - var(--st-margin) - 66ch);
+}
+
+/* Legal pages: headings in the margin, text in the measure */
+:root[data-paradigm="standard"] .legal-prose {
+  display: grid;
+  grid-template-columns: var(--st-margin) minmax(0, 66ch);
+  align-content: start;
+  column-gap: clamp(32px, 5vw, 80px);
+  max-width: none;
+}
+:root[data-paradigm="standard"] .legal-prose > * {
+  grid-column: 2;
+}
+:root[data-paradigm="standard"] .legal-prose > h2 {
+  grid-column: 1;
+  align-self: start;
+  margin: 1rem 0 0;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+/* Contact, resume and other panels */
+:root[data-paradigm="standard"]
+  :is(.page-panel, .otp-gate, .resume-panel, .page-notice) {
+  border-radius: 2px;
+  box-shadow: none;
+}
+:root[data-paradigm="standard"] .contact-methods dt {
+  font-weight: 800;
+}
+
+/* The message form sits open on the page, under one heavy rule. */
+:root[data-paradigm="standard"] .contact-main form {
+  padding-inline: 0;
+  border-width: 2px 0 0;
+  border-radius: 0;
+  border-color: var(--st-ink) !important;
+}
+
+/* Closing call and footer */
+:root[data-paradigm="standard"] .studio-closing {
+  position: relative;
+  z-index: 2;
+  background: var(--st-ground);
+}
+:root[data-paradigm="standard"] .studio-footer {
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(48px, 7vw, 96px);
+  background: var(--st-blue);
+  color: var(--st-on-blue);
+}
+:root[data-paradigm="standard"] .studio-footer :focus-visible {
+  outline-color: var(--st-on-blue);
+}
+:root[data-paradigm="standard"] .studio-footer ::selection {
+  background: var(--st-on-blue);
+  color: var(--st-blue);
+}
+:root[data-paradigm="standard"] .studio-footer-main {
+  flex-direction: column;
+  gap: 40px;
+  padding-bottom: 48px;
+}
+:root[data-paradigm="standard"] .studio-footer-name {
+  font-size: clamp(3.5rem, 13.5vw, 12.5rem);
+  font-weight: 900;
+  line-height: 0.86;
+}
+:root[data-paradigm="standard"] .studio-footer-name > span {
+  color: inherit;
+}
+:root[data-paradigm="standard"] .studio-footer-bottom {
+  border-top: 1px solid var(--st-on-blue);
+  color: var(--st-on-blue);
+  font-size: 0.875rem;
+}
+:root[data-paradigm="standard"] .studio-mobile-sheet a {
+  font-weight: 700;
+}
