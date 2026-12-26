@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import BoxArt from "../BoxArt";
@@ -42,6 +42,27 @@ describe("BoxWall", () => {
     const link = screen.getByRole("link", { name: /Employer 0.*Project 0/ });
     expect(link).not.toHaveTextContent("subtitle");
     expect(link).toHaveAccessibleDescription("Summary 0");
+  });
+});
+
+describe("the summary button", () => {
+  it("opens its own summary, and Escape closes it", () => {
+    content.caseStudies = projects(2);
+    render(
+      <MemoryRouter>
+        <BoxWall />
+      </MemoryRouter>,
+    );
+    const [first, second] = screen.getAllByRole("button");
+    expect(first).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(first);
+    expect(first).toHaveAttribute("aria-expanded", "true");
+    expect(second).toHaveAttribute("aria-expanded", "false");
+    expect(document.getElementById("bw-card-new-0")).toHaveTextContent(
+      "Summary 0",
+    );
+    fireEvent.keyDown(first, { key: "Escape" });
+    expect(first).toHaveAttribute("aria-expanded", "false");
   });
 });
 

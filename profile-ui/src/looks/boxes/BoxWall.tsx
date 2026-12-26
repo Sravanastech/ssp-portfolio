@@ -1,10 +1,11 @@
-import { useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Minus, Plus } from "lucide-react";
 import PrefetchLink from "@/components/PrefetchLink";
 import { useSiteContent } from "@/content/siteContentContext";
 import { projectPath } from "@/data/siteSettings";
 import type { CaseStudy } from "@/data/caseStudies";
 import { Glyph } from "./pictograms";
+import { placeCards } from "./placeCards";
 
 /**
  * How each course is laid: height, how far its left end sits in, and the blank boxes before
@@ -41,7 +42,7 @@ const Blank = ({ grow }: { grow: number }) => (
   </span>
 );
 
-function Box({ study, drop }: { study: CaseStudy; drop: boolean }) {
+function Box({ study }: { study: CaseStudy }) {
   const [open, setOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const card = `bw-card-${study.id}`;
@@ -51,7 +52,6 @@ function Box({ study, drop }: { study: CaseStudy; drop: boolean }) {
       className="bw-box"
       data-open={open || undefined}
       data-dismissed={dismissed || undefined}
-      data-drop={drop || undefined}
       onPointerLeave={() => setDismissed(false)}
       onBlur={() => setDismissed(false)}
       onKeyDown={(event) => {
@@ -102,9 +102,34 @@ export default function BoxWall() {
   const filled = Math.ceil(caseStudies.length / perCourse);
   const count = Math.max(MIN_COURSES, filled);
   const step = Math.min(90, 800 / count);
+  const wall = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const node = wall.current;
+    if (!node) return;
+    let width = -1;
+    const place = () => {
+      width = node.clientWidth;
+      placeCards(node);
+    };
+    place();
+    // Fonts change how long each label is.
+    let live = true;
+    void document.fonts?.ready.then(() => live && place());
+    // Only width matters; a box opening changes the height.
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => node.clientWidth !== width && place());
+    observer?.observe(node);
+    return () => {
+      live = false;
+      observer?.disconnect();
+    };
+  }, [caseStudies]);
 
   return (
-    <nav className="bw-wall" aria-label="Project boxes" data-key="">
+    <nav ref={wall} className="bw-wall" aria-label="Project boxes" data-key="">
       <ul role="list">
         {Array.from({ length: count }, (_, row) => {
           const course = COURSES[row % COURSES.length];
@@ -131,9 +156,7 @@ export default function BoxWall() {
               {studies.length === 0 ? (
                 <Blank grow={course.box} />
               ) : (
-                studies.map((study) => (
-                  <Box key={study.id} study={study} drop={row === 0} />
-                ))
+                studies.map((study) => <Box key={study.id} study={study} />)
               )}
               <Blank grow={course.tail} />
             </li>
