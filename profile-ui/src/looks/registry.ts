@@ -32,6 +32,31 @@ export const LOOKS = {
     status: "draft",
     seasonal: true,
   },
+  transit: {
+    label: "Transit Map",
+    hint: "Skills as lines, employers as stations",
+    status: "draft",
+    seasonal: true,
+  },
+  boxes: {
+    label: "Box Wall",
+    hint: "Projects stacked as labelled boxes",
+    status: "draft",
+    seasonal: true,
+  },
+  teletext: {
+    label: "Teletext",
+    hint: "Numbered pages in broadcast colors",
+    status: "draft",
+    seasonal: true,
+  },
+  // Built as a separate draft so today's default stays untouched until it is approved.
+  standard: {
+    label: "Index",
+    hint: "One clear, fast project index",
+    status: "draft",
+    seasonal: true,
+  },
 } as const satisfies Record<string, LookInfo>;
 
 export type LookId = keyof typeof LOOKS;

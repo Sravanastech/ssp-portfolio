@@ -1,10 +1,14 @@
 import { defineConfig } from "@playwright/test";
 
+// Parallel worktrees each need their own port.
+const port = process.env.PLAYWRIGHT_PORT ?? "5173";
+const origin = `http://127.0.0.1:${port}`;
+
 export default defineConfig({
   testDir: "./e2e",
   workers: 1,
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: origin,
     // Linux CI Chromium has classic 15px scrollbars; headless hides them by default.
     // Show them everywhere so local runs match CI.
     launchOptions: {
@@ -14,9 +18,9 @@ export default defineConfig({
   },
   webServer: {
     command: process.env.PLAYWRIGHT_TEST_BUILD
-      ? "npm run preview -- --host 127.0.0.1 --port 5173 --strictPort"
-      : "npm run dev -- --host 127.0.0.1 --strictPort",
-    url: "http://127.0.0.1:5173",
+      ? `npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`
+      : `npm run dev -- --host 127.0.0.1 --port ${port} --strictPort`,
+    url: origin,
     // Reusing a server is opt-in: a dev server started by hand lacks the test Turnstile key
     // below, which makes the contact and resume specs behave differently than in CI.
     reuseExistingServer: !!process.env.PLAYWRIGHT_REUSE_SERVER,

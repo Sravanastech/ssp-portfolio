@@ -50,6 +50,7 @@ export function traceHeading(heading: HTMLElement): () => void {
   const hostBox = host.getBoundingClientRect();
   overlay.setAttribute("class", "ps-trace");
   overlay.setAttribute("aria-hidden", "true");
+  overlay.dataset.signature = "";
   Object.assign(overlay.style, {
     left: `${box.left - hostBox.left - host.clientLeft + host.scrollLeft}px`,
     top: `${box.top - hostBox.top - host.clientTop + host.scrollTop}px`,

@@ -13,7 +13,8 @@ export interface LookModule {
   /**
    * The look's signature text animation, run once on each page's main heading. The real text
    * is already on screen. Returns a cleanup that restores the heading exactly.
-   * Never called when motion is reduced.
+   * Never called when motion is reduced. Every element it adds carries `data-signature`, is
+   * hidden from assistive technology and is gone again within 1.6 seconds.
    */
   signature?: (heading: HTMLElement) => () => void;
 }
