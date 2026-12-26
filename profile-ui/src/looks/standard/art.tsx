@@ -77,16 +77,16 @@ const ARTS: Record<string, Art> = {
       <>
         <g className="st-ink">
           {Array.from({ length: 8 }, (_, i) => (
-            <rect key={i} x="24" y={10 + i * 61} width="50" height="50" />
+            <rect key={i} x="24" y={i * 63.5} width="50" height="55.5" />
           ))}
           {Array.from({ length: 4 }, (_, i) => (
-            <rect key={i} x="100" y={10 + i * 122} width="111" height="111" />
+            <rect key={i} x="100" y={i * 127} width="111" height="119" />
           ))}
-          {[10, 254].map((y) => (
-            <rect key={y} x="237" y={y} width="233" height="233" />
+          {[0, 254].map((y) => (
+            <rect key={y} x="237" y={y} width="233" height="246" />
           ))}
         </g>
-        <rect className="st-blue" x="496" y="10" width="478" height="478" />
+        <rect className="st-blue" x="496" width="478" height="500" />
       </>
     ),
   },
@@ -96,11 +96,11 @@ const ARTS: Record<string, Art> = {
       <>
         <path
           className="st-ink"
-          d="M-20 40H480v90H320v75h160v90H320v75h160v90H-20Z"
+          d="M-20 0H480v110H320v85h160v110H320v85h160v110H-20Z"
         />
         <path
           className="st-blue"
-          d="M504 40h320v420H504v-90H344v-75h160v-90H344v-75h160Z"
+          d="M504 0h320v500H504V390H344v-85h160V195H344v-85h160Z"
         />
       </>
     ),
@@ -110,10 +110,10 @@ const ARTS: Record<string, Art> = {
       "this page in miniature: a headline and an index with one row chosen",
     body: (
       <>
-        <path className="st-ink" d="M60 34h680v84H60ZM60 136h500v84H60Z" />
+        <path className="st-ink" d="M60 0h680v100H60ZM60 118h500v100H60Z" />
         <path
           className="st-ink"
-          d="M280 260h460v10H280ZM280 316h460v10H280ZM280 428h460v10H280ZM280 484h460v10H280Z"
+          d="M280 260h460v10H280ZM280 316h460v10H280ZM280 428h460v10H280ZM280 490h460v10H280Z"
         />
         <rect className="st-blue" x="-20" y="344" width="840" height="66" />
         <path className="st-ink" d="M60 260h150v10H60ZM60 290h110v10H60Z" />
