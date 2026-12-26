@@ -1,0 +1,156 @@
+/* Standard: the shared workflow panel, mobile menu and appearance panel, in this look. */
+:root[data-paradigm="standard"]
+  :is(.engineering-workflow, .studio-mobile-sheet, .appearance-panel),
+:root[data-paradigm="standard"]
+  :is(.engineering-workflow, .studio-mobile-sheet, .appearance-panel)
+  *,
+:root[data-paradigm="standard"] .appearance-switch::before,
+:root[data-paradigm="standard"] .appearance-hint-dot,
+:root[data-paradigm="standard"] .auth-ghost-button {
+  border-radius: 0 !important;
+}
+
+/* How I work */
+:root[data-paradigm="standard"] .engineering-workflow {
+  --workflow-surface: var(--st-ground);
+  --workflow-line: var(--st-ink);
+  --workflow-muted: var(--st-soft);
+  font-family: inherit;
+}
+:root[data-paradigm="standard"] .workflow-intro h2 {
+  font-size: clamp(2rem, 1.2rem + 1.8vw, 3rem);
+}
+:root[data-paradigm="standard"] .workflow-icon,
+:root[data-paradigm="standard"] .workflow-system-icon {
+  border: 2px solid var(--st-ink);
+}
+:root[data-paradigm="standard"]
+  .workflow-stage[aria-pressed="true"]
+  .workflow-icon {
+  border-color: var(--st-blue);
+  background: var(--st-blue);
+  color: var(--st-on-blue);
+}
+:root[data-paradigm="standard"] .workflow-system-icon.is-production {
+  border-color: var(--st-blue);
+  background: var(--st-blue);
+  color: var(--st-on-blue);
+}
+:root[data-paradigm="standard"] .workflow-detail {
+  border-top: 2px solid var(--st-ink);
+}
+:root[data-paradigm="standard"]
+  .engineering-workflow
+  :is(.workflow-name, .workflow-position, .workflow-tools) {
+  font-weight: 800;
+}
+
+/* Mobile menu. Its colours are inline styles, so overriding them needs !important. */
+:root[data-paradigm="standard"] .studio-mobile-sheet {
+  background: var(--st-ground) !important;
+  border-left: 2px solid var(--st-ink) !important;
+  font-family: "Figtree Variable", "Figtree", sans-serif;
+  box-shadow: none;
+}
+:root[data-paradigm="standard"] .studio-mobile-sheet nav {
+  border-top: 2px solid var(--st-ink);
+}
+:root[data-paradigm="standard"] .studio-mobile-sheet nav > * {
+  margin: 0;
+}
+:root[data-paradigm="standard"] .studio-mobile-sheet nav a {
+  min-height: 60px;
+  border-width: 0 0 1px !important;
+  border-color: var(--st-rule) !important;
+  background: var(--st-ground) !important;
+  color: var(--st-ink) !important;
+}
+:root[data-paradigm="standard"]
+  .studio-mobile-sheet
+  nav
+  a[aria-current="page"] {
+  background: var(--st-blue) !important;
+  color: var(--st-on-blue) !important;
+}
+:root[data-paradigm="standard"] .studio-mobile-sheet nav a * {
+  background: none !important;
+  color: inherit !important;
+}
+:root[data-paradigm="standard"] .studio-mobile-sheet nav a span {
+  padding-inline: 0;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-paradigm="standard"] .studio-mobile-sheet nav a .font-bold {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+:root[data-paradigm="standard"]
+  .studio-mobile-sheet
+  nav
+  a
+  span.font-bold
+  + span {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+:root[data-paradigm="standard"] .studio-mobile-sheet .border-t,
+:root[data-paradigm="standard"] .studio-mobile-sheet .border-b {
+  border-color: var(--st-rule) !important;
+}
+
+/* Appearance panel */
+:root[data-paradigm="standard"] .appearance-panel {
+  border: 2px solid var(--st-ink);
+  background: var(--st-ground);
+  box-shadow: none;
+  font-family: "Figtree Variable", "Figtree", sans-serif;
+}
+:root[data-paradigm="standard"] .appearance-title {
+  font-size: 1.25rem;
+  font-weight: 850;
+}
+:root[data-paradigm="standard"] .appearance-label {
+  color: var(--st-ink);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-paradigm="standard"] :is(.appearance-segmented, .appearance-looks) {
+  border: 2px solid var(--st-ink);
+}
+:root[data-paradigm="standard"] .appearance-switch::before {
+  border: 2px solid var(--st-ink);
+}
+:root[data-paradigm="standard"]
+  .appearance-switch[aria-checked="true"]::before {
+  border-color: var(--st-blue);
+}
+:root[data-paradigm="standard"] .appearance-switch-thumb {
+  background: var(--st-ink);
+}
+:root[data-paradigm="standard"]
+  .appearance-switch[aria-checked="true"]
+  .appearance-switch-thumb {
+  background: var(--st-on-blue);
+}
+
+/* Connector lines in ink and blue rather than the shared pale diagram grey. */
+:root[data-paradigm="standard"]
+  .engineering-workflow
+  :is(
+    .workflow-connections,
+    .workflow-connections-mobile,
+    .workflow-system-connections
+  )
+  path:not(.workflow-signal) {
+  stroke: var(--st-ink);
+}
+:root[data-paradigm="standard"] .engineering-workflow .workflow-signal {
+  stroke: var(--st-blue);
+}
+:root[data-paradigm="standard"] .engineering-workflow .workflow-stages::before {
+  border-color: var(--st-ink);
+}
