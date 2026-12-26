@@ -191,7 +191,7 @@ const ContactForm = ({
 
         <fieldset
           disabled={!hydrated}
-          className="contents"
+          className="m-0 min-w-0 space-y-6 border-0 p-0"
           data-testid="contact-fieldset"
         >
           <FormField
