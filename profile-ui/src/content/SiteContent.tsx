@@ -75,5 +75,6 @@ export function SiteText({ id }: { id: string }) {
   if (value === undefined && import.meta.env.DEV) {
     console.warn(`[SiteText] Missing copy for id: "${id}"`);
   }
-  return value ?? "";
+  // Saved content can predate this build; bundled wording beats an empty label or link.
+  return value ?? (staticContent.copy as Record<string, string>)[id] ?? "";
 }
