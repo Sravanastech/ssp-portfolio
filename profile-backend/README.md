@@ -1,6 +1,6 @@
 # Profile backend
 
-Java 25 and Spring Boot 4.0.8 API for the React portfolio. PostgreSQL owns accounts and published content. Redis caches public snapshots; PostgreSQL outbox rows drive notifications. The deployed site stays static until API routing is separately rehearsed.
+Java 25 and Spring Boot 4 API for the React portfolio. PostgreSQL owns accounts and published content. Redis caches public snapshots; PostgreSQL outbox rows drive notifications. The deployed site stays static until API routing is separately rehearsed.
 
 ## Run locally
 
