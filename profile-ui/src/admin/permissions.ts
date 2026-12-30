@@ -33,6 +33,11 @@ export const NAV: NavGroup[] = [
   {
     group: "Settings",
     items: [
+      {
+        to: "/admin/settings/themes",
+        label: "Themes",
+        needs: "settings.manage",
+      },
       { to: "/admin/settings/team", label: "Team", needs: "team.manage" },
       {
         to: "/admin/settings/audit",

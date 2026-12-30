@@ -101,6 +101,21 @@ jobs:
             exit 1
           fi
           node -e 'const c=JSON.parse(require("fs").readFileSync("src/data/release.json","utf8")); for (const k of ["profile","experiences","caseStudies","workProjects","expertiseData","copy","seo","navigation"]) if (c[k]===undefined) throw new Error("snapshot is missing "+k); console.log("Release snapshot OK")'
+      # The admin's theme settings already apply at runtime; baking them in makes the prerendered
+      # pages start in the live theme. Best effort: without them the site switches after loading.
+      - name: Fetch live theme settings (best effort)
+        working-directory: profile-ui
+        run: |
+          CODE=$(curl -sS --max-time 60 --retry 3 --retry-delay 3 -o "$RUNNER_TEMP/appearance.json" -w '%{http_code}' \
+            "${LIVE_BASE%/}/api/appearance?build=${GITHUB_RUN_ID}") || CODE=000
+          echo "theme settings: HTTP $CODE"
+          LOOK=$(jq -r 'select((.version | type == "number") and (.enabled | type == "boolean") and (.entries | type == "array")) | .defaultLook' "$RUNNER_TEMP/appearance.json" 2>/dev/null || true)
+          # Only a theme this build knows: the ids are the keys in the registry.
+          if [ "$CODE" = "200" ] && grep -qxF "  ${LOOK}: {" src/looks/registry.ts; then
+            cp "$RUNNER_TEMP/appearance.json" src/looks/schedule.json
+          else
+            echo "Building with the bundled theme settings."
+          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24

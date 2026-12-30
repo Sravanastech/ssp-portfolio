@@ -117,7 +117,7 @@ describe("AppearancePanel", () => {
     expect(document.documentElement.dataset.paradigm).toBe("aether");
     fireEvent.click(sw);
     expect(sw).toHaveAttribute("aria-checked", "false");
-    expect(localStorage.getItem("portfolio-paradigm")).toBe("studio");
+    expect(localStorage.getItem("portfolio-paradigm")).toBeNull();
     expect(document.documentElement.dataset.paradigm).toBe("studio");
   });
 

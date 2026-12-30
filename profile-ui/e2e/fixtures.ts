@@ -28,6 +28,10 @@ export const test = base.extend<ParadigmOption>({
         }
       }, paradigm);
     }
+    // No backend behind the static build: the owner has saved no theme settings.
+    await page.route("**/api/appearance", (route) =>
+      route.fulfill({ status: 204 }),
+    );
     if (lowEnd) {
       await page.addInitScript(() => {
         Object.defineProperty(navigator, "hardwareConcurrency", {

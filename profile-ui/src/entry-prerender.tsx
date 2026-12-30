@@ -6,6 +6,7 @@ import { HelmetProvider } from "react-helmet-async";
 import type { HelmetServerState } from "react-helmet-async";
 import { ThemeProvider } from "./theme/ThemeContext";
 import Layout from "./layouts/Layout";
+import { ParadigmProvider } from "./theme/ParadigmContext";
 import HomePage from "./pages/HomePage";
 import AboutPage from "./pages/AboutPage";
 import WorkPage from "./pages/WorkPage";
@@ -74,15 +75,17 @@ export async function render(
         <HelmetProvider context={helmetContext}>
           <StaticRouter location={path}>
             <QueryClientProvider client={client}>
-              <Layout>
-                {isProject ? (
-                  <Routes>
-                    <Route path="/work/:slug" element={<ProjectPage />} />
-                  </Routes>
-                ) : (
-                  <Page />
-                )}
-              </Layout>
+              <ParadigmProvider>
+                <Layout>
+                  {isProject ? (
+                    <Routes>
+                      <Route path="/work/:slug" element={<ProjectPage />} />
+                    </Routes>
+                  ) : (
+                    <Page />
+                  )}
+                </Layout>
+              </ParadigmProvider>
             </QueryClientProvider>
           </StaticRouter>
         </HelmetProvider>

@@ -12,7 +12,7 @@ import {
   type Composition,
 } from "@/theme/CompositionContext";
 
-import { ParadigmProvider, useParadigm } from "@/theme/ParadigmContext";
+import { useParadigm } from "@/theme/ParadigmContext";
 import { LazyAetherStage } from "@/lib/stageChunks";
 import LookSignature from "@/looks/LookSignature";
 
@@ -75,29 +75,27 @@ export default function Layout({ children }: Props) {
     }
   };
   return (
-    <ParadigmProvider>
-      <CompositionContext.Provider value={{ composition, select }}>
-        <div
-          className="studio-shell flex flex-col min-h-screen"
-          data-composition={composition}
-        >
-          <a className="skip-link" href="#main-content">
-            Skip to content
-          </a>
-          <AetherStageSlot />
-          <SeasonSlot />
-          <LookSignature />
-          <Header />
-          <AppearancePanel />
-          <PageMetadata />
-          <main id="main-content" tabIndex={-1} className="flex-1 w-full">
-            {children}
-          </main>
-          <Footer />
-          <OfflineBanner />
-          <ConsentBanner />
-        </div>
-      </CompositionContext.Provider>
-    </ParadigmProvider>
+    <CompositionContext.Provider value={{ composition, select }}>
+      <div
+        className="studio-shell flex flex-col min-h-screen"
+        data-composition={composition}
+      >
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
+        <AetherStageSlot />
+        <SeasonSlot />
+        <LookSignature />
+        <Header />
+        <AppearancePanel />
+        <PageMetadata />
+        <main id="main-content" tabIndex={-1} className="flex-1 w-full">
+          {children}
+        </main>
+        <Footer />
+        <OfflineBanner />
+        <ConsentBanner />
+      </div>
+    </CompositionContext.Provider>
   );
 }

@@ -4,11 +4,15 @@ import {
   newYorkDay,
   resolveAppearance,
   type AppearanceInput,
+  type Schedule,
   type ScheduleEntry,
 } from "../resolve";
-import { isReadyLook } from "../registry";
-import schedule from "../schedule.json";
+import { isLookId } from "../registry";
+import bundled from "../schedule.json";
 import seasons from "../seasons.json";
+
+// Typed here because a deploy may bake in settings with no entries.
+const schedule: Schedule = bundled;
 
 const entry = (over: Partial<ScheduleEntry> = {}): ScheduleEntry => ({
   id: "test",
@@ -19,7 +23,7 @@ const entry = (over: Partial<ScheduleEntry> = {}): ScheduleEntry => ({
 const resolve = (over: Partial<AppearanceInput> = {}, entries = [entry()]) =>
   resolveAppearance({
     now: new Date("2027-03-02T17:00:00Z"),
-    schedule: { enabled: true, defaultLook: "studio", entries },
+    schedule: { version: 1, enabled: true, defaultLook: "studio", entries },
     seasonIds: ["snow", "evergreen"],
     storedLook: null,
     seasonsOff: false,
@@ -110,6 +114,7 @@ describe("resolveAppearance", () => {
     expect(
       resolve({
         schedule: {
+          version: 1,
           enabled: false,
           defaultLook: "studio",
           entries: [entry({ look: "aether", season: "snow" })],
@@ -151,10 +156,10 @@ describe("resolveAppearance", () => {
 
 describe("shipped data", () => {
   it("has a valid schedule", () => {
-    expect(isReadyLook(schedule.defaultLook)).toBe(true);
+    expect(isLookId(schedule.defaultLook)).toBe(true);
     const ids = schedule.entries.map((item) => item.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const item of schedule.entries as ScheduleEntry[]) {
+    for (const item of schedule.entries) {
       // A real calendar date survives a round trip; 2027-02-30 does not.
       for (const day of [item.from, item.to])
         expect(new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10)).toBe(
@@ -167,7 +172,7 @@ describe("shipped data", () => {
         item.look || item.season,
         `${item.id} changes nothing`,
       ).toBeTruthy();
-      if (item.look) expect(isReadyLook(item.look)).toBe(true);
+      if (item.look) expect(isLookId(item.look)).toBe(true);
       if (item.season) expect(Object.keys(seasons)).toContain(item.season);
     }
   });

@@ -109,7 +109,7 @@ test.describe("Experience mode toggle (desktop)", () => {
     await page.waitForTimeout(200);
     let s = await paradigmState(page);
     expect(s.attr).toBe("studio"); // even number of toggles
-    expect(s.stored).toBe(s.attr);
+    expect(s.stored).toBeNull(); // Off means "whatever the site shows", not a saved look.
     await expect(experience(page)).toHaveAttribute("aria-checked", "false");
     await experience(page).click();
     await settle(page);

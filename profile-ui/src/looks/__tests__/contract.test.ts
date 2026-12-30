@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import postcss, { type AtRule, type Rule } from "postcss";
 import { describe, expect, it } from "vitest";
 import type { LookModule } from "../lookModules";
-import { isLookId } from "../registry";
+import { isLookId, LOOK_IDS } from "../registry";
 
 /** Class, keyframe and custom-property prefix each look owns. */
 const PREFIXES: Record<string, string> = {
@@ -68,4 +68,9 @@ describe.each(ids)("%s look", (id) => {
 it("gives every look its own signature animation", () => {
   const signatures = ids.map((id) => moduleOf(id)?.signature);
   expect(new Set(signatures).size).toBe(ids.length);
+});
+
+it("every theme has a picture for the admin's Themes page", () => {
+  for (const id of LOOK_IDS)
+    expect(existsSync(`src/admin/themes/shots/${id}.webp`), id).toBe(true);
 });

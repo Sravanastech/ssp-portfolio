@@ -1,4 +1,4 @@
-import { isLookId, isReadyLook, LOOKS, type LookId } from "./registry";
+import { isLookId, LOOKS, type LookId } from "./registry";
 
 /** One owner-set date range. Both days are included, in New York time. */
 export interface ScheduleEntry {
@@ -7,12 +7,14 @@ export interface ScheduleEntry {
   /** YYYY-MM-DD. With `repeat: "yearly"` only month and day count, and a range may cross New Year. */
   from: string;
   to: string;
-  repeat?: string;
-  look?: string;
-  season?: string;
+  repeat?: string | null;
+  look?: string | null;
+  season?: string | null;
 }
 
 export interface Schedule {
+  /** Save time in milliseconds; 0 for settings that were never saved from the admin. */
+  version: number;
   enabled: boolean;
   defaultLook: string;
   /** First match wins, so list order is priority. */
@@ -78,10 +80,10 @@ export function resolveAppearance(input: AppearanceInput): Appearance {
   const previewLook = query.get("look");
   const look = isLookId(previewLook)
     ? previewLook
-    : isReadyLook(input.storedLook)
+    : isLookId(input.storedLook)
       ? input.storedLook
-      : (active.map((entry) => entry.look).find(isReadyLook) ??
-        (isReadyLook(schedule.defaultLook)
+      : (active.map((entry) => entry.look).find(isLookId) ??
+        (isLookId(schedule.defaultLook)
           ? schedule.defaultLook
           : FALLBACK_LOOK));
 

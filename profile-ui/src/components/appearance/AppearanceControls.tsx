@@ -17,9 +17,7 @@ const THEMES: { id: ThemePreference; label: string; icon: ReactNode }[] = [
 ];
 
 /** Everyday looks a visitor can pick; Experience mode keeps its own switch. */
-const CHOICES = LOOK_IDS.filter(
-  (id) => LOOKS[id].status === "ready" && id !== "aether",
-);
+const CHOICES = LOOK_IDS.filter((id) => id !== "aether");
 
 function centerOf(element: Element | null) {
   const rect = element?.getBoundingClientRect();
@@ -34,6 +32,7 @@ export default function AppearanceControls() {
     paradigm,
     isAether,
     setParadigm,
+    toggleParadigm,
     prefetchAether,
     season,
     seasonAvailable,
@@ -44,7 +43,7 @@ export default function AppearanceControls() {
   const motion = useMotionSetting();
 
   const toggleExperience = (event: React.MouseEvent<HTMLButtonElement>) =>
-    setParadigm(isAether ? "studio" : "aether", centerOf(event.currentTarget));
+    toggleParadigm(centerOf(event.currentTarget));
 
   const reset = (event: React.MouseEvent<HTMLButtonElement>) => {
     resetTheme();

@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/theme/ThemeContext";
 import HomePage from "../HomePage";
 import Layout from "@/layouts/Layout";
+import { ParadigmProvider } from "@/theme/ParadigmContext";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,7 +22,9 @@ const renderWithProviders = (component: React.ReactElement) => {
       <HelmetProvider>
         <ThemeProvider>
           <QueryClientProvider client={queryClient}>
-            <Layout>{component}</Layout>
+            <ParadigmProvider>
+              <Layout>{component}</Layout>
+            </ParadigmProvider>
           </QueryClientProvider>
         </ThemeProvider>
       </HelmetProvider>

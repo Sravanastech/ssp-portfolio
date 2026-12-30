@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 describe("previews", () => {
-  it("opens a draft look and a season from the link without saving them", () => {
+  it("opens a look and a season from the link without saving them", () => {
     open("?look=pattern&season=snow");
     expect(screen.getByText("pattern/snow")).toBeInTheDocument();
     expect(root.dataset.paradigm).toBe("pattern");
@@ -44,9 +44,11 @@ describe("previews", () => {
     expect(localStorage.getItem("portfolio-paradigm")).toBeNull();
   });
 
-  it("does not offer a draft look in the panel", () => {
-    open("");
-    expect(screen.queryByLabelText("Pattern Sheet")).toBeNull();
+  it("ignores the owner's live settings while previewing", async () => {
+    const live = vi.spyOn(globalThis, "fetch");
+    open("?look=pattern");
+    await act(async () => {});
+    expect(live).not.toHaveBeenCalled();
   });
 });
 

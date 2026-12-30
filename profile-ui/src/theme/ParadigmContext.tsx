@@ -20,6 +20,13 @@ import {
 } from "@/looks/current";
 import { loadLook } from "@/looks/lookModules";
 import { LOOKS, type LookId } from "@/looks/registry";
+import type { Schedule } from "@/looks/resolve";
+import {
+  currentSite,
+  fetchSite,
+  parseSiteText,
+  SITE_STORAGE_KEY,
+} from "@/looks/site";
 import { prefetchAetherStyles } from "./paradigmStyles";
 
 /** The active look. "Paradigm" is the older name, kept in the DOM attribute and storage key. */
@@ -34,6 +41,7 @@ export interface ParadigmContextValue {
   paradigm: Paradigm;
   isAether: boolean;
   setParadigm: (next: Paradigm, origin?: ParadigmOrigin) => void;
+  /** Experience mode on, or back to whatever the site shows by default. */
   toggleParadigm: (origin?: ParadigmOrigin) => void;
   prefetchAether: () => void;
   /** Active season id, or null. */
@@ -43,6 +51,8 @@ export interface ParadigmContextValue {
   setSeasonsOff: (off: boolean) => void;
   /** Forgets the visitor's look and season choices, so the schedule decides again. */
   resetLook: (origin?: ParadigmOrigin) => void;
+  /** Shows settings the owner just saved, here and in this browser's other tabs. */
+  adoptSite: (site: Schedule, origin?: ParadigmOrigin) => void;
 }
 
 interface ViewTransitionLike {
@@ -68,6 +78,7 @@ const ParadigmContext = createContext<ParadigmContextValue>({
   seasonAvailable: false,
   setSeasonsOff: noop,
   resetLook: noop,
+  adoptSite: noop,
 });
 
 /** Saves a choice, or forgets it when `value` is null. */
@@ -110,6 +121,9 @@ function loadStyles(look: Paradigm): Promise<void> {
 
 // Never hold the toggle hostage to a slow stylesheet chunk: after this, snapshot anyway.
 const STYLE_READY_TIMEOUT_MS = 1000;
+
+// The CDN holds the settings for a minute, so asking more often is pointless.
+const RECHECK_MS = 60_000;
 
 function boundedWait(p: Promise<void>, ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -269,13 +283,64 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
 
   const toggleParadigm = useCallback(
     (origin?: ParadigmOrigin) => {
-      setParadigm(
-        targetRef.current === "aether" ? DEFAULT_LOOK : "aether",
-        origin,
-      );
+      if (targetRef.current !== "aether") return setParadigm("aether", origin);
+      store(LOOK_STORAGE_KEY, null);
+      const { look } = currentAppearance();
+      // The site itself may be running Experience mode: leaving it is then a choice to save.
+      if (look === "aether") setParadigm("studio", origin);
+      else transitionTo(look, origin);
     },
-    [setParadigm],
+    [setParadigm, transitionTo],
   );
+
+  const applySite = useCallback(
+    (site: Schedule, origin?: ParadigmOrigin) => {
+      const next = currentAppearance(site);
+      setSeason(next.season);
+      if (next.look !== targetRef.current) transitionTo(next.look, origin);
+    },
+    [transitionTo],
+  );
+
+  const adoptSite = useCallback(
+    (site: Schedule, origin?: ParadigmOrigin) => {
+      // The owner's own earlier pick would hide the change they just made.
+      store(LOOK_STORAGE_KEY, null);
+      store(SITE_STORAGE_KEY, JSON.stringify(site));
+      applySite(site, origin);
+    },
+    [applySite],
+  );
+
+  // Follow the owner's settings: from another tab at once, from the server on arrival and
+  // whenever the visitor comes back to the tab. A preview link keeps showing its preview.
+  useEffect(() => {
+    if (/[?&](look|season|date)=/.test(window.location.search)) return;
+    let live = true;
+    let checkedAt = 0;
+    const check = async () => {
+      if (document.hidden || Date.now() - checkedAt < RECHECK_MS) return;
+      checkedAt = Date.now();
+      const site = await fetchSite();
+      if (!live || !site || site.version <= currentSite().version) return;
+      store(SITE_STORAGE_KEY, JSON.stringify(site));
+      // Never swap the page under someone reading it; the next visit shows the change.
+      if (window.scrollY < window.innerHeight / 2) applySite(site);
+    };
+    const onStorage = (event: StorageEvent) => {
+      const site =
+        event.key === SITE_STORAGE_KEY && parseSiteText(event.newValue);
+      if (site) applySite(site);
+    };
+    void check();
+    window.addEventListener("storage", onStorage);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      live = false;
+      window.removeEventListener("storage", onStorage);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [applySite]);
 
   const value = useMemo<ParadigmContextValue>(
     () => ({
@@ -289,6 +354,7 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
         LOOKS[paradigm].seasonal && (seasonsOff || season !== null),
       setSeasonsOff,
       resetLook,
+      adoptSite,
     }),
     [
       paradigm,
@@ -300,6 +366,7 @@ export function ParadigmProvider({ children }: { children: ReactNode }) {
       seasonsOff,
       setSeasonsOff,
       resetLook,
+      adoptSite,
     ],
   );
 

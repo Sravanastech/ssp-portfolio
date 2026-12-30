@@ -16,6 +16,7 @@ const ResumePage = routeComponent("/resume");
 const AccountPage = lazy(() => import("./pages/AccountPage"));
 const AdminShell = lazy(() => import("./admin/AdminShell"));
 const TeamPage = lazy(() => import("./admin/TeamPage"));
+const ThemesPage = lazy(() => import("./admin/themes/ThemesPage"));
 const AuditPage = lazy(() => import("./admin/AuditPage"));
 const SiteHealthPage = lazy(() => import("./admin/health/SiteHealthPage"));
 const InviteAcceptPage = lazy(() => import("./admin/InviteAcceptPage"));
@@ -49,6 +50,7 @@ const AppRoutes = () => {
           <Route path="content/*" element={<ContentPage />} />
           <Route path="inbox" element={<InboxPage />} />
           <Route path="people" element={<PeoplePage />} />
+          <Route path="settings/themes" element={<ThemesPage />} />
           <Route path="settings/team" element={<TeamPage />} />
           <Route path="settings/audit" element={<AuditPage />} />
           <Route path="health" element={<SiteHealthPage />} />

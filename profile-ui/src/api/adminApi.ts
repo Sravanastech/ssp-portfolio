@@ -7,7 +7,8 @@ export type AdminErrorCode =
   | "invite_unavailable"
   | "no_email"
   | "reply_rate_limited"
-  | "email_failed";
+  | "email_failed"
+  | "appearance_conflict";
 
 export class AdminApiError extends Error {
   constructor(
@@ -28,6 +29,8 @@ const MESSAGES: Record<AdminErrorCode, string> = {
   no_email: "This person left no email address. Call or text instead.",
   reply_rate_limited: "Reply limit reached. Try again in an hour.",
   email_failed: "The email could not be sent. Nothing was delivered.",
+  appearance_conflict:
+    "The theme settings changed in another window. Reload to see them.",
 };
 
 export async function adminFetch<T>(

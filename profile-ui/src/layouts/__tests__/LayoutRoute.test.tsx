@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/theme/ThemeContext";
+import { ParadigmProvider } from "@/theme/ParadigmContext";
 import LayoutRoute from "../LayoutRoute";
 
 const navRef: { current: ReturnType<typeof useNavigate> | null } = {
@@ -30,17 +31,19 @@ const setup = (initial = "/a") =>
     <MemoryRouter initialEntries={[initial]}>
       <HelmetProvider>
         <ThemeProvider>
-          <QueryClientProvider client={new QueryClient()}>
-            <Grab />
-            <Routes>
-              <Route element={<LayoutRoute />}>
-                <Route path="/a" element={<h1>Page A</h1>} />
-                <Route path="/b" element={<h1>Page B</h1>} />
-                <Route path="/lazy" element={<Lazy />} />
-              </Route>
-              <Route path="/outside" element={<p>outside</p>} />
-            </Routes>
-          </QueryClientProvider>
+          <ParadigmProvider>
+            <QueryClientProvider client={new QueryClient()}>
+              <Grab />
+              <Routes>
+                <Route element={<LayoutRoute />}>
+                  <Route path="/a" element={<h1>Page A</h1>} />
+                  <Route path="/b" element={<h1>Page B</h1>} />
+                  <Route path="/lazy" element={<Lazy />} />
+                </Route>
+                <Route path="/outside" element={<p>outside</p>} />
+              </Routes>
+            </QueryClientProvider>
+          </ParadigmProvider>
         </ThemeProvider>
       </HelmetProvider>
     </MemoryRouter>,

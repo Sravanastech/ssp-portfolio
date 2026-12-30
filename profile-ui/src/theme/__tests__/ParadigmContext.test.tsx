@@ -291,6 +291,6 @@ describe("ParadigmContext", () => {
       document.documentElement.hasAttribute("data-paradigm-transition"),
     ).toBe(false);
     expect(document.documentElement.dataset.paradigm).toBe("studio");
-    expect(localStorage.getItem("portfolio-paradigm")).toBe("studio");
+    expect(localStorage.getItem("portfolio-paradigm")).toBeNull();
   });
 });

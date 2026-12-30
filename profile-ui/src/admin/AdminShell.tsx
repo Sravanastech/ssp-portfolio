@@ -24,7 +24,6 @@ import CommandPalette from "./CommandPalette";
 import { PageActionsProvider } from "./layout/PageActions";
 import PageHeader from "./layout/PageHeader";
 import TopBar from "./layout/TopBar";
-import { ParadigmProvider } from "@/theme/ParadigmContext";
 import { adminLoginOptions } from "./adminLogin";
 import { visibleItems, visibleNav } from "./permissions";
 import "@/styles/pages.css";
@@ -216,39 +215,37 @@ export default function AdminShell() {
     summary.status === "ready" ? (summary.data.openInquiries ?? 0) : 0;
   const { me } = state.value;
   return (
-    <ParadigmProvider>
-      <AdminContext.Provider value={context!}>
-        <div className="admin-shell admin-app">
-          <a className="skip-link" href="#admin-main">
-            Skip to content
-          </a>
-          <PageActionsProvider>
-            <TopBar
-              nav={nav}
-              me={me}
-              inboxCount={inboxCount}
-              onPalette={() => setPaletteOpen(true)}
-            />
-            <PageHeader />
-            <main id="admin-main" tabIndex={-1} className="admin-main">
-              <Suspense
-                fallback={
-                  <p role="status" className="ops-loading">
-                    Loading…
-                  </p>
-                }
-              >
-                <Outlet />
-              </Suspense>
-            </main>
-          </PageActionsProvider>
-          <CommandPalette
-            open={paletteOpen}
-            onOpenChange={setPaletteOpen}
-            items={paletteItems}
+    <AdminContext.Provider value={context!}>
+      <div className="admin-shell admin-app">
+        <a className="skip-link" href="#admin-main">
+          Skip to content
+        </a>
+        <PageActionsProvider>
+          <TopBar
+            nav={nav}
+            me={me}
+            inboxCount={inboxCount}
+            onPalette={() => setPaletteOpen(true)}
           />
-        </div>
-      </AdminContext.Provider>
-    </ParadigmProvider>
+          <PageHeader />
+          <main id="admin-main" tabIndex={-1} className="admin-main">
+            <Suspense
+              fallback={
+                <p role="status" className="ops-loading">
+                  Loading…
+                </p>
+              }
+            >
+              <Outlet />
+            </Suspense>
+          </main>
+        </PageActionsProvider>
+        <CommandPalette
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          items={paletteItems}
+        />
+      </div>
+    </AdminContext.Provider>
   );
 }

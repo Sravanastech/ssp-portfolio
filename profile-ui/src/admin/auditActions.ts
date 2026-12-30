@@ -11,6 +11,7 @@ export const AUDIT_ACTIONS = [
   "release.status",
   "inquiry.archive",
   "inquiry.reply",
+  "appearance.save",
   "media.upload",
   "resume_visitor.list",
   "resume_visitor.delete",

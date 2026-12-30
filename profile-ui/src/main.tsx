@@ -9,6 +9,7 @@ import AuthProvider from "./auth/AuthProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "./theme/ThemeContext";
+import { ParadigmProvider } from "./theme/ParadigmContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { prefetchAetherStyles } from "./theme/paradigmStyles";
 import { applySeason, currentAppearance } from "./looks/current";
@@ -128,7 +129,9 @@ const mountApp = () => {
       <StrictMode>
         <ThemeProvider>
           <HelmetProvider>
-            <RouterProvider router={router} />
+            <ParadigmProvider>
+              <RouterProvider router={router} />
+            </ParadigmProvider>
           </HelmetProvider>
         </ThemeProvider>
       </StrictMode>,

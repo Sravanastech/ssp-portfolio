@@ -14,6 +14,10 @@ const META: { test: RegExp; meta: RouteMeta }[] = [
     meta: { title: "People", breadcrumb: ["Admin", "People"] },
   },
   {
+    test: /^\/admin\/settings\/themes\/?$/,
+    meta: { title: "Themes", breadcrumb: ["Admin", "Settings", "Themes"] },
+  },
+  {
     test: /^\/admin\/settings\/team\/?$/,
     meta: { title: "Team", breadcrumb: ["Admin", "Settings", "Team"] },
   },
