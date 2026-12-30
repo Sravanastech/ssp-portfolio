@@ -94,10 +94,30 @@ export default defineConfig(({ mode }) => {
         ],
         manifest: false, // Using manual manifest.webmanifest
         workbox: {
-          globPatterns: ["**/*.{js,css,html,woff2,svg}"],
-          // The resume needs a signed-in network fetch anyway; do not precache pdf.js.
-          globIgnores: ["**/vendor-pdfjs-*.js", "index.html", "404.html"],
+          // Every new visitor downloads this list, so it holds only what all of them need.
+          // Themes, their fonts and signed-in areas are cached on first use instead.
+          globPatterns: [
+            "**/*.{js,css,html,svg}",
+            "**/space-grotesk-latin-{400,500,700}-normal-*.woff2",
+          ],
+          globIgnores: [
+            "**/{vendor-pdfjs,look-,aether-,Aether,Admin,Studio,Auth0}*",
+            "**/{Themes,Inbox,Team,People,Audit,SiteHealth,Content,InviteAccept}Page-*",
+            "**/dashboard-*",
+            "index.html",
+            "404.html",
+          ],
           runtimeCaching: [
+            {
+              // Hashed names never change content, so the first copy stays good.
+              urlPattern: ({ url }: { url: URL }) =>
+                url.pathname.startsWith("/assets/"),
+              handler: "CacheFirst",
+              options: {
+                cacheName: "assets",
+                expiration: { maxEntries: 80, maxAgeSeconds: 30 * 86400 },
+              },
+            },
             {
               urlPattern: ({ url }: { url: URL }) =>
                 url.pathname === "/api/site",
