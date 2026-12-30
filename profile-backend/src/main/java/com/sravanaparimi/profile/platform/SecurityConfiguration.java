@@ -45,6 +45,7 @@ public class SecurityConfiguration {
                 a.requestMatchers(
                         "/api/health",
                         "/api/site",
+                        "/api/appearance",
                         "/api/contact",
                         "/api/media/public/**",
                         "/api/public/releases/**",

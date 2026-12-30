@@ -287,6 +287,98 @@ class HardeningIntegrationTest {
     assertEquals("reply_in_progress", code(inProgress));
   }
 
+  // ---- appearance -------------------------------------------------------------------------
+
+  static String appearance(long version, String look, String entries) {
+    return "{\"version\":%d,\"enabled\":true,\"defaultLook\":\"%s\",\"entries\":[%s]}"
+        .formatted(version, look, entries);
+  }
+
+  static final String SNOW =
+      "{\"id\":\"winter\",\"enabled\":true,\"from\":\"2026-12-01\",\"to\":\"2027-02-28\","
+          + "\"repeat\":\"yearly\",\"season\":\"snow\"}";
+
+  @Test
+  void ownerSavesAppearanceAndThePublicReadServesItCacheably() throws Exception {
+    sql.update("DELETE FROM site_appearance");
+    assertEquals(204, call("GET", "/api/appearance", null, null).statusCode(), "nothing saved yet");
+    assertEquals(204, call("GET", "/api/admin/appearance", "owner", null).statusCode());
+
+    var saved = call("PUT", "/api/admin/appearance", "owner", appearance(0, "transit", SNOW));
+    assertEquals(200, saved.statusCode(), saved.body());
+    long version = json.readTree(saved.body()).get("version").asLong();
+    assertTrue(version > 0);
+
+    var open = call("GET", "/api/appearance", null, null);
+    assertEquals(200, open.statusCode());
+    assertEquals(saved.body(), open.body());
+    var node = json.readTree(open.body());
+    assertEquals("transit", node.get("defaultLook").asString());
+    assertEquals("2026-12-01", node.get("entries").get(0).get("from").asString());
+    assertFalse(node.get("entries").get(0).has("look"), "absent fields stay absent");
+    String cache = open.headers().firstValue("Cache-Control").orElse("");
+    assertTrue(cache.contains("s-maxage=60") && cache.contains("public"), cache);
+
+    var next = call("PUT", "/api/admin/appearance", "owner", appearance(version, "boxes", ""));
+    assertEquals(200, next.statusCode(), next.body());
+    assertTrue(json.readTree(next.body()).get("version").asLong() > version);
+    assertEquals(
+        2,
+        sql.queryForObject(
+            "SELECT count(*) FROM audit_events WHERE action='appearance.save'", Integer.class));
+  }
+
+  @Test
+  void aStaleAppearanceSaveConflictsAndChangesNothing() throws Exception {
+    sql.update("DELETE FROM site_appearance");
+    assertEquals(
+        200,
+        call("PUT", "/api/admin/appearance", "owner", appearance(0, "transit", "")).statusCode());
+    for (long stale : new long[] {0, 1}) {
+      var r = call("PUT", "/api/admin/appearance", "owner", appearance(stale, "boxes", ""));
+      assertEquals(409, r.statusCode());
+      assertEquals("appearance_conflict", code(r));
+    }
+    assertEquals(
+        "transit",
+        json.readTree(call("GET", "/api/appearance", null, null).body())
+            .get("defaultLook")
+            .asString());
+  }
+
+  @Test
+  void onlyTheOwnerMayReadOrChangeAppearanceSettings() throws Exception {
+    sql.update("DELETE FROM site_appearance");
+    String body = appearance(0, "transit", "");
+    for (String method : new String[] {"GET", "PUT"}) {
+      String payload = method.equals("PUT") ? body : null;
+      assertEquals(401, call(method, "/api/admin/appearance", null, payload).statusCode());
+      for (String subject : new String[] {"ed", "plain"})
+        assertEquals(
+            403, call(method, "/api/admin/appearance", subject, payload).statusCode(), subject);
+    }
+    assertEquals(401, call("PUT", "/api/appearance", null, body).statusCode());
+    assertEquals(0, sql.queryForObject("SELECT count(*) FROM site_appearance", Integer.class));
+  }
+
+  @Test
+  void invalidAppearanceSettingsAreRejected() throws Exception {
+    sql.update("DELETE FROM site_appearance");
+    String[] bad = {
+      appearance(0, "Bad Look!", ""),
+      appearance(0, "transit", SNOW.replace("2026-12-01", "2026-02-30")),
+      appearance(0, "transit", SNOW.replace("yearly", "weekly")),
+      appearance(0, "transit", SNOW.replace("\"season\":\"snow\"", "\"season\":null")),
+      appearance(
+          0, "transit", SNOW.replace(",\"repeat\":\"yearly\"", "").replace("2027-02-28", "2026-01-01")),
+      appearance(0, "transit", String.join(",", Collections.nCopies(51, SNOW))),
+      "{\"version\":0}",
+    };
+    for (String body : bad)
+      assertEquals(400, call("PUT", "/api/admin/appearance", "owner", body).statusCode(), body);
+    assertEquals(0, sql.queryForObject("SELECT count(*) FROM site_appearance", Integer.class));
+  }
+
   // ---- team -------------------------------------------------------------------------------
 
   @Test
